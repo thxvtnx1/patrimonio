@@ -732,20 +732,13 @@
     </div>
   </div>
 
-  <!-- Firebase SDK -->
-  <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    window._fb = { initializeApp, getApps, getFirestore, doc, getDoc, setDoc, onSnapshot, db: null, docRef: null, unsub: null };
-  </script>
-
   <script>
     // ==========================================
     // 1. STATE & PERSISTENCE
     // ==========================================
     const STORAGE_KEY = 'patrimonio_pwa_v2';
     const CLOUD_KEY = 'patrimonio_cloud_cfg_v1';
+    let firebaseSdkPromise;
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyB-eAiluMilcQSf5PdKVMhBQs_A3_uI9MI",
       authDomain: "patrimonio-d3dd0.firebaseapp.com",
@@ -1636,10 +1629,6 @@
         showToast('Digite um PIN com pelo menos 4 caracteres');
         return;
       }
-      if (!window._fb?.initializeApp) {
-        showToast('Não foi possível carregar o Firebase. Recarregue a página.');
-        return;
-      }
       localStorage.setItem(CLOUD_KEY, JSON.stringify({ pin, firebaseConfig: DEFAULT_FIREBASE_CONFIG }));
       closeCloudModal();
       await window.initCloudIfConfigured();
@@ -1660,7 +1649,7 @@
 
     window.initCloudIfConfigured = async function() {
       const raw = localStorage.getItem(CLOUD_KEY);
-      if (!raw || !window._fb?.initializeApp) return;
+      if (!raw) return;
 
       try {
         const { pin, firebaseConfig } = JSON.parse(raw);
@@ -1668,6 +1657,25 @@
           throw new Error('Configuração da nuvem inválida');
         }
         setCloudStatus('syncing');
+        if (!firebaseSdkPromise) {
+          firebaseSdkPromise = Promise.all([
+            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+          ]).then(([appSdk, firestoreSdk]) => {
+            window._fb = {
+              ...appSdk,
+              ...firestoreSdk,
+              db: null,
+              docRef: null,
+              unsub: null
+            };
+            return window._fb;
+          }).catch(error => {
+            firebaseSdkPromise = null;
+            throw error;
+          });
+        }
+        await firebaseSdkPromise;
         const appName = `patrimonio_${firebaseConfig.projectId}`;
         const app = window._fb.getApps().find(item => item.name === appName)
           || window._fb.initializeApp(firebaseConfig, appName);
@@ -1873,10 +1881,8 @@
     }, { passive: true });
     hitArea.addEventListener('touchend', hideChartPointer);
 
-    window.addEventListener('DOMContentLoaded', () => {
-      renderAll();
-      if (window.initCloudIfConfigured) window.initCloudIfConfigured();
-    });
+    renderAll();
+    window.initCloudIfConfigured();
   </script>
 </body>
 </html>
