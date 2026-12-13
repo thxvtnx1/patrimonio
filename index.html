@@ -28,12 +28,13 @@
           colors: {
             studio: {
               bg: '#06080d',
-              surface: 'rgba(15, 20, 32, 0.76)',
-              elevated: 'rgba(24, 32, 50, 0.82)',
+              surface: 'rgba(15, 20, 32, 0.78)',
+              elevated: 'rgba(24, 32, 50, 0.84)',
               border: 'rgba(255, 255, 255, 0.08)',
               accent: '#10b981',
               cyan: '#38bdf8',
               indigo: '#818cf8',
+              amber: '#fbbf24',
               danger: '#fb7185',
               muted: '#94a3b8'
             }
@@ -60,16 +61,15 @@
 
     body {
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
     }
 
     @media (min-width: 768px) {
-      body { padding-bottom: 52px; }
+      body { padding-bottom: 56px; }
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
-    /* Sobriety-first ambient gradient mesh */
     .ambient-canvas {
       position: fixed;
       inset: 0;
@@ -77,23 +77,33 @@
       pointer-events: none;
       overflow: hidden;
       background:
-        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.11), transparent 42%),
-        radial-gradient(circle at 88% 14%, rgba(56, 189, 248, 0.09), transparent 44%),
-        radial-gradient(circle at 50% 92%, rgba(129, 140, 248, 0.07), transparent 48%),
+        radial-gradient(circle at 14% 10%, rgba(16, 185, 129, 0.12), transparent 42%),
+        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.09), transparent 44%),
+        radial-gradient(circle at 52% 94%, rgba(129, 140, 248, 0.08), transparent 48%),
         #06080d;
     }
 
     .glass-panel {
-      background: rgba(15, 20, 32, 0.76);
+      background: rgba(15, 20, 32, 0.78);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 20px 45px -24px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.78);
+      transition: border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(255, 255, 255, 0.13);
     }
 
     .glass-sub {
       background: rgba(23, 31, 48, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .glass-sub:hover {
+      border-color: rgba(255, 255, 255, 0.12);
     }
 
     @keyframes viewEnter {
@@ -112,17 +122,17 @@
     }
 
     @keyframes lineDraw {
-      from { stroke-dashoffset: 1600; }
+      from { stroke-dashoffset: 1800; }
       to { stroke-dashoffset: 0; }
     }
 
     .line-animated {
-      stroke-dasharray: 1600;
-      animation: lineDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      stroke-dasharray: 1800;
+      animation: lineDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .app-locked #app-shell {
-      filter: blur(24px) brightness(0.5);
+      filter: blur(24px) brightness(0.48);
       pointer-events: none;
       user-select: none;
     }
@@ -164,7 +174,7 @@
     }
 
     input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.1);
+      transform: scale(1.12);
     }
 
     .donut-slice {
@@ -312,7 +322,7 @@
             type="button"
             onclick="openSettingsModal()"
             class="w-9 h-9 rounded-full glass-sub hover:border-white/15 flex items-center justify-center text-slate-300 hover:text-white transition-colors"
-            title="Ajustes (CDI, IR, Backup)"
+            title="Ajustes (CDI, IR, Clonar, Backup)"
             aria-label="Ajustes"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
@@ -343,6 +353,22 @@
       <!-- VIEW 1: RESUMO                             -->
       <!-- ========================================== -->
       <section id="view-resumo" class="tab-view view-animate space-y-5">
+        <!-- Onboarding / Quick Guidance Banner when wallet is still empty -->
+        <div id="empty-wallet-banner" class="hidden rounded-[24px] glass-sub p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <div class="text-xs font-semibold text-white">Carteira pronta para começar</div>
+            <p class="text-[11px] text-slate-400">Adicione seu primeiro aporte na aba Carteira ou Extrato para ativar o ritmo e a projeção.</p>
+          </div>
+          <button
+            type="button"
+            onclick="setActiveTab('extrato')"
+            class="px-3.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-emerald-300 text-xs font-semibold transition-colors"
+          >
+            + Primeiro lançamento
+          </button>
+        </div>
+
+        <!-- Hero Balance & Donut Card -->
         <div class="rounded-[28px] glass-panel p-6 sm:p-8">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-6">
             <span id="tax-badge-text">Patrimônio líquido de IR</span>
@@ -367,6 +393,7 @@
             <div id="hero-legend" class="md:col-span-7 space-y-2.5"></div>
           </div>
 
+          <!-- Goal Progress -->
           <div class="mt-8 pt-6 border-t border-studio-border space-y-2.5">
             <div class="flex items-center justify-between text-xs">
               <button onclick="openGoalModal()" class="text-slate-400 hover:text-white transition-colors flex items-center gap-1.5">
@@ -389,6 +416,7 @@
           </div>
         </div>
 
+        <!-- 3 Clean Yield KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="rounded-[24px] glass-panel p-5 space-y-1">
             <span class="text-xs text-slate-400">Rendimento / Dia Útil</span>
@@ -404,6 +432,46 @@
             <span class="text-xs text-slate-400">Rendimento / Ano</span>
             <div id="kpi-year" class="sensitive-val text-xl font-bold text-white tabular-nums">+ R$ 0,00</div>
             <div id="kpi-year-pct" class="text-[11px] text-slate-400 tabular-nums">0,00% a.a. (252 d.u.)</div>
+          </div>
+        </div>
+
+        <!-- Rhythm & Composition X-Ray -->
+        <div class="rounded-[28px] glass-panel p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Raio-X do Ritmo</h2>
+              <p id="rhythm-narrative" class="text-xs text-slate-400">Acompanhe a proporção entre o que saiu do bolso e o que os juros construíram.</p>
+            </div>
+            <span id="rhythm-eta-pill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/20 text-emerald-300 tabular-nums">
+              Horizonte em cálculo
+            </span>
+          </div>
+
+          <!-- Split Composition Bar: Principal vs Yield -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px] tabular-nums">
+              <span class="text-sky-300">Base Líquida: <strong id="comp-principal-val" class="sensitive-val text-white">R$ 0,00</strong> (<span id="comp-principal-pct">0%</span>)</span>
+              <span class="text-emerald-300">Juros Acumulados: <strong id="comp-yield-val" class="sensitive-val text-emerald-400">+R$ 0,00</strong> (<span id="comp-yield-pct">0%</span>)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white/[0.06] overflow-hidden flex">
+              <div id="comp-principal-bar" class="h-full bg-sky-400/80 transition-all duration-500" style="width: 0%"></div>
+              <div id="comp-yield-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 pt-1">
+            <div class="p-3.5 rounded-2xl glass-sub">
+              <span class="block text-[10px] text-slate-400">Média / Mês</span>
+              <strong id="rhythm-avg-month" class="sensitive-val block text-xs sm:text-sm font-semibold text-white tabular-nums mt-0.5">R$ 0,00</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl glass-sub">
+              <span class="block text-[10px] text-slate-400">Maior Aporte</span>
+              <strong id="rhythm-max-deposit" class="sensitive-val block text-xs sm:text-sm font-semibold text-emerald-400 tabular-nums mt-0.5">R$ 0,00</strong>
+            </div>
+            <div class="p-3.5 rounded-2xl glass-sub">
+              <span class="block text-[10px] text-slate-400">Aportes Feitos</span>
+              <strong id="rhythm-tx-count" class="block text-xs sm:text-sm font-semibold text-white tabular-nums mt-0.5">0</strong>
+            </div>
           </div>
         </div>
       </section>
@@ -564,17 +632,24 @@
             </div>
           </div>
 
+          <!-- Goal ETA Banner -->
+          <div id="goal-eta-box" class="p-3.5 rounded-2xl glass-sub flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-400">Marco da Meta (<strong id="proj-goal-amount" class="sensitive-val text-white tabular-nums">R$ 50.000,00</strong>)</span>
+            <strong id="proj-goal-eta" class="text-emerald-300 tabular-nums">Calculando horizonte...</strong>
+          </div>
+
           <!-- Chart Legend -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
             <div class="flex flex-wrap items-center gap-4">
-              <span class="flex items-center gap-1.5"><i class="w-3 h-0.5 bg-emerald-400 inline-block rounded"></i> Tendência patrimonial</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-0.5 bg-emerald-400 inline-block rounded"></i> Tendência</span>
+              <span class="flex items-center gap-1.5"><i class="w-3 h-0.5 border-t border-dashed border-amber-300 inline-block"></i> Meta</span>
               <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 bg-emerald-400/70 inline-block rounded-sm"></i> Aportes</span>
               <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 bg-rose-400/70 inline-block rounded-sm"></i> Retiradas</span>
             </div>
             <span id="chart-readout" class="text-slate-300">Passe o cursor ou toque no gráfico</span>
           </div>
 
-          <!-- Combined Line + Flow Bars SVG -->
+          <!-- Combined Line + Flow Bars + Goal Line SVG -->
           <svg id="growth-svg" viewBox="0 0 800 250" class="w-full h-56 sm:h-64 overflow-visible select-none touch-none">
             <defs>
               <linearGradient id="studioArea" x1="0" y1="0" x2="0" y2="1">
@@ -584,6 +659,8 @@
             </defs>
             <g id="chart-grid"></g>
             <g id="chart-bars"></g>
+            <line id="goal-line" x1="58" y1="0" x2="784" y2="0" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4" class="hidden" />
+            <text id="goal-line-label" x="782" y="0" text-anchor="end" fill="#fbbf24" font-size="10" class="hidden">Meta</text>
             <path id="chart-area" fill="url(#studioArea)" />
             <path id="chart-invested" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" />
             <path id="chart-total" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" class="line-animated" />
@@ -652,7 +729,7 @@
   <!-- MODALS                                     -->
   <!-- ========================================== -->
   <div id="settings-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-md rounded-t-[28px] sm:rounded-[28px] glass-panel p-6 space-y-5">
+    <div class="w-full max-w-md rounded-t-[28px] sm:rounded-[28px] glass-panel p-6 space-y-5 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-semibold text-white">Ajustes</h3>
         <button onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-slate-400 hover:text-white">×</button>
@@ -700,6 +777,19 @@
           <span class="text-xs font-semibold text-emerald-400">+1 d.u.</span>
         </button>
 
+        <!-- Clone Wallet to New PIN -->
+        <button
+          type="button"
+          onclick="closeModal('settings-modal'); openCloneModal();"
+          class="w-full p-3.5 rounded-2xl glass-sub hover:border-sky-400/25 flex items-center justify-between text-left transition-colors"
+        >
+          <div>
+            <div class="text-xs font-medium text-white">Clonar carteira para novo PIN</div>
+            <div class="text-[11px] text-slate-400">Duplicar estrutura/cenário para outro cliente ou teste</div>
+          </div>
+          <span class="text-xs font-semibold text-sky-300">Clonar</span>
+        </button>
+
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button type="button" onclick="exportJSON()" class="py-3 px-4 rounded-2xl glass-sub hover:border-white/15 text-xs font-medium text-white transition-colors">
             Exportar JSON
@@ -714,6 +804,55 @@
           Zerar saldos desta carteira
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Clone Wallet Modal -->
+  <div id="clone-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-sm rounded-t-[28px] sm:rounded-[28px] glass-panel p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-white">Clonar Carteira</h3>
+          <p class="text-xs text-slate-400">Crie um novo PIN copiando esta configuração.</p>
+        </div>
+        <button onclick="closeModal('clone-modal')" class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-slate-400 hover:text-white">×</button>
+      </div>
+
+      <form onsubmit="handleCloneSubmit(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Novo PIN (4 a 8 dígitos)</label>
+          <input
+            id="clone-pin-input"
+            type="password"
+            inputmode="numeric"
+            pattern="[0-9]{4,8}"
+            minlength="4"
+            maxlength="8"
+            required
+            placeholder="••••"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-center text-lg font-semibold tracking-[0.35em] text-white focus:outline-none focus:border-emerald-400"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Nome da Nova Carteira / Cliente</label>
+          <input
+            id="clone-name-input"
+            type="text"
+            maxlength="28"
+            required
+            placeholder="Ex: Cliente B"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400"
+          />
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 pt-1 cursor-pointer">
+          <input id="clone-zero-balances" type="checkbox" class="rounded accent-emerald-400" />
+          <span>Zerar saldos e histórico no clone (manter só taxas e meta)</span>
+        </label>
+        <p id="clone-error" class="hidden text-xs text-rose-400"></p>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-semibold">
+          Criar Clone
+        </button>
+      </form>
     </div>
   </div>
 
@@ -1026,6 +1165,13 @@
       document.body.classList.add('app-locked');
     }
 
+    // Auto-lock when tab/app goes into background while unlocked
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && currentPin) {
+        lockApp();
+      }
+    });
+
     async function saveToCloud(toastMsg = null) {
       if (!currentPin || !window._fb?.db) return;
       state.updatedAt = Date.now();
@@ -1082,20 +1228,23 @@
       };
     }
 
-    // Average monthly contributions computed from historical deposits (or monthly plan when none exist)
     function computeHistoricalContributionTrend() {
       const deposits = state.transactions.filter(t => t.type === 'deposit' && t.amount > 0);
       const withdraws = state.transactions.filter(t => t.type === 'withdraw' && t.amount > 0);
 
       const totalDeposits = deposits.reduce((s, t) => s + t.amount, 0);
       const totalWithdraws = withdraws.reduce((s, t) => s + t.amount, 0);
-
+      const maxDeposit = deposits.reduce((m, t) => Math.max(m, t.amount), 0);
       const planSum = state.assets.reduce((s, a) => s + (a.monthlyPlan || 0), 0);
 
       if (deposits.length === 0) {
         return {
           avgMonthlyDeposit: planSum,
           avgMonthlyWithdraw: 0,
+          totalDeposits: 0,
+          totalWithdraws,
+          maxDeposit: 0,
+          depositCount: 0,
           sourceLabel: planSum > 0
             ? `Base no plano mensal: ${formatBRL(planSum)}/mês`
             : 'Sem aportes anteriores registrados • Tendência em R$ 0,00/mês'
@@ -1120,6 +1269,10 @@
       return {
         avgMonthlyDeposit: avgDeposit,
         avgMonthlyWithdraw: avgWithdraw,
+        totalDeposits,
+        totalWithdraws,
+        maxDeposit,
+        depositCount: deposits.length,
         sourceLabel: `Média de aportes (${deposits.length} lanç.): ${formatBRL(avgDeposit)}/mês`
       };
     }
@@ -1189,6 +1342,8 @@
         totalAnnual += a.balance * info.annualRate;
       });
 
+      document.getElementById('empty-wallet-banner').classList.toggle('hidden', totalBal > 0 || state.transactions.length > 0);
+
       const dPct = totalBal > 0 ? totalDaily / totalBal : 0;
       const mPct = totalBal > 0 ? totalMonthly / totalBal : 0;
       const aPct = totalBal > 0 ? totalAnnual / totalBal : 0;
@@ -1245,6 +1400,88 @@
       document.getElementById('goal-pct-label').textContent = `${pctGoal.toFixed(1).replace('.', ',')}%`;
       document.getElementById('goal-bar').style.width = `${pctGoal}%`;
       document.getElementById('goal-rem-label').textContent = rem > 0 ? `Faltam ${formatBRL(rem)}` : 'Meta atingida';
+
+      renderRhythmXRay(totalBal, totalMonthly);
+    }
+
+    function renderRhythmXRay(totalBal, estMonthlyYield) {
+      const trend = computeHistoricalContributionTrend();
+      const netPrincipal = Math.max(0, trend.totalDeposits - trend.totalWithdraws);
+      const hasTxPrincipal = netPrincipal > 0 || totalBal > 0;
+      const principalBase = netPrincipal > 0 ? Math.min(totalBal, netPrincipal) : totalBal;
+      const estimatedYield = Math.max(0, totalBal - principalBase);
+
+      const pPct = totalBal > 0 ? (principalBase / totalBal) * 100 : 0;
+      const yPct = totalBal > 0 ? (estimatedYield / totalBal) * 100 : 0;
+
+      document.getElementById('comp-principal-val').textContent = formatBRL(principalBase);
+      document.getElementById('comp-principal-pct').textContent = hasTxPrincipal ? `${pPct.toFixed(0)}%` : '0%';
+      document.getElementById('comp-yield-val').textContent = `+${formatBRL(estimatedYield)}`;
+      document.getElementById('comp-yield-pct').textContent = totalBal > 0 ? `${yPct.toFixed(0)}%` : '0%';
+
+      document.getElementById('comp-principal-bar').style.width = `${pPct}%`;
+      document.getElementById('comp-yield-bar').style.width = `${yPct}%`;
+
+      document.getElementById('rhythm-avg-month').textContent = formatBRL(trend.avgMonthlyDeposit);
+      document.getElementById('rhythm-max-deposit').textContent = formatBRL(trend.maxDeposit);
+      document.getElementById('rhythm-tx-count').textContent = String(trend.depositCount);
+
+      const etaMonths = estimateMonthsToGoal(totalBal);
+      const etaPill = document.getElementById('rhythm-eta-pill');
+      if (totalBal >= state.goalTarget) {
+        etaPill.textContent = 'Meta concluída';
+      } else if (etaMonths !== null) {
+        etaPill.textContent = `Meta em ~${formatMonthsLabel(etaMonths)}`;
+      } else {
+        etaPill.textContent = 'Adicione aportes p/ prazo';
+      }
+
+      const narr = document.getElementById('rhythm-narrative');
+      if (totalBal <= 0) {
+        narr.textContent = 'Cadastre seu saldo inicial ou aportes para ver a composição entre base e juros.';
+      } else if (estMonthlyYield > 0 && trend.avgMonthlyDeposit > 0) {
+        const ratio = ((estMonthlyYield / trend.avgMonthlyDeposit) * 100).toFixed(0);
+        narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua média de aportes mensais.`;
+      } else {
+        narr.textContent = `Composição atual da carteira sob a ótica de ${state.netMode ? 'rendimento líquido' : 'rendimento bruto'}.`;
+      }
+    }
+
+    function estimateMonthsToGoal(startBalance) {
+      const goal = state.goalTarget || 50000;
+      if (startBalance >= goal) return 0;
+
+      const trend = computeHistoricalContributionTrend();
+      const monthlyFlow = Math.max(0, trend.avgMonthlyDeposit + state.simMonthlyExtra);
+      const fgtsFlow = state.simFgtsMonthly || 0;
+
+      let simAssets = state.assets.map(a => ({ ...a }));
+      const cdiSorted = simAssets.filter(a => a.rateType === 'cdi').sort((a, b) => b.rateValue - a.rateValue);
+      const targetId = cdiSorted.length ? cdiSorted[0].id : simAssets[0].id;
+
+      let total = startBalance;
+      if (total <= 0 && monthlyFlow <= 0 && fgtsFlow <= 0) return null;
+
+      for (let m = 1; m <= 360; m++) {
+        simAssets.forEach(a => {
+          const r = getAssetDailyGainAndRates(a);
+          a.balance = a.balance * (1 + r.monthlyRate);
+          if (a.id === targetId && monthlyFlow > 0) a.balance += monthlyFlow;
+          if (a.id === 'fgts-conta' && fgtsFlow > 0) a.balance += fgtsFlow;
+        });
+        total = simAssets.reduce((s, a) => s + a.balance, 0);
+        if (total >= goal) return m;
+      }
+      return null;
+    }
+
+    function formatMonthsLabel(months) {
+      if (months <= 0) return '0 meses';
+      if (months < 12) return `${months} ${months === 1 ? 'mês' : 'meses'}`;
+      const yrs = Math.floor(months / 12);
+      const remM = months % 12;
+      if (remM === 0) return `${yrs} ${yrs === 1 ? 'ano' : 'anos'}`;
+      return `${yrs}a ${remM}m`;
     }
 
     function focusDonut(name, val, pct, color) {
@@ -1388,6 +1625,23 @@
       document.getElementById('sim-extra-label').textContent = `${extraPrefix}${formatBRL(state.simMonthlyExtra)}`;
       document.getElementById('sim-fgts-input').value = state.simFgtsMonthly || '';
 
+      const goal = state.goalTarget || 50000;
+      document.getElementById('proj-goal-amount').textContent = formatBRL(goal);
+
+      const startTotal = state.assets.reduce((s, a) => s + a.balance, 0);
+      const etaMonths = estimateMonthsToGoal(startTotal);
+      const etaEl = document.getElementById('proj-goal-eta');
+      if (startTotal >= goal) {
+        etaEl.textContent = 'Meta já alcançada';
+        etaEl.className = 'text-emerald-300 font-semibold tabular-nums';
+      } else if (etaMonths !== null) {
+        etaEl.textContent = `Estimativa: ~${formatMonthsLabel(etaMonths)}`;
+        etaEl.className = 'text-amber-300 font-semibold tabular-nums';
+      } else {
+        etaEl.textContent = 'Sem aporte mensal para alcançar';
+        etaEl.className = 'text-slate-400 font-medium';
+      }
+
       const trend = computeHistoricalContributionTrend();
       document.getElementById('trend-source-caption').textContent = trend.sourceLabel;
 
@@ -1395,7 +1649,7 @@
       const maxM = Math.max(horizonMonths, 60);
 
       let simAssets = state.assets.map(a => ({ ...a }));
-      let investedLine = simAssets.reduce((s, a) => s + a.balance, 0);
+      let investedLine = startTotal;
 
       const labels = ['Hoje'];
       const totalSeries = [investedLine];
@@ -1461,7 +1715,7 @@
       document.getElementById('proj-total-val').textContent = formatBRL(finalVal);
       document.getElementById('proj-interest-val').textContent = `Juros: +${formatBRL(Math.max(0, finalVal - finalInv))}`;
 
-      drawCombinedChart(hLabels, hTotal, hInvested, hDeposits, hWithdraws);
+      drawCombinedChart(hLabels, hTotal, hInvested, hDeposits, hWithdraws, goal);
 
       const rows = [
         { m: 6, label: '6 Meses' },
@@ -1482,7 +1736,7 @@
       }).join('');
     }
 
-    function drawCombinedChart(labels, totalSeries, investedSeries, depositBars, withdrawBars) {
+    function drawCombinedChart(labels, totalSeries, investedSeries, depositBars, withdrawBars, goalTarget) {
       const padL = 58, padR = 16, padT = 16, padB = 30, W = 800, H = 250;
       const pW = W - padL - padR;
       const pH = H - padT - padB;
@@ -1509,7 +1763,22 @@
       }
       document.getElementById('chart-grid').innerHTML = grid;
 
-      // Flow bars (deposits in emerald, withdrawals in rose)
+      // Goal reference line when inside visible range
+      const goalLine = document.getElementById('goal-line');
+      const goalLabel = document.getElementById('goal-line-label');
+      if (goalTarget && goalTarget >= minV && goalTarget <= maxV) {
+        const gy = getY(goalTarget);
+        goalLine.setAttribute('y1', gy.toFixed(1));
+        goalLine.setAttribute('y2', gy.toFixed(1));
+        goalLine.classList.remove('hidden');
+
+        goalLabel.setAttribute('y', Math.max(padT + 10, gy - 5).toFixed(1));
+        goalLabel.classList.remove('hidden');
+      } else {
+        goalLine.classList.add('hidden');
+        goalLabel.classList.add('hidden');
+      }
+
       const stepW = pW / Math.max(1, n);
       const barW = Math.max(2, Math.min(10, stepW * 0.55));
       let barsSvg = '';
@@ -1550,6 +1819,53 @@
         deposit: depositBars[i] || 0,
         withdraw: withdrawBars[i] || 0
       }));
+    }
+
+    function openCloneModal() {
+      document.getElementById('clone-pin-input').value = '';
+      document.getElementById('clone-name-input').value = '';
+      document.getElementById('clone-zero-balances').checked = false;
+      document.getElementById('clone-error').classList.add('hidden');
+      openModal('clone-modal');
+    }
+
+    async function handleCloneSubmit(e) {
+      e.preventDefault();
+      const targetPin = document.getElementById('clone-pin-input').value.trim();
+      const targetName = document.getElementById('clone-name-input').value.trim();
+      const zeroBalances = document.getElementById('clone-zero-balances').checked;
+      const errEl = document.getElementById('clone-error');
+
+      errEl.classList.add('hidden');
+      if (!/^[0-9]{4,8}$/.test(targetPin)) {
+        errEl.textContent = 'O PIN deve ter de 4 a 8 dígitos.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (!window._fb?.db) {
+        errEl.textContent = 'Firebase indisponível no momento.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const cloned = JSON.parse(JSON.stringify(state));
+        cloned.walletName = targetName || 'Carteira Clonada';
+        cloned.updatedAt = Date.now();
+        if (zeroBalances) {
+          cloned.transactions = [];
+          cloned.assets.forEach(a => { a.balance = 0; });
+        }
+
+        const docRef = window._fb.doc(window._fb.db, 'patrimonio_sync', 'user_' + targetPin);
+        await window._fb.setDoc(docRef, cloned);
+        closeModal('clone-modal');
+        showToast(`Carteira criada no PIN ${targetPin}`);
+      } catch (err) {
+        console.error(err);
+        errEl.textContent = 'Erro ao clonar carteira.';
+        errEl.classList.remove('hidden');
+      }
     }
 
     function setActiveTab(tab) {
@@ -1765,7 +2081,7 @@
       if (!isNaN(v) && v > 0) {
         state.goalTarget = v;
         closeModal('goal-modal');
-        renderSummary();
+        renderAll();
         saveToCloud('Meta atualizada');
       }
     }
@@ -1847,11 +2163,13 @@
     document.getElementById('sim-extra-slider').addEventListener('input', (e) => {
       state.simMonthlyExtra = Number(e.target.value);
       renderProjection();
+      renderSummary();
     });
     document.getElementById('sim-fgts-input').addEventListener('input', (e) => {
       const v = parseFloat(e.target.value);
       state.simFgtsMonthly = !isNaN(v) && v >= 0 ? v : 0;
       renderProjection();
+      renderSummary();
     });
 
     function onChartMove(clientX) {
