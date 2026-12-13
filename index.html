@@ -130,7 +130,7 @@
         </div>
       </div>
 
-      <!-- Controls: CDI Rate, Net/Gross, Backup Export/Import -->
+      <!-- Controls: CDI Rate, Net/Gross, Cloud Sync, Backup Export/Import -->
       <div class="flex items-center gap-2 sm:gap-2.5">
         <!-- CDI Editable Pill -->
         <label class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-xs cursor-pointer transition-colors" title="Clique para editar a taxa CDI anual">
@@ -154,6 +154,16 @@
         >
           <span id="tax-mode-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="tax-mode-label">Líquido (IR)</span>
+        </button>
+
+        <!-- Cloud Sync -->
+        <button
+          onclick="openCloudModal()"
+          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5"
+          title="Sincronizar entre dispositivos usando Firebase"
+        >
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="cloud-label" class="hidden sm:inline">Nuvem</span>
         </button>
 
         <!-- Export JSON -->
@@ -678,11 +688,73 @@
     </div>
   </div>
 
+  <!-- Modal: Cloud Sync (Firebase) -->
+  <div id="cloud-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-app-card border border-app-border p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-white">Sincronização em Nuvem</h3>
+          <p class="text-xs text-slate-400">Use o mesmo PIN nos seus dispositivos.</p>
+        </div>
+        <button onclick="closeCloudModal()" class="p-1 rounded-xl text-slate-400 hover:text-white" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="text-[11px] leading-relaxed text-amber-300">
+        O PIN identifica seu documento no Firestore; ele não criptografa os dados. Não use um PIN que proteja outras contas e mantenha as regras do Firestore restritas.
+      </p>
+      <form onsubmit="handleCloudSubmit(event)" class="space-y-3">
+        <div>
+          <label for="cloud-pin-input" class="block text-xs font-medium text-slate-300 mb-1">PIN (mínimo 4 caracteres)</label>
+          <input
+            id="cloud-pin-input"
+            type="password"
+            minlength="4"
+            maxlength="32"
+            required
+            autocomplete="off"
+            placeholder="Use o mesmo PIN nos dispositivos"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-app-bg border border-app-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500"
+          />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="disconnectCloud()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10">
+            Desconectar
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">
+              Conectar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    window._fb = { initializeApp, getApps, getFirestore, doc, getDoc, setDoc, onSnapshot, db: null, docRef: null, unsub: null };
+  </script>
+
   <script>
     // ==========================================
     // 1. STATE & PERSISTENCE
     // ==========================================
     const STORAGE_KEY = 'patrimonio_pwa_v2';
+    const CLOUD_KEY = 'patrimonio_cloud_cfg_v1';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB-eAiluMilcQSf5PdKVMhBQs_A3_uI9MI",
+      authDomain: "patrimonio-d3dd0.firebaseapp.com",
+      projectId: "patrimonio-d3dd0",
+      storageBucket: "patrimonio-d3dd0.firebasestorage.app",
+      messagingSenderId: "321245694333",
+      appId: "1:321245694333:web:7c3eba594952e01ddba414",
+      measurementId: "G-ED9V9LMVN2"
+    };
 
     const DEFAULT_STATE = {
       cdiAnnual: 14.65,
@@ -691,6 +763,7 @@
       horizonYears: 5,
       simMonthlyExtra: 0,
       simFgtsMonthly: 0,
+      updatedAt: 0,
       transactions: [],
       assets: [
         {
@@ -734,6 +807,7 @@
 
     let state = loadState();
     let currentSimData = null;
+    let isApplyingRemote = false;
 
     function loadState() {
       try {
@@ -752,10 +826,12 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    function saveState(notify = true) {
+    function saveState(notify = true, syncCloud = true) {
       try {
+        state.updatedAt = Date.now();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         if (notify) showToast('Dados salvos automaticamente');
+        if (syncCloud && !isApplyingRemote) pushToCloud();
       } catch (e) {
         console.error('Erro ao salvar localStorage:', e);
       }
@@ -1522,6 +1598,147 @@
       closeGoalModal();
     }
 
+    // Cloud Sync (Firebase)
+    function openCloudModal() {
+      const saved = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null');
+      document.getElementById('cloud-pin-input').value = saved?.pin || '';
+      const modal = document.getElementById('cloud-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCloudModal() {
+      const modal = document.getElementById('cloud-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setCloudStatus(status) {
+      const dot = document.getElementById('cloud-dot');
+      const label = document.getElementById('cloud-label');
+      if (!dot || !label) return;
+      if (status === 'online') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        label.textContent = 'Sincronizado';
+      } else if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'Sincronizando';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-500';
+        label.textContent = 'Nuvem';
+      }
+    }
+
+    async function handleCloudSubmit(e) {
+      e.preventDefault();
+      const pin = document.getElementById('cloud-pin-input').value.trim();
+      if (pin.length < 4) {
+        showToast('Digite um PIN com pelo menos 4 caracteres');
+        return;
+      }
+      if (!window._fb?.initializeApp) {
+        showToast('Não foi possível carregar o Firebase. Recarregue a página.');
+        return;
+      }
+      localStorage.setItem(CLOUD_KEY, JSON.stringify({ pin, firebaseConfig: DEFAULT_FIREBASE_CONFIG }));
+      closeCloudModal();
+      await window.initCloudIfConfigured();
+    }
+
+    function disconnectCloud() {
+      localStorage.removeItem(CLOUD_KEY);
+      if (window._fb?.unsub) window._fb.unsub();
+      if (window._fb) {
+        window._fb.unsub = null;
+        window._fb.db = null;
+        window._fb.docRef = null;
+      }
+      setCloudStatus('offline');
+      closeCloudModal();
+      showToast('Nuvem desconectada');
+    }
+
+    window.initCloudIfConfigured = async function() {
+      const raw = localStorage.getItem(CLOUD_KEY);
+      if (!raw || !window._fb?.initializeApp) return;
+
+      try {
+        const { pin, firebaseConfig } = JSON.parse(raw);
+        if (typeof pin !== 'string' || pin.length < 4 || !firebaseConfig?.projectId) {
+          throw new Error('Configuração da nuvem inválida');
+        }
+        setCloudStatus('syncing');
+        const appName = `patrimonio_${firebaseConfig.projectId}`;
+        const app = window._fb.getApps().find(item => item.name === appName)
+          || window._fb.initializeApp(firebaseConfig, appName);
+        const db = window._fb.getFirestore(app);
+        const docRef = window._fb.doc(db, 'patrimonio_sync', `user_${pin}`);
+        window._fb.db = db;
+        window._fb.docRef = docRef;
+
+        const snapshot = await window._fb.getDoc(docRef);
+        if (snapshot.exists()) {
+          const remote = snapshot.data();
+          if (remote.updatedAt > (state.updatedAt || 0)) {
+            isApplyingRemote = true;
+            state = { ...DEFAULT_STATE, ...remote };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+            isApplyingRemote = false;
+          } else {
+            state.updatedAt = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            await window._fb.setDoc(docRef, state);
+          }
+        } else {
+          state.updatedAt = Date.now();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          await window._fb.setDoc(docRef, state);
+        }
+
+        if (window._fb.unsub) window._fb.unsub();
+        window._fb.unsub = window._fb.onSnapshot(
+          docRef,
+          snapshotUpdate => {
+            if (!snapshotUpdate.exists()) return;
+            const remote = snapshotUpdate.data();
+            if (remote.updatedAt > (state.updatedAt || 0)) {
+              isApplyingRemote = true;
+              state = { ...DEFAULT_STATE, ...remote };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+              renderAll();
+              isApplyingRemote = false;
+            }
+          },
+          error => {
+            console.error('Erro na sincronização Firebase:', error);
+            setCloudStatus('offline');
+            showToast('Erro ao receber dados da nuvem');
+          }
+        );
+        setCloudStatus('online');
+        showToast('Conectado à nuvem');
+      } catch (error) {
+        isApplyingRemote = false;
+        console.error('Erro ao conectar ao Firebase:', error);
+        setCloudStatus('offline');
+        showToast('Falha ao conectar. Verifique a configuração do Firestore.');
+      }
+    };
+
+    async function pushToCloud() {
+      if (!window._fb?.db || !window._fb.docRef) return;
+      try {
+        setCloudStatus('syncing');
+        await window._fb.setDoc(window._fb.docRef, state);
+        setCloudStatus('online');
+      } catch (error) {
+        console.error('Erro ao enviar dados ao Firebase:', error);
+        setCloudStatus('offline');
+        showToast('Erro ao salvar na nuvem');
+      }
+    }
+
     // Backup Export / Import / Reset
     function exportJSON() {
       const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
@@ -1656,7 +1873,10 @@
     }, { passive: true });
     hitArea.addEventListener('touchend', hideChartPointer);
 
-    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+      if (window.initCloudIfConfigured) window.initCloudIfConfigured();
+    });
   </script>
 </body>
 </html>
