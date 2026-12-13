@@ -55,6 +55,13 @@
   </script>
 
   <style>
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Inter', sans-serif;
       background-color: #0b0f17;
@@ -163,6 +170,55 @@
     .app-locked #lock-screen {
       display: flex;
     }
+    @media (max-width: 767px) {
+      body {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+      }
+      #dashboard-main {
+        padding-left: 1rem;
+        padding-right: 1rem;
+        padding-top: 1rem;
+        padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+      }
+      #dashboard-main > [data-mobile-tab] {
+        display: none;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+      #dashboard-main > [data-mobile-tab].mobile-tab-active {
+        display: block;
+      }
+      #settings-footer {
+        display: none;
+      }
+      #settings-footer.mobile-tab-active {
+        display: block;
+      }
+      #growth-svg {
+        min-width: 0;
+      }
+      .mobile-tab-bar {
+        display: grid;
+      }
+      .mobile-tab-bar {
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .mobile-nav-button {
+        color: #94a3b8;
+      }
+      .mobile-nav-button.active {
+        color: #34d399;
+      }
+      .mobile-nav-button.active svg {
+        filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.35));
+      }
+    }
+    @media (min-width: 768px) {
+      .mobile-tab-bar {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body class="bg-app-bg text-slate-100 min-h-screen flex flex-col">
@@ -204,8 +260,21 @@
             class="w-full px-4 py-3 rounded-xl bg-app-bg border border-app-border text-base font-semibold text-white tracking-widest focus:outline-none focus:border-emerald-500"
             placeholder="Digite o PIN novamente"
           />
+          <label for="lock-wallet-name" class="block text-xs font-medium text-slate-300 pt-2">Nome da carteira (opcional)</label>
+          <input
+            id="lock-wallet-name"
+            type="text"
+            maxlength="48"
+            autocomplete="organization"
+            class="w-full px-4 py-3 rounded-xl bg-app-bg border border-app-border text-sm text-white focus:outline-none focus:border-emerald-500"
+            placeholder="Minha Carteira"
+          />
         </div>
         <p id="lock-error" class="hidden text-xs text-rose-400" role="alert"></p>
+        <p id="lock-loading" class="hidden text-sm text-emerald-300 text-center" role="status" aria-live="polite">
+          <span class="inline-block w-4 h-4 mr-2 align-middle border-2 border-emerald-300/30 border-t-emerald-300 rounded-full animate-spin"></span>
+          Carregando carteira...
+        </p>
         <button id="lock-submit" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
           Entrar ou criar carteira
         </button>
@@ -223,108 +292,28 @@
 
   <!-- Top Bar -->
   <header class="sticky top-0 z-30 backdrop-blur-md bg-app-bg/90 border-b border-app-border">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-      <!-- Logo & Title -->
-      <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+    <div class="max-w-6xl w-full max-w-full mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <div class="min-w-0 flex-1">
+        <button type="button" onclick="openWalletNameModal()" class="max-w-full inline-flex items-center gap-1.5 text-left text-sm sm:text-base font-semibold text-white">
+          <span id="wallet-name-display" class="truncate max-w-[65vw] sm:max-w-md">Minha Carteira</span>
+          <svg class="w-3.5 h-3.5 flex-none text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
           </svg>
-        </div>
-        <div>
-          <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white">Patrimônio</h1>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Acompanhamento Diário & Projeção</p>
-        </div>
+        </button>
       </div>
-
-      <!-- Controls: CDI Rate, Net/Gross, Cloud Sync, Backup Export/Import -->
-      <div class="flex items-center gap-2 sm:gap-2.5">
-        <!-- CDI Editable Pill -->
-        <label class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-xs cursor-pointer transition-colors" title="Clique para editar a taxa CDI anual">
-          <span class="text-slate-400 font-medium">CDI:</span>
-          <input
-            id="cdi-input"
-            type="number"
-            step="0.05"
-            min="0"
-            max="50"
-            class="w-12 bg-transparent font-semibold text-emerald-400 focus:outline-none tabular-nums text-right"
-          />
-          <span class="text-slate-400">%</span>
-        </label>
-
-        <!-- Net / Gross Toggle -->
-        <button
-          onclick="toggleTaxMode()"
-          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5"
-          title="Alternar entre rendimento Líquido (descontando IR) e Bruto"
-        >
-          <span id="tax-mode-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="tax-mode-label">Líquido (IR)</span>
-        </button>
-
-        <!-- Cloud Sync -->
-        <button
-          type="button"
-          class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5"
-          title="Status da sincronização Firebase"
-        >
-          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span id="cloud-label" class="hidden sm:inline">Nuvem</span>
-        </button>
-
-        <button
-          id="toggle-values-button"
-          type="button"
-          onclick="toggleValueVisibility()"
-          class="px-2.5 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
-          aria-label="Ocultar valores financeiros"
-          aria-pressed="false"
-          title="Ocultar valores financeiros"
-        >
-          <svg id="toggle-values-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+      <div class="flex flex-none items-center gap-2">
+        <button id="toggle-values-button" type="button" onclick="toggleValueVisibility()" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-app-card border border-app-border text-slate-300" aria-label="Ocultar valores financeiros" aria-pressed="false" title="Ocultar valores financeiros">
+          <svg id="toggle-values-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6z" />
             <circle cx="12" cy="12" r="2.5" />
           </svg>
         </button>
-
-        <button
-          type="button"
-          onclick="lockDashboard()"
-          class="px-2.5 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
-          aria-label="Bloquear ou trocar PIN"
-          title="Bloquear painel ou trocar de carteira"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+        <button type="button" onclick="lockDashboard()" class="w-10 h-10 inline-flex items-center justify-center rounded-xl bg-app-card border border-app-border text-slate-300" aria-label="Bloquear ou trocar PIN" title="Bloquear ou trocar PIN">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="4" y="10" width="16" height="11" rx="2" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 10V7a4 4 0 118 0v3m-4 5v2" />
           </svg>
-          <span class="hidden md:inline">Bloquear / Trocar PIN</span>
         </button>
-
-        <!-- Export JSON -->
-        <button
-          onclick="exportJSON()"
-          class="px-2.5 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5"
-          title="Exportar backup dos dados (JSON)"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span class="hidden md:inline">Exportar</span>
-        </button>
-
-        <!-- Import JSON -->
-        <label
-          class="px-2.5 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
-          title="Importar backup de outro computador ou celular"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <span class="hidden md:inline">Importar</span>
-          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
-        </label>
       </div>
     </div>
   </header>
@@ -340,10 +329,10 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
+  <main id="dashboard-main" class="flex-1 max-w-6xl w-full max-w-full min-w-0 mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8 overflow-x-hidden">
 
     <!-- 1. HERO SECTION: Roda do Patrimônio + Rendimentos + Meta de 50k -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+    <section data-mobile-tab="summary" class="mobile-tab-active grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
       <!-- Card Principal: Donut Wheel + Legend + Goal Bar -->
       <div class="lg:col-span-7 p-5 sm:p-6 rounded-3xl bg-app-card border border-app-border flex flex-col justify-between space-y-6">
         <div class="flex items-center justify-between gap-2">
@@ -403,9 +392,7 @@
           </div>
           <div class="flex items-center justify-between text-[11px] text-slate-400">
             <span id="goal-remaining-text" class="tabular-nums">Faltam R$ 50.000,00 para atingir a meta</span>
-            <button onclick="simulateOneDayForward()" class="text-emerald-400 hover:text-emerald-300 font-medium transition-colors" title="Soma os juros compostos de 1 dia útil aos saldos atuais">
-              + Virar 1 dia útil
-            </button>
+            <span class="text-slate-500">Acompanhe sua meta e evolução.</span>
           </div>
         </div>
       </div>
@@ -460,7 +447,7 @@
     </section>
 
     <!-- 2. INDIVIDUAL INVESTMENT CARDS -->
-    <section class="space-y-4">
+    <section data-mobile-tab="wallet" class="space-y-4 min-w-0">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-sm sm:text-base font-semibold tracking-tight text-white">Meus Investimentos</h2>
@@ -474,7 +461,7 @@
     </section>
 
     <!-- 3. DEDICATED CONTRIBUTIONS, RECURRING PLAN & HISTORY -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+    <section data-mobile-tab="statement" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 min-w-0">
       <!-- Left: Quick Deposit/Withdraw Form + 1-Click Monthly Plan -->
       <div class="lg:col-span-7 p-5 sm:p-6 rounded-3xl bg-app-card border border-app-border space-y-6">
         <div>
@@ -574,6 +561,26 @@
             <span id="history-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 tabular-nums">0</span>
           </div>
 
+          <div class="flex gap-2 overflow-x-auto pb-2 mb-2" role="group" aria-label="Filtrar extrato">
+            <button type="button" class="history-filter active px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap" data-history-filter="all" onclick="setHistoryFilter('all')">Todos</button>
+            <button type="button" class="history-filter px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap" data-history-filter="Inter" onclick="setHistoryFilter('Inter')">Inter</button>
+            <button type="button" class="history-filter px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap" data-history-filter="PicPay" onclick="setHistoryFilter('PicPay')">PicPay</button>
+            <button type="button" class="history-filter px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap" data-history-filter="FGTS" onclick="setHistoryFilter('FGTS')">FGTS</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+            <div class="p-3 rounded-xl bg-app-bg border border-app-border">
+              <span class="block text-[10px] text-slate-500">Total aportado</span>
+              <strong id="history-deposits" class="text-xs text-emerald-400 tabular-nums">R$ 0,00</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-app-bg border border-app-border">
+              <span class="block text-[10px] text-slate-500">Total resgatado</span>
+              <strong id="history-withdrawals" class="text-xs text-rose-400 tabular-nums">R$ 0,00</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-app-bg border border-app-border">
+              <span class="block text-[10px] text-slate-500">Saldo líquido</span>
+              <strong id="history-net" class="text-xs text-white tabular-nums">R$ 0,00</strong>
+            </div>
+          </div>
           <div id="transactions-list" class="space-y-2 max-h-72 overflow-y-auto pr-1">
             <!-- Populated via JS -->
           </div>
@@ -582,7 +589,38 @@
     </section>
 
     <!-- 4. FUTURE PERFORMANCE & NATIVE SVG CHARTS -->
-    <section class="space-y-4 pt-2">
+    <section data-mobile-tab="settings" class="space-y-4 pt-2 min-w-0">
+      <div class="p-5 sm:p-6 rounded-3xl bg-app-card border border-app-border space-y-4">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Ajustes da carteira</h2>
+          <p class="text-xs text-slate-400 mt-1">Taxas, visualização e backup dos dados desta carteira.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <label class="p-3 rounded-2xl bg-app-bg border border-app-border">
+            <span class="block text-[11px] text-slate-400 mb-1">CDI anual (%)</span>
+            <input id="cdi-input" type="number" step="0.05" min="0" max="50" class="w-full bg-transparent font-semibold text-emerald-400 focus:outline-none tabular-nums" />
+          </label>
+          <div class="p-3 rounded-2xl bg-app-bg border border-app-border flex flex-col justify-center">
+            <span class="block text-[11px] text-slate-400 mb-2">Cálculo dos rendimentos</span>
+            <button type="button" onclick="toggleTaxMode()" class="inline-flex items-center gap-2 text-xs font-medium text-white">
+              <span id="tax-mode-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="tax-mode-label">Líquido (IR)</span>
+            </button>
+          </div>
+          <button type="button" onclick="simulateOneDayForward()" class="p-3 rounded-2xl bg-app-bg border border-app-border text-left text-xs font-medium text-emerald-400 hover:border-emerald-500/50">
+            + Virar 1 dia útil
+            <span class="block text-[10px] text-slate-500 mt-1">Aplicar juros de um dia aos saldos</span>
+          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="exportJSON()" class="rounded-2xl bg-app-bg border border-app-border text-xs text-slate-200">Exportar JSON</button>
+            <label class="rounded-2xl bg-app-bg border border-app-border flex items-center justify-center text-xs text-slate-200 cursor-pointer">
+              Importar JSON
+              <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <button type="button" onclick="resetToDefaults()" class="text-xs text-slate-400 hover:text-rose-400 underline">Restaurar valores padrão desta carteira</button>
+      </div>
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-sm sm:text-base font-semibold tracking-tight text-white">Performance Futura & Projeção</h2>
@@ -706,7 +744,7 @@
   </main>
 
   <!-- Footer: Practical Notes & Reset -->
-  <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 border-t border-app-border space-y-4 text-xs text-slate-400">
+  <footer id="settings-footer" class="max-w-6xl w-full max-w-full mx-auto px-4 sm:px-6 py-6 border-t border-app-border space-y-4 text-xs text-slate-400">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-2xl bg-app-card/60 border border-app-border">
       <div class="space-y-1">
         <h4 class="font-semibold text-slate-200 flex items-center gap-1.5">
@@ -729,12 +767,32 @@
     </div>
 
     <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
-      <span>Dados salvos localmente no seu navegador • Use Exportar/Importar para transferir entre aparelhos.</span>
-      <button onclick="resetToDefaults()" class="text-slate-400 hover:text-rose-400 underline transition-colors">
-        Restaurar valores originais
-      </button>
+      <span>Dados sincronizados com segurança de transporte pelo Firebase. PIN não substitui autenticação.</span>
+      <span class="inline-flex items-center gap-2 text-slate-400">
+        <span id="cloud-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+        <span id="cloud-label">Nuvem desconectada</span>
+      </span>
     </div>
   </footer>
+
+  <nav class="mobile-tab-bar fixed bottom-0 inset-x-0 z-40 grid-cols-4 border-t border-app-border bg-[#0b0f17]/95 backdrop-blur-xl md:hidden" aria-label="Navegação principal">
+    <button type="button" data-mobile-nav="summary" onclick="setMobileTab('summary')" class="mobile-nav-button active flex flex-col items-center justify-center gap-1 min-h-14 py-2 text-[10px] font-medium">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4"/></svg>
+      Resumo
+    </button>
+    <button type="button" data-mobile-nav="wallet" onclick="setMobileTab('wallet')" class="mobile-nav-button flex flex-col items-center justify-center gap-1 min-h-14 py-2 text-[10px] font-medium">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18m-5 5h2"/></svg>
+      Carteira
+    </button>
+    <button type="button" data-mobile-nav="statement" onclick="setMobileTab('statement')" class="mobile-nav-button flex flex-col items-center justify-center gap-1 min-h-14 py-2 text-[10px] font-medium">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v13H7a2 2 0 01-2-2V5a2 2 0 012-2zm7 0v5h5M8 13h8m-8 4h8"/></svg>
+      Extrato
+    </button>
+    <button type="button" data-mobile-nav="settings" onclick="setMobileTab('settings')" class="mobile-nav-button flex flex-col items-center justify-center gap-1 min-h-14 py-2 text-[10px] font-medium">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1-1.5 2.6-.2-.1a1.7 1.7 0 00-1.9.3l-.2.1h-3l-.1-.2a1.7 1.7 0 00-1.5-1.1h-.3l-1.5-2.6.1-.2a1.7 1.7 0 000-1.9l-.1-.2 1.5-2.6h.3a1.7 1.7 0 001.5-1.1l.1-.2h3l.2.1a1.7 1.7 0 001.9.3l.2-.1 1.5 2.6-.1.1a1.7 1.7 0 00-.3 1.9z"/></svg>
+      Ajustes
+    </button>
+  </nav>
 
   <!-- Modal: Asset Action (+ Aporte / - Resgate / Editar) -->
   <div id="asset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
@@ -795,6 +853,17 @@
               <option value="0">0,0% (Isento de IR)</option>
             </select>
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="edit-promo-cap" class="block text-xs font-medium text-slate-300 mb-1">Teto promocional (R$)</label>
+              <input id="edit-promo-cap" type="number" step="0.01" min="0" placeholder="Sem teto" class="w-full px-3.5 py-2.5 rounded-xl bg-app-bg border border-app-border text-sm font-bold text-white tabular-nums focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="edit-excess-rate" class="block text-xs font-medium text-slate-300 mb-1">Excedente (% CDI)</label>
+              <input id="edit-excess-rate" type="number" step="0.1" min="0" max="500" placeholder="100" class="w-full px-3.5 py-2.5 rounded-xl bg-app-bg border border-app-border text-sm font-bold text-white tabular-nums focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+          <p class="text-[11px] leading-relaxed text-slate-500">Com teto preenchido, o saldo até o limite usa a taxa principal; o excedente usa a taxa CDI acima.</p>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -834,6 +903,25 @@
     </div>
   </div>
 
+  <div id="wallet-name-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-app-card border border-app-border p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-white">Nome da carteira</h3>
+        <button type="button" onclick="closeWalletNameModal()" class="p-1 rounded-xl text-slate-400 hover:text-white" aria-label="Fechar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="saveWalletName(event)" class="space-y-4">
+        <label for="wallet-name-input" class="block text-xs font-medium text-slate-300">Nome exibido no painel</label>
+        <input id="wallet-name-input" type="text" maxlength="48" required class="w-full px-4 py-3 rounded-xl bg-app-bg border border-app-border text-sm text-white focus:outline-none focus:border-emerald-500" placeholder="Minha Carteira" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeWalletNameModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Salvar nome</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     // ==========================================
     // 1. STATE & PERSISTENCE
@@ -843,6 +931,7 @@
     let activeDocRef = null;
     let activeUnsubscribe = null;
     let pendingNewPin = null;
+    let historyFilter = 'all';
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyB-eAiluMilcQSf5PdKVMhBQs_A3_uI9MI",
       authDomain: "patrimonio-d3dd0.firebaseapp.com",
@@ -854,6 +943,7 @@
     };
 
     const DEFAULT_STATE = {
+      walletName: 'Minha Carteira',
       cdiAnnual: 14.65,
       netMode: true,
       goalTarget: 50000,
@@ -882,6 +972,8 @@
           balance: 0,
           rateType: 'cdi',
           rateValue: 121,
+          promotionalCap: 10000,
+          excessCdiRate: 100,
           irRate: 0.20,
           monthlyPlan: 0,
           color: '#10b981',
@@ -930,25 +1022,46 @@
       return (decimal * 100).toFixed(digits).replace('.', ',') + '%';
     }
 
-    function getAssetRates(asset) {
-      let grossAnnual = 0;
-      if (asset.rateType === 'cdi') {
-        const cdiDec = state.cdiAnnual / 100;
-        const cdiDaily = Math.pow(1 + cdiDec, 1 / 252) - 1;
-        const assetDaily = cdiDaily * (asset.rateValue / 100);
-        grossAnnual = Math.pow(1 + assetDaily, 252) - 1;
-      } else {
-        grossAnnual = asset.rateValue / 100;
+    function assetDailyYield(asset, balance) {
+      if (balance <= 0) return 0;
+      const netFactor = state.netMode ? (1 - (asset.irRate || 0)) : 1;
+      if (asset.rateType !== 'cdi') {
+        const dailyRate = Math.pow(1 + asset.rateValue / 100, 1 / 252) - 1;
+        return balance * dailyRate * netFactor;
       }
 
-      const grossDaily = Math.pow(1 + grossAnnual, 1 / 252) - 1;
-      const netFactor = state.netMode ? (1 - (asset.irRate || 0)) : 1;
+      const cdiDaily = Math.pow(1 + state.cdiAnnual / 100, 1 / 252) - 1;
+      const cap = Number(asset.promotionalCap) > 0 ? Number(asset.promotionalCap) : balance;
+      const promotionalBalance = Math.min(balance, cap);
+      const excessBalance = Math.max(0, balance - cap);
+      const promotionalYield = promotionalBalance * cdiDaily * (asset.rateValue / 100);
+      const excessRate = Number.isFinite(Number(asset.excessCdiRate)) ? Number(asset.excessCdiRate) : 100;
+      const excessYield = excessBalance * cdiDaily * (excessRate / 100);
+      return (promotionalYield + excessYield) * netFactor;
+    }
 
-      const daily = grossDaily * netFactor;
-      const monthly = Math.pow(1 + daily, 21) - 1;
-      const annual = Math.pow(1 + daily, 252) - 1;
+    function simulateAssetBalance(asset, startingBalance, days) {
+      let balance = Math.max(0, startingBalance);
+      for (let day = 0; day < days; day++) {
+        balance += assetDailyYield(asset, balance);
+      }
+      return balance;
+    }
 
-      return { daily, monthly, annual };
+    function getAssetRates(asset, balance = asset.balance) {
+      if (balance <= 0) {
+        const fallbackDaily = asset.rateType === 'cdi'
+          ? (Math.pow(1 + state.cdiAnnual / 100, 1 / 252) - 1) * (asset.rateValue / 100)
+          : Math.pow(1 + asset.rateValue / 100, 1 / 252) - 1;
+        const daily = fallbackDaily * (state.netMode ? (1 - (asset.irRate || 0)) : 1);
+        return { daily, monthly: Math.pow(1 + daily, 21) - 1, annual: Math.pow(1 + daily, 252) - 1 };
+      }
+
+      return {
+        daily: assetDailyYield(asset, balance) / balance,
+        monthly: (simulateAssetBalance(asset, balance, 21) - balance) / balance,
+        annual: (simulateAssetBalance(asset, balance, 252) - balance) / balance
+      };
     }
 
     // ==========================================
@@ -963,6 +1076,7 @@
     }
 
     function renderHeader() {
+      document.getElementById('wallet-name-display').textContent = state.walletName || 'Minha Carteira';
       document.getElementById('cdi-input').value = state.cdiAnnual;
 
       const taxLabel = document.getElementById('tax-mode-label');
@@ -1129,6 +1243,9 @@
         const dailyGain = a.balance * rates.daily;
         const sharePct = total > 0 ? ((a.balance / total) * 100).toFixed(1).replace('.', ',') : '0,0';
         const badgeText = a.rateType === 'cdi' ? `${a.rateValue}% CDI` : '3% a.a. + TR';
+        const tierText = a.rateType === 'cdi' && Number(a.promotionalCap) > 0
+          ? `Até ${formatBRL(a.promotionalCap)}: ${a.rateValue}% CDI • excedente: ${a.excessCdiRate ?? 100}% CDI`
+          : '';
         const irText = a.irRate > 0
           ? (state.netMode ? `IR ${(a.irRate * 100).toFixed(1).replace('.', ',')}% descontado` : 'Rendimento bruto')
           : 'Isento de IR';
@@ -1157,6 +1274,7 @@
               <div class="my-5">
                 <div class="text-2xl font-bold text-white tracking-tight tabular-nums">${formatBRL(a.balance)}</div>
                 <div class="text-[11px] text-slate-500 mt-0.5">${irText}</div>
+                ${tierText ? `<div class="text-[10px] text-emerald-400/80 mt-1">${tierText}</div>` : ''}
               </div>
 
               <div class="p-3 rounded-2xl bg-app-bg border border-app-border flex items-center justify-between text-xs">
@@ -1219,18 +1337,36 @@
 
       // History List
       const listEl = document.getElementById('transactions-list');
-      document.getElementById('history-count-badge').textContent = state.transactions.length;
+      const transactions = state.transactions.filter(tx =>
+        historyFilter === 'all' || tx.institution === historyFilter
+      );
+      const deposits = transactions.reduce((sum, tx) => sum + (tx.type === 'deposit' ? Number(tx.amount) || 0 : 0), 0);
+      const withdrawals = transactions.reduce((sum, tx) => sum + (tx.type === 'withdraw' ? Number(tx.amount) || 0 : 0), 0);
+      document.getElementById('history-count-badge').textContent = transactions.length;
+      document.getElementById('history-deposits').textContent = formatBRL(deposits);
+      document.getElementById('history-withdrawals').textContent = formatBRL(withdrawals);
+      document.getElementById('history-net').textContent = formatBRL(deposits - withdrawals);
+      document.querySelectorAll('[data-history-filter]').forEach(button => {
+        const selected = button.dataset.historyFilter === historyFilter;
+        button.classList.toggle('active', selected);
+        button.classList.toggle('bg-emerald-500/15', selected);
+        button.classList.toggle('text-emerald-300', selected);
+        button.classList.toggle('border', selected);
+        button.classList.toggle('border-emerald-500/30', selected);
+        button.classList.toggle('bg-slate-800', !selected);
+        button.classList.toggle('text-slate-400', !selected);
+      });
 
-      if (state.transactions.length === 0) {
+      if (transactions.length === 0) {
         listEl.innerHTML = `
           <div class="py-10 text-center text-xs text-slate-500 border border-dashed border-app-border rounded-2xl">
-            Nenhuma movimentação registrada.<br/>Use o formulário ao lado para lançar aportes.
+            ${state.transactions.length === 0 ? 'Nenhuma movimentação registrada.<br/>Use o formulário ao lado para lançar aportes.' : 'Nenhuma movimentação para este filtro.'}
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = state.transactions.map(tx => {
+      listEl.innerHTML = transactions.map(tx => {
         const isDep = tx.type === 'deposit';
         const brDate = tx.date ? tx.date.split('-').reverse().join('/') : '';
         return `
@@ -1265,13 +1401,7 @@
     // 4. PROJECTIONS & NATIVE SVG LINE CHART
     // ==========================================
     function simulateFutureMonths(maxMonths) {
-      let balances = state.assets.map(a => ({
-        id: a.id,
-        institution: a.institution,
-        balance: a.balance,
-        monthlyRate: getAssetRates(a).monthly,
-        rateType: a.rateType
-      }));
+      let balances = state.assets.map(asset => ({ ...asset }));
 
       const initialSum = balances.reduce((s, b) => s + b.balance, 0);
       let invested = initialSum;
@@ -1282,12 +1412,13 @@
       const snapshots = { 0: JSON.parse(JSON.stringify(balances)) };
 
       // Target highest-yield CDI account for extra monthly contributions
-      const cdiAssets = balances.filter(b => b.rateType === 'cdi').sort((a, b) => b.monthlyRate - a.monthlyRate);
+      const cdiAssets = balances.filter(b => b.rateType === 'cdi')
+        .sort((a, b) => getAssetRates(b, b.balance).monthly - getAssetRates(a, a.balance).monthly);
       const targetCdiId = cdiAssets.length > 0 ? cdiAssets[0].id : balances[0].id;
 
       for (let m = 1; m <= maxMonths; m++) {
         balances.forEach(b => {
-          b.balance = b.balance * (1 + b.monthlyRate);
+          b.balance = simulateAssetBalance(b, b.balance, 21);
 
           if (b.id === 'fgts-conta' && state.simFgtsMonthly > 0) {
             b.balance += state.simFgtsMonthly;
@@ -1441,6 +1572,52 @@
       renderAll();
     }
 
+    function setMobileTab(tab) {
+      const availableTabs = new Set(['summary', 'wallet', 'statement', 'settings']);
+      if (!availableTabs.has(tab)) return;
+      document.querySelectorAll('#dashboard-main > [data-mobile-tab]').forEach(section => {
+        section.classList.toggle('mobile-tab-active', section.dataset.mobileTab === tab);
+      });
+      document.getElementById('settings-footer').classList.toggle('mobile-tab-active', tab === 'settings');
+      document.querySelectorAll('[data-mobile-nav]').forEach(button => {
+        const selected = button.dataset.mobileNav === tab;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-current', selected ? 'page' : 'false');
+      });
+    }
+
+    function setHistoryFilter(filter) {
+      const availableFilters = new Set(['all', 'Inter', 'PicPay', 'FGTS']);
+      if (!availableFilters.has(filter)) return;
+      historyFilter = filter;
+      renderContributionsAndHistory();
+    }
+
+    function openWalletNameModal() {
+      if (!activePin) return;
+      document.getElementById('wallet-name-input').value = state.walletName || '';
+      document.getElementById('wallet-name-modal').classList.remove('hidden');
+      document.getElementById('wallet-name-modal').classList.add('flex');
+      document.getElementById('wallet-name-input').focus();
+    }
+
+    function closeWalletNameModal() {
+      document.getElementById('wallet-name-modal').classList.add('hidden');
+      document.getElementById('wallet-name-modal').classList.remove('flex');
+    }
+
+    function saveWalletName(event) {
+      event.preventDefault();
+      if (!activePin) return;
+      const name = document.getElementById('wallet-name-input').value.trim();
+      if (!name) return;
+      state.walletName = name.slice(0, 48);
+      saveState(false);
+      renderHeader();
+      closeWalletNameModal();
+      showToast('Nome da carteira atualizado');
+    }
+
     function setHorizon(years) {
       state.horizonYears = years;
       saveState(false);
@@ -1449,8 +1626,7 @@
 
     function simulateOneDayForward() {
       state.assets.forEach(a => {
-        const r = getAssetRates(a);
-        a.balance = Number((a.balance * (1 + r.daily)).toFixed(2));
+        a.balance = Number((a.balance + assetDailyYield(a, a.balance)).toFixed(2));
       });
       saveState(false);
       showToast('+1 dia útil de juros compostos aplicado!');
@@ -1566,6 +1742,10 @@
       document.getElementById('edit-balance').value = asset.balance.toFixed(2);
       document.getElementById('edit-rate').value = asset.rateValue;
       document.getElementById('edit-rate-label').textContent = asset.rateType === 'cdi' ? '% do CDI' : 'Taxa Anual (%)';
+      document.getElementById('edit-promo-cap').value = asset.promotionalCap || '';
+      document.getElementById('edit-excess-rate').value = asset.excessCdiRate ?? 100;
+      document.getElementById('edit-promo-cap').disabled = asset.rateType !== 'cdi';
+      document.getElementById('edit-excess-rate').disabled = asset.rateType !== 'cdi';
 
       const irWrapper = document.getElementById('edit-ir-wrapper');
       if (asset.id === 'fgts-conta') {
@@ -1642,6 +1822,10 @@
         const rate = parseFloat(document.getElementById('edit-rate').value);
         if (!isNaN(bal) && bal >= 0) asset.balance = Number(bal.toFixed(2));
         if (!isNaN(rate) && rate >= 0) asset.rateValue = rate;
+        const cap = parseFloat(document.getElementById('edit-promo-cap').value);
+        const excessRate = parseFloat(document.getElementById('edit-excess-rate').value);
+        asset.promotionalCap = !isNaN(cap) && cap > 0 && asset.rateType === 'cdi' ? cap : 0;
+        asset.excessCdiRate = !isNaN(excessRate) && excessRate >= 0 && asset.rateType === 'cdi' ? excessRate : 100;
         if (asset.id !== 'fgts-conta') {
           asset.irRate = parseFloat(document.getElementById('edit-ir').value);
         }
@@ -1702,6 +1886,7 @@
       activeDocRef = null;
       activePin = null;
       pendingNewPin = null;
+      historyFilter = 'all';
       state = createEmptyState();
       document.documentElement.classList.add('app-locked');
       document.documentElement.classList.remove('values-hidden');
@@ -1716,9 +1901,11 @@
       document.documentElement.classList.add('app-locked');
       document.getElementById('lock-title').textContent = 'Acesse sua carteira';
       document.getElementById('lock-description').textContent = 'Digite um PIN de 4 a 8 dígitos. PINs existentes abrem sua carteira; um PIN novo cria uma carteira vazia.';
+      document.getElementById('lock-loading').classList.add('hidden');
       document.getElementById('lock-confirm-group').classList.remove('visible');
       document.getElementById('lock-confirm-input').required = false;
       document.getElementById('lock-confirm-input').value = '';
+      document.getElementById('lock-wallet-name').value = '';
       document.getElementById('lock-pin-input').value = '';
       document.getElementById('lock-submit').textContent = 'Entrar ou criar carteira';
       const error = document.getElementById('lock-error');
@@ -1776,7 +1963,15 @@
       return {
         ...createEmptyState(),
         ...remote,
-        transactions: Array.isArray(remote.transactions) ? remote.transactions : []
+        walletName: typeof remote.walletName === 'string' && remote.walletName.trim()
+          ? remote.walletName.trim().slice(0, 48)
+          : 'Minha Carteira',
+        transactions: Array.isArray(remote.transactions) ? remote.transactions : [],
+        assets: remote.assets.map(asset => ({
+          ...asset,
+          promotionalCap: Number(asset.promotionalCap) > 0 ? Number(asset.promotionalCap) : 0,
+          excessCdiRate: Number.isFinite(Number(asset.excessCdiRate)) ? Number(asset.excessCdiRate) : 100
+        }))
       };
     }
 
@@ -1795,13 +1990,16 @@
       activeDocRef = docRef;
       pendingNewPin = null;
       state = walletState;
+      setMobileTab('summary');
       document.documentElement.classList.remove('app-locked');
       document.getElementById('lock-pin-input').value = '';
       document.getElementById('lock-confirm-input').value = '';
+      document.getElementById('lock-wallet-name').value = '';
       document.getElementById('lock-confirm-group').classList.remove('visible');
       document.getElementById('lock-confirm-input').required = false;
       document.getElementById('lock-submit').textContent = 'Entrar ou criar carteira';
       document.getElementById('lock-description').textContent = 'Carteira sincronizada com o Firebase.';
+      document.getElementById('lock-loading').classList.add('hidden');
       renderAll();
       activeUnsubscribe = firebase.onSnapshot(
         docRef,
@@ -1843,6 +2041,7 @@
 
       submit.disabled = true;
       submit.textContent = 'Conectando...';
+      document.getElementById('lock-loading').classList.remove('hidden');
       setCloudStatus('syncing');
       try {
         const firebase = await loadFirebaseSdk();
@@ -1854,6 +2053,7 @@
 
         if (pendingNewPin) {
           const freshState = createEmptyState();
+          freshState.walletName = document.getElementById('lock-wallet-name').value.trim().slice(0, 48) || 'Minha Carteira';
           freshState.updatedAt = Date.now();
           const result = await firebase.runTransaction(db, async transaction => {
             const existing = await transaction.get(docRef);
@@ -1885,6 +2085,7 @@
         pinInput.select();
       } finally {
         submit.disabled = false;
+        document.getElementById('lock-loading').classList.add('hidden');
         if (!activePin) {
           submit.textContent = pendingNewPin ? 'Criar carteira vazia' : 'Entrar ou criar carteira';
         }
@@ -1930,7 +2131,7 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (parsed && Array.isArray(parsed.assets)) {
-            state = { ...DEFAULT_STATE, ...parsed };
+            state = normalizeRemoteState(parsed);
             saveState(false);
             renderAll();
             showToast('Backup restaurado com sucesso!');
