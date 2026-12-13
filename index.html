@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR" class="dark app-locked">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -14,10 +14,12 @@
 
   <script>
     try {
-      if (localStorage.getItem('patrimonio_ui_lock_v1')) document.documentElement.classList.add('app-locked');
-      if (localStorage.getItem('patrimonio_values_hidden_v1') === 'true') document.documentElement.classList.add('values-hidden');
+      localStorage.removeItem('patrimonio_pwa_v2');
+      localStorage.removeItem('patrimonio_cloud_cfg_v1');
+      localStorage.removeItem('patrimonio_ui_lock_v1');
+      localStorage.removeItem('patrimonio_values_hidden_v1');
     } catch (error) {
-      console.error('Não foi possível carregar as preferências de privacidade:', error);
+      console.error('Não foi possível limpar os dados locais antigos:', error);
     }
   </script>
 
@@ -149,14 +151,17 @@
       align-items: center;
       justify-content: center;
       padding: 1.25rem;
-      background: #0b0f17;
+      background: rgba(11, 15, 23, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
     .app-locked body > :not(#lock-screen) {
-      visibility: hidden !important;
+      filter: blur(16px);
+      pointer-events: none !important;
+      user-select: none;
     }
     .app-locked #lock-screen {
       display: flex;
-      visibility: visible;
     }
   </style>
 </head>
@@ -169,29 +174,31 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M7 10V7a5 5 0 0110 0v3m-12 0h14v11H5V10z" />
         </svg>
       </div>
-      <h1 id="lock-title" class="text-xl font-semibold text-white">Painel bloqueado</h1>
-      <p id="lock-description" class="mt-2 text-sm text-slate-400">Digite seu PIN para ver os dados financeiros.</p>
-      <p class="mt-3 text-[11px] leading-relaxed text-amber-300">O bloqueio é local e apenas oculta a interface; não substitui a segurança do dispositivo nem protege os dados do navegador.</p>
+      <h1 id="lock-title" class="text-xl font-semibold text-white">Acesse sua carteira</h1>
+      <p id="lock-description" class="mt-2 text-sm text-slate-400">Digite um PIN de 4 a 8 dígitos. PINs existentes abrem sua carteira; um PIN novo cria uma carteira vazia.</p>
+      <p class="mt-3 text-[11px] leading-relaxed text-amber-300">O PIN identifica o documento no Firestore, mas não criptografa os dados. Configure regras de acesso no Firebase; um PIN curto não é autenticação forte.</p>
       <form id="lock-form" onsubmit="handleLockSubmit(event)" class="mt-6 space-y-3">
-        <label for="lock-pin-input" class="block text-xs font-medium text-slate-300">PIN</label>
+        <label for="lock-pin-input" class="block text-xs font-medium text-slate-300">PIN da carteira</label>
         <input
           id="lock-pin-input"
           type="password"
           minlength="4"
-          maxlength="32"
-          autocomplete="current-password"
+          maxlength="8"
+          pattern="[0-9]{4,8}"
+          autocomplete="off"
           inputmode="numeric"
           required
           class="w-full px-4 py-3 rounded-xl bg-app-bg border border-app-border text-base font-semibold text-white tracking-widest focus:outline-none focus:border-emerald-500"
-          placeholder="Mínimo de 4 caracteres"
+          placeholder="4 a 8 dígitos"
         />
-        <div id="lock-confirm-group" class="hidden space-y-2">
-          <label for="lock-confirm-input" class="block text-xs font-medium text-slate-300">Confirme o PIN</label>
+        <div id="lock-confirm-group" class="lock-confirm-group space-y-2">
+          <label for="lock-confirm-input" class="block text-xs font-medium text-slate-300">Confirme o PIN para criar a carteira</label>
           <input
             id="lock-confirm-input"
             type="password"
             minlength="4"
-            maxlength="32"
+            maxlength="8"
+            pattern="[0-9]{4,8}"
             autocomplete="new-password"
             inputmode="numeric"
             class="w-full px-4 py-3 rounded-xl bg-app-bg border border-app-border text-base font-semibold text-white tracking-widest focus:outline-none focus:border-emerald-500"
@@ -200,7 +207,7 @@
         </div>
         <p id="lock-error" class="hidden text-xs text-rose-400" role="alert"></p>
         <button id="lock-submit" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
-          Desbloquear painel
+          Entrar ou criar carteira
         </button>
       </form>
     </div>
@@ -258,9 +265,9 @@
 
         <!-- Cloud Sync -->
         <button
-          onclick="openCloudModal()"
+          type="button"
           class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-xs font-medium transition-colors flex items-center gap-1.5"
-          title="Sincronizar entre dispositivos usando Firebase"
+          title="Status da sincronização Firebase"
         >
           <span id="cloud-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
           <span id="cloud-label" class="hidden sm:inline">Nuvem</span>
@@ -285,13 +292,14 @@
           type="button"
           onclick="lockDashboard()"
           class="px-2.5 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
-          aria-label="Bloquear painel"
-          title="Bloquear painel com PIN"
+          aria-label="Bloquear ou trocar PIN"
+          title="Bloquear painel ou trocar de carteira"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
             <rect x="4" y="10" width="16" height="11" rx="2" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 10V7a4 4 0 118 0v3m-4 5v2" />
           </svg>
+          <span class="hidden md:inline">Bloquear / Trocar PIN</span>
         </button>
 
         <!-- Export JSON -->
@@ -361,7 +369,7 @@
             <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 text-center">
               <span id="donut-center-label" class="text-[10px] font-medium uppercase tracking-widest text-slate-400">Total Geral</span>
               <div id="donut-center-value" class="text-lg sm:text-xl font-bold tracking-tight text-white tabular-nums mt-0.5">
-                R$ 20.948,14
+                R$ 0,00
               </div>
               <span id="donut-center-sub" class="mt-1 inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-[10px] font-semibold tabular-nums">
                 100% da carteira
@@ -388,13 +396,13 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
               </svg>
             </button>
-            <span id="goal-pct-text" class="font-semibold text-emerald-400 tabular-nums">41,9%</span>
+            <span id="goal-pct-text" class="font-semibold text-emerald-400 tabular-nums">0,0%</span>
           </div>
           <div class="w-full h-2.5 rounded-full bg-slate-800/90 overflow-hidden p-0.5">
             <div id="goal-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500" style="width: 41.9%;"></div>
           </div>
           <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span id="goal-remaining-text" class="tabular-nums">Faltam R$ 29.051,86 para atingir a meta</span>
+            <span id="goal-remaining-text" class="tabular-nums">Faltam R$ 50.000,00 para atingir a meta</span>
             <button onclick="simulateOneDayForward()" class="text-emerald-400 hover:text-emerald-300 font-medium transition-colors" title="Soma os juros compostos de 1 dia útil aos saldos atuais">
               + Virar 1 dia útil
             </button>
@@ -826,59 +834,15 @@
     </div>
   </div>
 
-  <!-- Modal: Cloud Sync (Firebase) -->
-  <div id="cloud-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-3xl bg-app-card border border-app-border p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-semibold text-white">Sincronização em Nuvem</h3>
-          <p class="text-xs text-slate-400">Use o mesmo PIN nos seus dispositivos.</p>
-        </div>
-        <button onclick="closeCloudModal()" class="p-1 rounded-xl text-slate-400 hover:text-white" aria-label="Fechar">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-        </button>
-      </div>
-      <p class="text-[11px] leading-relaxed text-amber-300">
-        O PIN identifica seu documento no Firestore; ele não criptografa os dados. Não use um PIN que proteja outras contas e mantenha as regras do Firestore restritas.
-      </p>
-      <form onsubmit="handleCloudSubmit(event)" class="space-y-3">
-        <div>
-          <label for="cloud-pin-input" class="block text-xs font-medium text-slate-300 mb-1">PIN (mínimo 4 caracteres)</label>
-          <input
-            id="cloud-pin-input"
-            type="password"
-            minlength="4"
-            maxlength="32"
-            required
-            autocomplete="off"
-            placeholder="Use o mesmo PIN nos dispositivos"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-app-bg border border-app-border text-sm font-semibold text-white focus:outline-none focus:border-emerald-500"
-          />
-        </div>
-        <div class="flex items-center justify-between gap-2 pt-2">
-          <button type="button" onclick="disconnectCloud()" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-400 hover:bg-rose-500/10">
-            Desconectar
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-400 hover:bg-slate-800">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">
-              Conectar
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
     // ==========================================
     // 1. STATE & PERSISTENCE
     // ==========================================
-    const STORAGE_KEY = 'patrimonio_pwa_v2';
-    const CLOUD_KEY = 'patrimonio_cloud_cfg_v1';
-    const LOCK_KEY = 'patrimonio_ui_lock_v1';
-    const VALUES_HIDDEN_KEY = 'patrimonio_values_hidden_v1';
     let firebaseSdkPromise;
+    let activePin = null;
+    let activeDocRef = null;
+    let activeUnsubscribe = null;
+    let pendingNewPin = null;
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyB-eAiluMilcQSf5PdKVMhBQs_A3_uI9MI",
       authDomain: "patrimonio-d3dd0.firebaseapp.com",
@@ -903,7 +867,7 @@
           id: 'inter-cdb',
           institution: 'Inter',
           name: 'CDB Liquidez Diária',
-          balance: 6507.34,
+          balance: 0,
           rateType: 'cdi',
           rateValue: 100,
           irRate: 0.175,
@@ -915,7 +879,7 @@
           id: 'picpay-porquinho',
           institution: 'PicPay',
           name: 'Porquinho Turbinado',
-          balance: 10499.79,
+          balance: 0,
           rateType: 'cdi',
           rateValue: 121,
           irRate: 0.20,
@@ -927,7 +891,7 @@
           id: 'fgts-conta',
           institution: 'FGTS',
           name: '3% a.a. + TR (Isento)',
-          balance: 3941.01,
+          balance: 0,
           rateType: 'fixed_annual',
           rateValue: 4.50, // 3% ao ano + TR estimada ~1,5% a.a.
           irRate: 0,
@@ -938,37 +902,19 @@
       ]
     };
 
-    let state = loadState();
-    let currentSimData = null;
-    let isApplyingRemote = false;
-    let lockSetupMode = false;
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            ...DEFAULT_STATE,
-            ...parsed,
-            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : []
-          };
-        }
-      } catch (e) {
-        console.error('Erro ao ler localStorage:', e);
-      }
+    function createEmptyState() {
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
+    let state = createEmptyState();
+    let currentSimData = null;
+    let isApplyingRemote = false;
+
     function saveState(notify = true, syncCloud = true) {
-      try {
-        state.updatedAt = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (notify) showToast('Dados salvos automaticamente');
-        if (syncCloud && !isApplyingRemote) pushToCloud();
-      } catch (e) {
-        console.error('Erro ao salvar localStorage:', e);
-      }
+      if (!activePin) return;
+      state.updatedAt = Date.now();
+      if (notify) showToast('Dados salvos automaticamente');
+      if (syncCloud && !isApplyingRemote) pushToCloud();
     }
 
     // ==========================================
@@ -1732,60 +1678,7 @@
       closeGoalModal();
     }
 
-    // Local privacy controls
-    async function deriveLockHash(pin, salt) {
-      if (!window.crypto?.subtle) throw new Error('Este navegador não oferece armazenamento seguro para o PIN.');
-      const key = await window.crypto.subtle.importKey(
-        'raw',
-        new TextEncoder().encode(pin),
-        'PBKDF2',
-        false,
-        ['deriveBits']
-      );
-      const bits = await window.crypto.subtle.deriveBits({
-        name: 'PBKDF2',
-        salt,
-        iterations: 150000,
-        hash: 'SHA-256'
-      }, key, 256);
-      return Array.from(new Uint8Array(bits), byte => byte.toString(16).padStart(2, '0')).join('');
-    }
-
-    function showLockScreen(mode) {
-      lockSetupMode = mode === 'setup';
-      const confirmation = document.getElementById('lock-confirm-group');
-      const pinInput = document.getElementById('lock-pin-input');
-      const confirmInput = document.getElementById('lock-confirm-input');
-      const error = document.getElementById('lock-error');
-
-      document.documentElement.classList.add('app-locked');
-      document.getElementById('lock-title').textContent = lockSetupMode ? 'Criar PIN do painel' : 'Painel bloqueado';
-      document.getElementById('lock-description').textContent = lockSetupMode
-        ? 'Crie um PIN local para bloquear este painel neste dispositivo.'
-        : 'Digite seu PIN para ver os dados financeiros.';
-      document.getElementById('lock-submit').textContent = lockSetupMode ? 'Salvar PIN e abrir painel' : 'Desbloquear painel';
-      pinInput.autocomplete = lockSetupMode ? 'new-password' : 'current-password';
-      confirmation.classList.toggle('visible', lockSetupMode);
-      confirmInput.required = lockSetupMode;
-      pinInput.value = '';
-      confirmInput.value = '';
-      error.textContent = '';
-      error.classList.remove('visible');
-      requestAnimationFrame(() => pinInput.focus());
-    }
-
-    function initPrivacyControls() {
-      const valuesHidden = localStorage.getItem(VALUES_HIDDEN_KEY) === 'true';
-      document.documentElement.classList.toggle('values-hidden', valuesHidden);
-      updateValueVisibilityButton(valuesHidden);
-
-      if (localStorage.getItem(LOCK_KEY)) {
-        showLockScreen('unlock');
-      } else {
-        document.documentElement.classList.remove('app-locked');
-      }
-    }
-
+    // Session privacy controls
     function updateValueVisibilityButton(hidden) {
       const button = document.getElementById('toggle-values-button');
       const icon = document.getElementById('toggle-values-icon');
@@ -1800,66 +1693,51 @@
     function toggleValueVisibility() {
       const hidden = !document.documentElement.classList.contains('values-hidden');
       document.documentElement.classList.toggle('values-hidden', hidden);
-      localStorage.setItem(VALUES_HIDDEN_KEY, String(hidden));
       updateValueVisibilityButton(hidden);
     }
 
     function lockDashboard() {
-      showLockScreen(localStorage.getItem(LOCK_KEY) ? 'unlock' : 'setup');
+      if (activeUnsubscribe) activeUnsubscribe();
+      activeUnsubscribe = null;
+      activeDocRef = null;
+      activePin = null;
+      pendingNewPin = null;
+      state = createEmptyState();
+      document.documentElement.classList.add('app-locked');
+      document.documentElement.classList.remove('values-hidden');
+      updateValueVisibilityButton(false);
+      renderAll();
+      setCloudStatus('offline');
+      showLockScreen();
     }
 
-    async function handleLockSubmit(event) {
-      event.preventDefault();
-      const pin = document.getElementById('lock-pin-input').value;
-      const confirmPin = document.getElementById('lock-confirm-input').value;
+    function showLockScreen() {
+      pendingNewPin = null;
+      document.documentElement.classList.add('app-locked');
+      document.getElementById('lock-title').textContent = 'Acesse sua carteira';
+      document.getElementById('lock-description').textContent = 'Digite um PIN de 4 a 8 dígitos. PINs existentes abrem sua carteira; um PIN novo cria uma carteira vazia.';
+      document.getElementById('lock-confirm-group').classList.remove('visible');
+      document.getElementById('lock-confirm-input').required = false;
+      document.getElementById('lock-confirm-input').value = '';
+      document.getElementById('lock-pin-input').value = '';
+      document.getElementById('lock-submit').textContent = 'Entrar ou criar carteira';
       const error = document.getElementById('lock-error');
       error.textContent = '';
       error.classList.remove('visible');
-
-      try {
-        if (pin.length < 4) throw new Error('O PIN precisa ter pelo menos 4 caracteres.');
-
-        if (lockSetupMode) {
-          if (pin !== confirmPin) throw new Error('Os PINs não coincidem. Tente novamente.');
-          const salt = window.crypto.getRandomValues(new Uint8Array(16));
-          const hash = await deriveLockHash(pin, salt);
-          const saltHex = Array.from(salt, byte => byte.toString(16).padStart(2, '0')).join('');
-          localStorage.setItem(LOCK_KEY, JSON.stringify({ salt: saltHex, hash }));
-        } else {
-          const saved = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null');
-          if (!saved?.salt || !saved?.hash) throw new Error('Configuração do PIN inválida neste dispositivo.');
-          const salt = new Uint8Array(saved.salt.match(/.{2}/g).map(byte => parseInt(byte, 16)));
-          const hash = await deriveLockHash(pin, salt);
-          if (hash.length !== saved.hash.length) throw new Error('PIN incorreto.');
-          let difference = 0;
-          for (let i = 0; i < hash.length; i++) difference |= hash.charCodeAt(i) ^ saved.hash.charCodeAt(i);
-          if (difference !== 0) throw new Error('PIN incorreto.');
-        }
-
-        document.documentElement.classList.remove('app-locked');
-        document.getElementById('lock-pin-input').value = '';
-        document.getElementById('lock-confirm-input').value = '';
-      } catch (caught) {
-        console.error('Não foi possível desbloquear o painel:', caught);
-        error.textContent = caught.message || 'Não foi possível validar o PIN.';
-        error.classList.add('visible');
-        document.getElementById('lock-pin-input').select();
-      }
+      requestAnimationFrame(() => document.getElementById('lock-pin-input').focus());
     }
 
-    // Cloud Sync (Firebase)
-    function openCloudModal() {
-      const saved = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null');
-      document.getElementById('cloud-pin-input').value = saved?.pin || '';
-      const modal = document.getElementById('cloud-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+    function initPrivacyControls() {
+      document.documentElement.classList.add('app-locked');
+      document.documentElement.classList.remove('values-hidden');
+      updateValueVisibilityButton(false);
+      requestAnimationFrame(() => document.getElementById('lock-pin-input').focus());
     }
 
-    function closeCloudModal() {
-      const modal = document.getElementById('cloud-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+    function showLockError(message) {
+      const error = document.getElementById('lock-error');
+      error.textContent = message;
+      error.classList.add('visible');
     }
 
     function setCloudStatus(status) {
@@ -1878,128 +1756,157 @@
       }
     }
 
-    async function handleCloudSubmit(e) {
-      e.preventDefault();
-      const pin = document.getElementById('cloud-pin-input').value.trim();
-      if (pin.length < 4) {
-        showToast('Digite um PIN com pelo menos 4 caracteres');
+    async function loadFirebaseSdk() {
+      if (!firebaseSdkPromise) {
+        firebaseSdkPromise = Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+        ]).then(([appSdk, firestoreSdk]) => ({ ...appSdk, ...firestoreSdk })).catch(error => {
+          firebaseSdkPromise = null;
+          throw error;
+        });
+      }
+      return firebaseSdkPromise;
+    }
+
+    function normalizeRemoteState(remote) {
+      if (!remote || !Array.isArray(remote.assets)) {
+        throw new Error('Os dados desta carteira têm um formato inválido.');
+      }
+      return {
+        ...createEmptyState(),
+        ...remote,
+        transactions: Array.isArray(remote.transactions) ? remote.transactions : []
+      };
+    }
+
+    function applyRemoteState(remote) {
+      isApplyingRemote = true;
+      try {
+        state = normalizeRemoteState(remote);
+        renderAll();
+      } finally {
+        isApplyingRemote = false;
+      }
+    }
+
+    function activateWallet(pin, docRef, walletState, firebase) {
+      activePin = pin;
+      activeDocRef = docRef;
+      pendingNewPin = null;
+      state = walletState;
+      document.documentElement.classList.remove('app-locked');
+      document.getElementById('lock-pin-input').value = '';
+      document.getElementById('lock-confirm-input').value = '';
+      document.getElementById('lock-confirm-group').classList.remove('visible');
+      document.getElementById('lock-confirm-input').required = false;
+      document.getElementById('lock-submit').textContent = 'Entrar ou criar carteira';
+      document.getElementById('lock-description').textContent = 'Carteira sincronizada com o Firebase.';
+      renderAll();
+      activeUnsubscribe = firebase.onSnapshot(
+        docRef,
+        snapshot => {
+          if (!snapshot.exists() || activePin !== pin) return;
+          const remote = snapshot.data();
+          if (remote.updatedAt > (state.updatedAt || 0)) applyRemoteState(remote);
+        },
+        error => {
+          if (activePin !== pin) return;
+          console.error('Erro na sincronização Firebase:', error);
+          setCloudStatus('offline');
+          showToast('Conexão com a nuvem perdida');
+        }
+      );
+      setCloudStatus('online');
+      showToast('Carteira carregada');
+    }
+
+    async function handleLockSubmit(event) {
+      event.preventDefault();
+      const pinInput = document.getElementById('lock-pin-input');
+      const confirmInput = document.getElementById('lock-confirm-input');
+      const submit = document.getElementById('lock-submit');
+      const pin = pinInput.value.trim();
+      const error = document.getElementById('lock-error');
+      error.textContent = '';
+      error.classList.remove('visible');
+
+      if (!/^[0-9]{4,8}$/.test(pin)) {
+        showLockError('O PIN deve conter de 4 a 8 dígitos.');
         return;
       }
-      localStorage.setItem(CLOUD_KEY, JSON.stringify({ pin, firebaseConfig: DEFAULT_FIREBASE_CONFIG }));
-      closeCloudModal();
-      await window.initCloudIfConfigured();
-    }
-
-    function disconnectCloud() {
-      localStorage.removeItem(CLOUD_KEY);
-      if (window._fb?.unsub) window._fb.unsub();
-      if (window._fb) {
-        window._fb.unsub = null;
-        window._fb.db = null;
-        window._fb.docRef = null;
+      if (pendingNewPin && (pin !== pendingNewPin || confirmInput.value !== pendingNewPin)) {
+        showLockError('Os PINs não coincidem. Digite o PIN escolhido novamente.');
+        confirmInput.select();
+        return;
       }
-      setCloudStatus('offline');
-      closeCloudModal();
-      showToast('Nuvem desconectada');
-    }
 
-    window.initCloudIfConfigured = async function() {
-      const raw = localStorage.getItem(CLOUD_KEY);
-      if (!raw) return;
-
+      submit.disabled = true;
+      submit.textContent = 'Conectando...';
+      setCloudStatus('syncing');
       try {
-        const { pin, firebaseConfig } = JSON.parse(raw);
-        if (typeof pin !== 'string' || pin.length < 4 || !firebaseConfig?.projectId) {
-          throw new Error('Configuração da nuvem inválida');
-        }
-        setCloudStatus('syncing');
-        if (!firebaseSdkPromise) {
-          firebaseSdkPromise = Promise.all([
-            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
-            import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
-          ]).then(([appSdk, firestoreSdk]) => {
-            window._fb = {
-              ...appSdk,
-              ...firestoreSdk,
-              db: null,
-              docRef: null,
-              unsub: null
-            };
-            return window._fb;
-          }).catch(error => {
-            firebaseSdkPromise = null;
-            throw error;
+        const firebase = await loadFirebaseSdk();
+        const appName = `patrimonio_${DEFAULT_FIREBASE_CONFIG.projectId}`;
+        const app = firebase.getApps().find(item => item.name === appName)
+          || firebase.initializeApp(DEFAULT_FIREBASE_CONFIG, appName);
+        const db = firebase.getFirestore(app);
+        const docRef = firebase.doc(db, 'patrimonio_sync', `user_${pin}`);
+
+        if (pendingNewPin) {
+          const freshState = createEmptyState();
+          freshState.updatedAt = Date.now();
+          const result = await firebase.runTransaction(db, async transaction => {
+            const existing = await transaction.get(docRef);
+            if (existing.exists()) return { created: false, state: existing.data() };
+            transaction.set(docRef, freshState);
+            return { created: true, state: freshState };
           });
+          pendingNewPin = null;
+          activateWallet(pin, docRef, normalizeRemoteState(result.state), firebase);
+          return;
         }
-        await firebaseSdkPromise;
-        const appName = `patrimonio_${firebaseConfig.projectId}`;
-        const app = window._fb.getApps().find(item => item.name === appName)
-          || window._fb.initializeApp(firebaseConfig, appName);
-        const db = window._fb.getFirestore(app);
-        const docRef = window._fb.doc(db, 'patrimonio_sync', `user_${pin}`);
-        window._fb.db = db;
-        window._fb.docRef = docRef;
 
-        const snapshot = await window._fb.getDoc(docRef);
+        const snapshot = await firebase.getDoc(docRef);
         if (snapshot.exists()) {
-          const remote = snapshot.data();
-          if (remote.updatedAt > (state.updatedAt || 0)) {
-            isApplyingRemote = true;
-            state = { ...DEFAULT_STATE, ...remote };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderAll();
-            isApplyingRemote = false;
-          } else {
-            state.updatedAt = Date.now();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            await window._fb.setDoc(docRef, state);
-          }
-        } else {
-          state.updatedAt = Date.now();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          await window._fb.setDoc(docRef, state);
+          activateWallet(pin, docRef, normalizeRemoteState(snapshot.data()), firebase);
+          return;
         }
 
-        if (window._fb.unsub) window._fb.unsub();
-        window._fb.unsub = window._fb.onSnapshot(
-          docRef,
-          snapshotUpdate => {
-            if (!snapshotUpdate.exists()) return;
-            const remote = snapshotUpdate.data();
-            if (remote.updatedAt > (state.updatedAt || 0)) {
-              isApplyingRemote = true;
-              state = { ...DEFAULT_STATE, ...remote };
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-              renderAll();
-              isApplyingRemote = false;
-            }
-          },
-          error => {
-            console.error('Erro na sincronização Firebase:', error);
-            setCloudStatus('offline');
-            showToast('Erro ao receber dados da nuvem');
-          }
-        );
-        setCloudStatus('online');
-        showToast('Conectado à nuvem');
-      } catch (error) {
-        isApplyingRemote = false;
-        console.error('Erro ao conectar ao Firebase:', error);
+        pendingNewPin = pin;
+        document.getElementById('lock-description').textContent = 'Não encontramos essa carteira. Confirme o PIN para criar uma conta nova, vazia.';
+        document.getElementById('lock-confirm-group').classList.add('visible');
+        confirmInput.required = true;
+        document.getElementById('lock-submit').textContent = 'Criar carteira vazia';
+        confirmInput.focus();
+      } catch (caught) {
+        console.error('Não foi possível abrir a carteira Firebase:', caught);
         setCloudStatus('offline');
-        showToast('Falha ao conectar. Verifique a configuração do Firestore.');
+        showLockError(caught.message || 'Falha ao acessar o Firebase. Verifique a conexão e as regras do Firestore.');
+        pinInput.select();
+      } finally {
+        submit.disabled = false;
+        if (!activePin) {
+          submit.textContent = pendingNewPin ? 'Criar carteira vazia' : 'Entrar ou criar carteira';
+        }
       }
-    };
+    }
 
     async function pushToCloud() {
-      if (!window._fb?.db || !window._fb.docRef) return;
+      if (!activePin || !activeDocRef) return;
+      const pin = activePin;
+      const docRef = activeDocRef;
+      const snapshot = JSON.parse(JSON.stringify(state));
       try {
         setCloudStatus('syncing');
-        await window._fb.setDoc(window._fb.docRef, state);
-        setCloudStatus('online');
+        const firebase = await loadFirebaseSdk();
+        await firebase.setDoc(docRef, snapshot);
+        if (activePin === pin) setCloudStatus('online');
       } catch (error) {
         console.error('Erro ao enviar dados ao Firebase:', error);
-        setCloudStatus('offline');
-        showToast('Erro ao salvar na nuvem');
+        if (activePin === pin) {
+          setCloudStatus('offline');
+          showToast('Erro ao salvar na nuvem');
+        }
       }
     }
 
@@ -2139,7 +2046,6 @@
 
     initPrivacyControls();
     renderAll();
-    window.initCloudIfConfigured();
   </script>
 </body>
 </html>
