@@ -12,6 +12,15 @@
   <meta name="theme-color" content="#0b0f17" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230b0f17'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2310b981' stroke-width='16' stroke-dasharray='170 340'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23f97316' stroke-width='16' stroke-dasharray='105 340' stroke-dashoffset='-170'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%233b82f6' stroke-width='16' stroke-dasharray='65 340' stroke-dashoffset='-275'/%3E%3C/svg%3E" />
 
+  <script>
+    try {
+      if (localStorage.getItem('patrimonio_ui_lock_v1')) document.documentElement.classList.add('app-locked');
+      if (localStorage.getItem('patrimonio_values_hidden_v1') === 'true') document.documentElement.classList.add('values-hidden');
+    } catch (error) {
+      console.error('Não foi possível carregar as preferências de privacidade:', error);
+    }
+  </script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -21,24 +30,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-          },
-          colors: {
-            app: {
-              bg: '#0b0f17',
-              card: '#131926',
-              cardHover: '#171f2e',
-              border: '#1e293b',
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+            },
+            colors: {
+              app: {
+                bg: '#0b0f17',
+                card: '#131926',
+                cardHover: '#171f2e',
+                border: '#1e293b',
+              }
             }
           }
         }
       }
-    };
+    }
   </script>
 
   <style>
@@ -102,9 +113,98 @@
     .donut-slice:hover {
       stroke-width: 24;
     }
+    .values-mask {
+      display: none;
+      position: fixed;
+      inset: 4rem 0 0;
+      z-index: 20;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 15, 23, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .values-hidden .values-mask {
+      display: flex;
+    }
+    .values-hidden main,
+    .values-hidden footer,
+    .values-hidden #cdi-input {
+      filter: blur(9px);
+      user-select: none;
+    }
+    .lock-confirm-group,
+    .lock-error {
+      display: none;
+    }
+    .lock-confirm-group.visible,
+    .lock-error.visible {
+      display: block;
+    }
+    .app-lock-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: #0b0f17;
+    }
+    .app-locked body > :not(#lock-screen) {
+      visibility: hidden !important;
+    }
+    .app-locked #lock-screen {
+      display: flex;
+      visibility: visible;
+    }
   </style>
 </head>
 <body class="bg-app-bg text-slate-100 min-h-screen flex flex-col">
+
+  <div id="lock-screen" class="app-lock-screen">
+    <div class="w-full max-w-sm rounded-3xl bg-app-card border border-app-border p-6 sm:p-8 shadow-2xl">
+      <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 mb-5">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 10V7a5 5 0 0110 0v3m-12 0h14v11H5V10z" />
+        </svg>
+      </div>
+      <h1 id="lock-title" class="text-xl font-semibold text-white">Painel bloqueado</h1>
+      <p id="lock-description" class="mt-2 text-sm text-slate-400">Digite seu PIN para ver os dados financeiros.</p>
+      <p class="mt-3 text-[11px] leading-relaxed text-amber-300">O bloqueio é local e apenas oculta a interface; não substitui a segurança do dispositivo nem protege os dados do navegador.</p>
+      <form id="lock-form" onsubmit="handleLockSubmit(event)" class="mt-6 space-y-3">
+        <label for="lock-pin-input" class="block text-xs font-medium text-slate-300">PIN</label>
+        <input
+          id="lock-pin-input"
+          type="password"
+          minlength="4"
+          maxlength="32"
+          autocomplete="current-password"
+          inputmode="numeric"
+          required
+          class="w-full px-4 py-3 rounded-xl bg-app-bg border border-app-border text-base font-semibold text-white tracking-widest focus:outline-none focus:border-emerald-500"
+          placeholder="Mínimo de 4 caracteres"
+        />
+        <div id="lock-confirm-group" class="hidden space-y-2">
+          <label for="lock-confirm-input" class="block text-xs font-medium text-slate-300">Confirme o PIN</label>
+          <input
+            id="lock-confirm-input"
+            type="password"
+            minlength="4"
+            maxlength="32"
+            autocomplete="new-password"
+            inputmode="numeric"
+            class="w-full px-4 py-3 rounded-xl bg-app-bg border border-app-border text-base font-semibold text-white tracking-widest focus:outline-none focus:border-emerald-500"
+            placeholder="Digite o PIN novamente"
+          />
+        </div>
+        <p id="lock-error" class="hidden text-xs text-rose-400" role="alert"></p>
+        <button id="lock-submit" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition-colors">
+          Desbloquear painel
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
@@ -166,6 +266,34 @@
           <span id="cloud-label" class="hidden sm:inline">Nuvem</span>
         </button>
 
+        <button
+          id="toggle-values-button"
+          type="button"
+          onclick="toggleValueVisibility()"
+          class="px-2.5 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
+          aria-label="Ocultar valores financeiros"
+          aria-pressed="false"
+          title="Ocultar valores financeiros"
+        >
+          <svg id="toggle-values-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6z" />
+            <circle cx="12" cy="12" r="2.5" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          onclick="lockDashboard()"
+          class="px-2.5 py-1.5 rounded-xl bg-app-card border border-app-border hover:border-slate-700 text-slate-300 hover:text-white text-xs font-medium transition-colors"
+          aria-label="Bloquear painel"
+          title="Bloquear painel com PIN"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="11" rx="2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10V7a4 4 0 118 0v3m-4 5v2" />
+          </svg>
+        </button>
+
         <!-- Export JSON -->
         <button
           onclick="exportJSON()"
@@ -192,6 +320,16 @@
       </div>
     </div>
   </header>
+
+  <div class="values-mask" role="status" aria-live="polite">
+    <div class="text-center px-6">
+      <svg class="w-10 h-10 mx-auto text-emerald-400 mb-3" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.7 10.7 0 0112 5c6.2 0 9.5 7 9.5 7a15 15 0 01-3 3.8M6.2 6.2C3.9 7.7 2.5 12 2.5 12s3.3 7 9.5 7c1.2 0 2.3-.3 3.3-.7" />
+      </svg>
+      <p class="text-sm font-semibold text-white">Valores ocultos</p>
+      <p class="mt-1 text-xs text-slate-400">Toque no ícone de olho para exibi-los novamente.</p>
+    </div>
+  </div>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8">
@@ -738,6 +876,8 @@
     // ==========================================
     const STORAGE_KEY = 'patrimonio_pwa_v2';
     const CLOUD_KEY = 'patrimonio_cloud_cfg_v1';
+    const LOCK_KEY = 'patrimonio_ui_lock_v1';
+    const VALUES_HIDDEN_KEY = 'patrimonio_values_hidden_v1';
     let firebaseSdkPromise;
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyB-eAiluMilcQSf5PdKVMhBQs_A3_uI9MI",
@@ -801,6 +941,7 @@
     let state = loadState();
     let currentSimData = null;
     let isApplyingRemote = false;
+    let lockSetupMode = false;
 
     function loadState() {
       try {
@@ -1591,6 +1732,121 @@
       closeGoalModal();
     }
 
+    // Local privacy controls
+    async function deriveLockHash(pin, salt) {
+      if (!window.crypto?.subtle) throw new Error('Este navegador não oferece armazenamento seguro para o PIN.');
+      const key = await window.crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(pin),
+        'PBKDF2',
+        false,
+        ['deriveBits']
+      );
+      const bits = await window.crypto.subtle.deriveBits({
+        name: 'PBKDF2',
+        salt,
+        iterations: 150000,
+        hash: 'SHA-256'
+      }, key, 256);
+      return Array.from(new Uint8Array(bits), byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    function showLockScreen(mode) {
+      lockSetupMode = mode === 'setup';
+      const confirmation = document.getElementById('lock-confirm-group');
+      const pinInput = document.getElementById('lock-pin-input');
+      const confirmInput = document.getElementById('lock-confirm-input');
+      const error = document.getElementById('lock-error');
+
+      document.documentElement.classList.add('app-locked');
+      document.getElementById('lock-title').textContent = lockSetupMode ? 'Criar PIN do painel' : 'Painel bloqueado';
+      document.getElementById('lock-description').textContent = lockSetupMode
+        ? 'Crie um PIN local para bloquear este painel neste dispositivo.'
+        : 'Digite seu PIN para ver os dados financeiros.';
+      document.getElementById('lock-submit').textContent = lockSetupMode ? 'Salvar PIN e abrir painel' : 'Desbloquear painel';
+      pinInput.autocomplete = lockSetupMode ? 'new-password' : 'current-password';
+      confirmation.classList.toggle('visible', lockSetupMode);
+      confirmInput.required = lockSetupMode;
+      pinInput.value = '';
+      confirmInput.value = '';
+      error.textContent = '';
+      error.classList.remove('visible');
+      requestAnimationFrame(() => pinInput.focus());
+    }
+
+    function initPrivacyControls() {
+      const valuesHidden = localStorage.getItem(VALUES_HIDDEN_KEY) === 'true';
+      document.documentElement.classList.toggle('values-hidden', valuesHidden);
+      updateValueVisibilityButton(valuesHidden);
+
+      if (localStorage.getItem(LOCK_KEY)) {
+        showLockScreen('unlock');
+      } else {
+        document.documentElement.classList.remove('app-locked');
+      }
+    }
+
+    function updateValueVisibilityButton(hidden) {
+      const button = document.getElementById('toggle-values-button');
+      const icon = document.getElementById('toggle-values-icon');
+      button.setAttribute('aria-pressed', String(hidden));
+      button.setAttribute('aria-label', hidden ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros');
+      button.title = hidden ? 'Mostrar valores financeiros' : 'Ocultar valores financeiros';
+      icon.innerHTML = hidden
+        ? '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A10.7 10.7 0 0112 5c6.2 0 9.5 7 9.5 7a15 15 0 01-3 3.8M6.2 6.2C3.9 7.7 2.5 12 2.5 12s3.3 7 9.5 7c1.2 0 2.3-.3 3.3-.7" />'
+        : '<path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6z" /><circle cx="12" cy="12" r="2.5" />';
+    }
+
+    function toggleValueVisibility() {
+      const hidden = !document.documentElement.classList.contains('values-hidden');
+      document.documentElement.classList.toggle('values-hidden', hidden);
+      localStorage.setItem(VALUES_HIDDEN_KEY, String(hidden));
+      updateValueVisibilityButton(hidden);
+    }
+
+    function lockDashboard() {
+      showLockScreen(localStorage.getItem(LOCK_KEY) ? 'unlock' : 'setup');
+    }
+
+    async function handleLockSubmit(event) {
+      event.preventDefault();
+      const pin = document.getElementById('lock-pin-input').value;
+      const confirmPin = document.getElementById('lock-confirm-input').value;
+      const error = document.getElementById('lock-error');
+      error.textContent = '';
+      error.classList.remove('visible');
+
+      try {
+        if (pin.length < 4) throw new Error('O PIN precisa ter pelo menos 4 caracteres.');
+
+        if (lockSetupMode) {
+          if (pin !== confirmPin) throw new Error('Os PINs não coincidem. Tente novamente.');
+          const salt = window.crypto.getRandomValues(new Uint8Array(16));
+          const hash = await deriveLockHash(pin, salt);
+          const saltHex = Array.from(salt, byte => byte.toString(16).padStart(2, '0')).join('');
+          localStorage.setItem(LOCK_KEY, JSON.stringify({ salt: saltHex, hash }));
+        } else {
+          const saved = JSON.parse(localStorage.getItem(LOCK_KEY) || 'null');
+          if (!saved?.salt || !saved?.hash) throw new Error('Configuração do PIN inválida neste dispositivo.');
+          const salt = new Uint8Array(saved.salt.match(/.{2}/g).map(byte => parseInt(byte, 16)));
+          const hash = await deriveLockHash(pin, salt);
+          if (hash.length !== saved.hash.length) throw new Error('PIN incorreto.');
+          let difference = 0;
+          for (let i = 0; i < hash.length; i++) difference |= hash.charCodeAt(i) ^ saved.hash.charCodeAt(i);
+          if (difference !== 0) throw new Error('PIN incorreto.');
+        }
+
+        document.documentElement.classList.remove('app-locked');
+        document.getElementById('lock-pin-input').value = '';
+        document.getElementById('lock-confirm-input').value = '';
+      } catch (caught) {
+        console.error('Não foi possível desbloquear o painel:', caught);
+        error.textContent = caught.message || 'Não foi possível validar o PIN.';
+        error.classList.add('visible');
+        document.getElementById('lock-pin-input').select();
+      }
+    }
+
     // Cloud Sync (Firebase)
     function openCloudModal() {
       const saved = JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null');
@@ -1881,6 +2137,7 @@
     }, { passive: true });
     hitArea.addEventListener('touchend', hideChartPointer);
 
+    initPrivacyControls();
     renderAll();
     window.initCloudIfConfigured();
   </script>
