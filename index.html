@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Patrimônio" />
-  <meta name="theme-color" content="#06080d" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2306080d'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2310b981' stroke-width='16' stroke-dasharray='170 340'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2338bdf8' stroke-width='16' stroke-dasharray='105 340' stroke-dashoffset='-170'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23818cf8' stroke-width='16' stroke-dasharray='65 340' stroke-dashoffset='-275'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#07090b" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2307090b'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23a7f3d0' stroke-width='14' stroke-dasharray='170 340'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2334d399' stroke-width='14' stroke-dasharray='105 340' stroke-dashoffset='-174'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23047857' stroke-width='14' stroke-dasharray='55 340' stroke-dashoffset='-283'/%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,28 +23,41 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'Inter', 'sans-serif'],
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'SF Pro Text', 'Inter', 'sans-serif'],
           },
           colors: {
-            studio: {
-              bg: '#06080d',
-              surface: 'rgba(15, 20, 32, 0.78)',
-              elevated: 'rgba(24, 32, 50, 0.84)',
-              border: 'rgba(255, 255, 255, 0.08)',
-              accent: '#10b981',
-              cyan: '#38bdf8',
-              indigo: '#818cf8',
-              amber: '#fbbf24',
-              danger: '#fb7185',
-              muted: '#94a3b8'
+            ink: {
+              950: '#07090b',
+              900: '#0c1012',
+              850: '#111618',
+              800: '#161c1f',
+              700: '#20282b',
+              line: 'rgba(255,255,255,0.07)',
+              muted: '#8a9599',
+              soft: '#c3cbcd'
             }
           }
         }
       }
     };
   </script>
+  <script>
+    try {
+      if (localStorage.getItem('patrimonio-theme') === 'light') {
+        document.documentElement.classList.add('light');
+        document.documentElement.classList.remove('dark');
+      }
+    } catch (e) {}
+  </script>
 
   <style>
+    :root {
+      --bg: #07090b;
+      --accent-text: #6ee7b7;
+      --line: rgba(255, 255, 255, 0.07);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -53,19 +66,20 @@
     html, body {
       max-width: 100%;
       overflow-x: hidden;
-      background-color: #06080d;
-      color: #f8fafc;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
+      background-color: var(--bg);
+      color: #f3f6f6;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
       -webkit-font-smoothing: antialiased;
+      letter-spacing: -0.006em;
     }
 
     body {
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      padding-bottom: calc(108px + env(safe-area-inset-bottom));
     }
 
     @media (min-width: 768px) {
-      body { padding-bottom: 56px; }
+      body { padding-bottom: 64px; }
     }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
@@ -75,51 +89,70 @@
       inset: 0;
       z-index: 0;
       pointer-events: none;
-      overflow: hidden;
       background:
-        radial-gradient(circle at 14% 10%, rgba(16, 185, 129, 0.12), transparent 42%),
-        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.09), transparent 44%),
-        radial-gradient(circle at 52% 94%, rgba(129, 140, 248, 0.08), transparent 48%),
-        #06080d;
+        radial-gradient(120% 60% at 50% -10%, rgba(52, 211, 153, 0.085), transparent 60%),
+        var(--bg);
     }
 
     .glass-panel {
-      background: rgba(15, 20, 32, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.78);
-      transition: border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .glass-panel:hover {
-      border-color: rgba(255, 255, 255, 0.13);
+      background: linear-gradient(180deg, rgba(22, 28, 31, 0.72), rgba(14, 18, 20, 0.72));
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+      transition: border-color 0.2s ease;
     }
 
     .glass-sub {
-      background: rgba(23, 31, 48, 0.68);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.028);
+      border: 1px solid rgba(255, 255, 255, 0.055);
       transition: border-color 0.18s ease, background-color 0.18s ease;
     }
 
-    .glass-sub:hover {
-      border-color: rgba(255, 255, 255, 0.12);
+    .glass-sub:hover { border-color: rgba(255, 255, 255, 0.11); }
+
+    .field {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #f3f6f6;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      color-scheme: dark;
+    }
+
+    .field::placeholder { color: #5d686c; }
+
+    .field:focus {
+      outline: none;
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.12);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #3ddca1, #10b981);
+      color: #04140d;
+      font-weight: 600;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 20px -10px rgba(16, 185, 129, 0.6);
+      transition: filter 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover { filter: brightness(1.05); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.6; }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: #8a9599;
     }
 
     @keyframes viewEnter {
-      from {
-        opacity: 0;
-        transform: translateY(8px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    .view-animate {
-      animation: viewEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
+    .view-animate { animation: viewEnter 0.32s var(--ease) both; }
 
     @keyframes lineDraw {
       from { stroke-dashoffset: 1800; }
@@ -128,89 +161,231 @@
 
     .line-animated {
       stroke-dasharray: 1800;
-      animation: lineDraw 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: lineDraw 1s var(--ease) forwards;
     }
 
+    .modal-root {
+      background: rgba(3, 5, 6, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-root.flex { animation: fadeIn 0.2s ease both; }
+    .modal-root.flex .modal-sheet { animation: sheetIn 0.3s var(--ease) both; }
+
+    .modal-sheet {
+      background: rgba(16, 20, 22, 0.88);
+      backdrop-filter: blur(28px) saturate(150%);
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      border: 1px solid var(--line);
+      box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+      padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 640px) { .modal-sheet { padding-bottom: 1.5rem; } }
+
+    .sheet-grabber {
+      width: 36px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: -0.5rem auto 0;
+    }
+
+    @media (min-width: 640px) { .sheet-grabber { display: none; } }
+
     .app-locked #app-shell {
-      filter: blur(24px) brightness(0.48);
+      filter: blur(24px) brightness(0.45);
       pointer-events: none;
       user-select: none;
     }
 
     .values-hidden .sensitive-val {
-      filter: blur(10px);
+      filter: blur(9px);
       user-select: none;
-      transition: filter 0.2s ease;
     }
 
-    .sensitive-val {
-      transition: filter 0.2s ease;
-    }
+    .sensitive-val { transition: filter 0.22s ease; }
 
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       background: transparent;
       cursor: pointer;
+      height: 22px;
     }
 
     input[type="range"]::-webkit-slider-runnable-track {
-      height: 5px;
+      height: 4px;
       border-radius: 999px;
-      background: rgba(148, 163, 184, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
     }
 
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      margin-top: -6px;
-      height: 17px;
-      width: 17px;
+      margin-top: -8px;
+      height: 20px;
+      width: 20px;
       border-radius: 50%;
-      background: #10b981;
-      border: 2px solid #06080d;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+      background: #f3f6f6;
+      border: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(52, 211, 153, 0.18);
       transition: transform 0.15s ease;
     }
 
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
+    input[type="range"]::-moz-range-thumb {
+      height: 20px;
+      width: 20px;
+      border-radius: 50%;
+      background: #f3f6f6;
+      border: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(52, 211, 153, 0.18);
     }
 
+    input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.1); }
+
     .donut-slice {
-      transition: stroke-width 0.22s ease, opacity 0.22s ease;
+      transition: stroke-width 0.22s var(--ease), opacity 0.22s ease;
       cursor: pointer;
     }
 
-    .donut-slice:hover { stroke-width: 21; }
+    #donut-slices:hover .donut-slice { opacity: 0.45; }
+    #donut-slices .donut-slice:hover { opacity: 1; stroke-width: 18; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 999px; }
+
+    @keyframes syncPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .sync-pulse { animation: syncPulse 0.9s ease-in-out infinite; }
+
+    /* ---------- Light theme ---------- */
+    html.light {
+      --bg: #eef2f1;
+      --accent-text: #047857;
+      --line: rgba(15, 40, 30, 0.09);
+      color-scheme: light;
+    }
+    html.light, html.light body { color: #0f1a17; }
+    html.light .ambient-canvas {
+      background: radial-gradient(120% 60% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 60%), var(--bg);
+    }
+    html.light .glass-panel {
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 20px 40px -28px rgba(15, 40, 30, 0.28);
+    }
+    html.light .glass-sub { background: rgba(15, 40, 30, 0.03); border-color: rgba(15, 40, 30, 0.08); }
+    html.light .glass-sub:hover { border-color: rgba(15, 40, 30, 0.16); }
+    html.light .field { background: #ffffff; border-color: rgba(15, 40, 30, 0.13); color: #0f1a17; color-scheme: light; }
+    html.light .field::placeholder { color: #8b9795; }
+    html.light .eyebrow { color: #5b6866; }
+    html.light .modal-root { background: rgba(20, 35, 30, 0.28); }
+    html.light .modal-sheet { background: rgba(255, 255, 255, 0.95); box-shadow: 0 30px 60px -20px rgba(15, 40, 30, 0.3); }
+    html.light .sheet-grabber { background: rgba(15, 40, 30, 0.15); }
+    html.light .app-locked #app-shell { filter: blur(24px) saturate(0.6); }
+    html.light input[type="range"]::-webkit-slider-runnable-track { background: rgba(15, 40, 30, 0.12); }
+    html.light input[type="range"]::-moz-range-track { background: rgba(15, 40, 30, 0.12); }
+    html.light input[type="range"]::-webkit-slider-thumb { background: #ffffff; box-shadow: 0 2px 6px rgba(15, 40, 30, 0.25), 0 0 0 4px rgba(16, 185, 129, 0.2); }
+    html.light input[type="range"]::-moz-range-thumb { background: #ffffff; box-shadow: 0 2px 6px rgba(15, 40, 30, 0.25), 0 0 0 4px rgba(16, 185, 129, 0.2); }
+    html.light ::-webkit-scrollbar-thumb { background: rgba(15, 40, 30, 0.18); }
+
+    html.light .text-white,
+    html.light .hover\:text-white:hover { color: #0f1a17; }
+    html.light .text-ink-soft { color: #34413e; }
+    html.light .text-ink-muted { color: #5b6866; }
+    html.light .text-ink-muted\/70 { color: rgba(91, 104, 102, 0.85); }
+    html.light .text-emerald-300,
+    html.light .text-emerald-200 { color: #047857; }
+    html.light .text-rose-300,
+    html.light .text-rose-300\/90 { color: #be123c; }
+    html.light .border-ink-line { border-color: var(--line); }
+    html.light .border-ink-muted { border-color: #8b9795; }
+    html.light .border-white\/70 { border-color: rgba(15, 26, 23, 0.6); }
+    html.light .bg-emerald-300 { background-color: #10b981; }
+
+    html.light .bg-white\/\[0\.03\] { background-color: rgba(15, 40, 30, 0.03); }
+    html.light .bg-white\/\[0\.04\] { background-color: rgba(15, 40, 30, 0.04); }
+    html.light .bg-white\/\[0\.05\] { background-color: rgba(15, 40, 30, 0.05); }
+    html.light .bg-white\/\[0\.06\] { background-color: rgba(15, 40, 30, 0.06); }
+    html.light .bg-white\/\[0\.12\] { background-color: #ffffff; box-shadow: 0 1px 3px rgba(15, 40, 30, 0.14); }
+    html.light .bg-white\/10 { background-color: rgba(15, 40, 30, 0.08); }
+    html.light .bg-white\/25 { background-color: rgba(15, 26, 23, 0.3); }
+    html.light .hover\:bg-white\/10:hover { background-color: rgba(15, 40, 30, 0.08); }
+    html.light .hover\:bg-white\/\[0\.02\]:hover { background-color: rgba(15, 40, 30, 0.03); }
+    html.light .hover\:bg-white\/\[0\.035\]:hover { background-color: rgba(15, 40, 30, 0.04); }
+    html.light .hover\:bg-white\/\[0\.06\]:hover { background-color: rgba(15, 40, 30, 0.06); }
+    html.light .hover\:bg-white\/\[0\.08\]:hover { background-color: rgba(15, 40, 30, 0.07); }
+    html.light .divide-white\/\[0\.05\] > :not([hidden]) ~ :not([hidden]),
+    html.light .divide-white\/\[0\.06\] > :not([hidden]) ~ :not([hidden]) { border-color: rgba(15, 40, 30, 0.08); }
+
+    html.light .bg-black\/60 { background-color: rgba(225, 232, 230, 0.55); }
+    html.light .bg-ink-850\/75,
+    html.light .bg-ink-800\/90,
+    html.light .bg-ink-950\/70 { background-color: rgba(255, 255, 255, 0.86); }
+    html.light nav.fixed > div { box-shadow: 0 18px 40px -16px rgba(15, 40, 30, 0.28); }
+
+    html.light circle[stroke="rgba(255,255,255,0.05)"] { stroke: rgba(15, 40, 30, 0.07); }
+    html.light #chart-grid line { stroke: rgba(15, 40, 30, 0.09); }
+    html.light #chart-grid text { fill: #5b6866; }
+    html.light #chart-invested { stroke: #8b9795; }
+    html.light #chart-total { stroke: #059669; }
+    html.light #chart-bars rect[fill="#ffffff"] { fill: #0f1a17; }
+    html.light #goal-line { stroke: rgba(15, 26, 23, 0.5); }
+    html.light #goal-line-label { fill: rgba(15, 26, 23, 0.72); }
+    html.light #hover-line { stroke: rgba(15, 26, 23, 0.25); }
+    html.light #hover-dot { fill: #10b981; stroke: #ffffff; }
+
+    .theme-switch { width: 44px; height: 26px; border-radius: 999px; padding: 3px; background: rgba(255, 255, 255, 0.12); transition: background-color 0.2s ease; flex-shrink: 0; }
+    .theme-switch span { display: block; width: 20px; height: 20px; border-radius: 999px; background: #f3f6f6; transition: transform 0.22s var(--ease); }
+    .theme-switch[aria-checked="true"] { background: #10b981; }
+    .theme-switch[aria-checked="true"] span { transform: translateX(18px); background: #ffffff; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
   </style>
 </head>
 <body class="app-locked min-h-screen">
 
-  <div class="ambient-canvas"></div>
+  <div class="ambient-canvas" aria-hidden="true"></div>
 
   <!-- ========================================== -->
   <!-- LOCK SCREEN                                -->
   <!-- ========================================== -->
-  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black/70 backdrop-blur-2xl">
-    <div class="w-full max-w-sm rounded-[28px] glass-panel p-7 space-y-6">
-      <div class="flex flex-col items-center text-center space-y-2.5">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-400/20 flex items-center justify-center text-emerald-400">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+  <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black/60 backdrop-blur-2xl">
+    <div class="w-full max-w-[22rem] rounded-[30px] glass-panel px-7 pt-9 pb-7 flex flex-col gap-7">
+      <div class="flex flex-col items-center text-center gap-3">
+        <div class="w-14 h-14 rounded-[18px] bg-emerald-400/10 border border-emerald-300/15 flex items-center justify-center text-emerald-300">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
-        <h1 class="text-xl font-semibold tracking-tight text-white">Patrimônio</h1>
-        <p id="lock-subtitle" class="text-xs text-slate-400 leading-relaxed">
-          Insira seu PIN para acessar ou criar uma carteira isolada na nuvem.
-        </p>
+        <div class="flex flex-col gap-1.5">
+          <h1 class="text-[22px] font-semibold tracking-tight text-white">Patrimônio</h1>
+          <p id="lock-subtitle" class="text-[13px] text-ink-muted leading-relaxed text-pretty">
+            Insira seu PIN para acessar ou criar uma carteira isolada na nuvem.
+          </p>
+        </div>
       </div>
 
-      <form id="lock-form" onsubmit="handleLockSubmit(event)" class="space-y-4">
+      <form id="lock-form" onsubmit="handleLockSubmit(event)" class="flex flex-col gap-4">
+        <label for="lock-pin-input" class="sr-only">PIN</label>
         <input
           id="lock-pin-input"
           type="password"
@@ -221,12 +396,12 @@
           required
           autocomplete="off"
           placeholder="••••"
-          class="w-full py-3.5 px-4 rounded-2xl bg-slate-950/75 border border-white/10 text-center text-2xl font-semibold tracking-[0.45em] text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-400 transition-colors"
+          class="field py-4 px-4 rounded-2xl text-center text-2xl font-semibold tracking-[0.5em] tabular-nums"
         />
 
-        <div id="new-wallet-fields" class="hidden space-y-3 pt-1">
-          <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Confirmar novo PIN</label>
+        <div id="new-wallet-fields" class="hidden flex flex-col gap-3 pt-1">
+          <div class="flex flex-col gap-1.5">
+            <label for="lock-confirm-input" class="eyebrow">Confirmar novo PIN</label>
             <input
               id="lock-confirm-input"
               type="password"
@@ -236,38 +411,42 @@
               maxlength="8"
               autocomplete="new-password"
               placeholder="••••"
-              class="w-full py-3 px-4 rounded-2xl bg-slate-950/75 border border-white/10 text-center text-lg font-semibold tracking-[0.4em] text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-400"
+              class="field py-3 px-4 rounded-2xl text-center text-lg font-semibold tracking-[0.42em] tabular-nums"
             />
           </div>
-          <div>
-            <label class="block text-[11px] font-medium text-slate-400 mb-1">Nome do Cliente / Carteira</label>
+          <div class="flex flex-col gap-1.5">
+            <label for="lock-name-input" class="eyebrow">Nome do Cliente / Carteira</label>
             <input
               id="lock-name-input"
               type="text"
               maxlength="28"
               placeholder="Ex: Carteira Principal"
-              class="w-full py-2.5 px-3.5 rounded-xl bg-slate-950/75 border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+              class="field py-3 px-4 rounded-2xl text-sm"
             />
           </div>
         </div>
 
-        <p id="lock-error" class="hidden text-xs text-center text-rose-400 font-medium"></p>
+        <p id="lock-error" role="alert" class="hidden text-xs text-center text-rose-300 font-medium"></p>
 
         <button
           id="lock-submit-btn"
           type="submit"
-          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:brightness-105 text-slate-950 text-sm font-semibold transition-all active:scale-[0.99] flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/15"
+          class="btn-primary w-full py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2"
         >
           <span id="lock-btn-text">Continuar</span>
         </button>
       </form>
+
+      <p class="text-[11px] text-center text-ink-muted/70">Sincronizado via Firebase Firestore</p>
     </div>
   </div>
 
   <!-- Toast -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-200">
-    <div class="px-4 py-2 rounded-full glass-panel text-xs font-medium text-white flex items-center gap-2">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+  <div id="toast" role="status" aria-live="polite" class="fixed top-[calc(env(safe-area-inset-top)+68px)] left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 -translate-y-3 transition-all duration-300">
+    <div class="px-4 py-2 rounded-full bg-ink-800/90 backdrop-blur-xl border border-ink-line shadow-2xl text-xs font-medium text-white flex items-center gap-2 whitespace-nowrap">
+      <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
       <span id="toast-msg">Salvo</span>
     </div>
   </div>
@@ -275,10 +454,9 @@
   <!-- ========================================== -->
   <!-- MAIN APP SHELL                             -->
   <!-- ========================================== -->
-  <div id="app-shell" class="relative z-10 min-h-screen flex flex-col">
+  <div id="app-shell" inert class="relative z-10 min-h-screen flex flex-col">
 
-    <!-- Minimalist Sticky Header -->
-    <header class="sticky top-0 z-30 bg-studio-bg/75 backdrop-blur-xl border-b border-studio-border">
+    <header class="sticky top-0 z-30 bg-ink-950/70 backdrop-blur-2xl backdrop-saturate-150 border-b border-ink-line">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
         <button
           type="button"
@@ -286,33 +464,33 @@
           class="flex items-center gap-2.5 min-w-0 text-left group"
           title="Clique para renomear esta carteira"
         >
-          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="wallet-title-display" class="text-[15px] font-semibold tracking-tight text-white truncate group-hover:text-emerald-300 transition-colors">
+          <span id="cloud-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0" aria-hidden="true"></span>
+          <span id="wallet-title-display" class="text-[15px] font-semibold tracking-tight text-white truncate">
             Minha Carteira
           </span>
-          <svg class="w-3.5 h-3.5 text-slate-400 shrink-0 opacity-60 group-hover:opacity-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 text-ink-muted shrink-0 opacity-60 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
           </svg>
+          <span class="sr-only">Renomear carteira</span>
         </button>
 
         <!-- Desktop Segmented Control -->
-        <nav class="hidden md:flex items-center p-1 rounded-full glass-sub text-xs font-medium">
+        <nav aria-label="Seções" class="hidden md:flex items-center p-1 rounded-full bg-white/[0.04] border border-ink-line text-[13px]">
           <button onclick="setActiveTab('resumo')" data-tab="resumo" class="nav-pill px-4 py-1.5 rounded-full transition-all">Resumo</button>
           <button onclick="setActiveTab('carteira')" data-tab="carteira" class="nav-pill px-4 py-1.5 rounded-full transition-all">Carteira</button>
           <button onclick="setActiveTab('extrato')" data-tab="extrato" class="nav-pill px-4 py-1.5 rounded-full transition-all">Extrato</button>
           <button onclick="setActiveTab('projecao')" data-tab="projecao" class="nav-pill px-4 py-1.5 rounded-full transition-all">Projeção</button>
         </nav>
 
-        <!-- Right: 3 Compact Icon Buttons -->
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onclick="toggleValuesMask()"
-            class="w-9 h-9 rounded-full glass-sub hover:border-white/15 flex items-center justify-center text-slate-300 hover:text-white transition-colors"
+            class="w-9 h-9 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-ink-soft hover:text-white transition-colors"
             title="Ocultar ou mostrar saldos"
-            aria-label="Ocultar saldos"
+            aria-label="Ocultar ou mostrar saldos"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
@@ -321,12 +499,12 @@
           <button
             type="button"
             onclick="openSettingsModal()"
-            class="w-9 h-9 rounded-full glass-sub hover:border-white/15 flex items-center justify-center text-slate-300 hover:text-white transition-colors"
+            class="w-9 h-9 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-ink-soft hover:text-white transition-colors"
             title="Ajustes (CDI, IR, Clonar, Backup)"
             aria-label="Ajustes"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.350 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.310.826 2.370 2.370a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.350a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.310-2.370 2.370a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.350 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.310-.826-2.370-2.370a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.350a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.310 2.370-2.370.996.608 2.296.07 2.572-1.065z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </button>
@@ -334,11 +512,11 @@
           <button
             type="button"
             onclick="lockApp()"
-            class="w-9 h-9 rounded-full glass-sub hover:border-white/15 flex items-center justify-center text-slate-300 hover:text-amber-300 transition-colors"
+            class="w-9 h-9 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-ink-soft hover:text-white transition-colors"
             title="Bloquear ou trocar PIN"
             aria-label="Bloquear"
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </button>
@@ -346,131 +524,149 @@
       </div>
     </header>
 
-    <!-- Content Container -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 space-y-6">
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 flex flex-col gap-6">
 
       <!-- ========================================== -->
       <!-- VIEW 1: RESUMO                             -->
       <!-- ========================================== -->
-      <section id="view-resumo" class="tab-view view-animate space-y-5">
-        <!-- Onboarding / Quick Guidance Banner when wallet is still empty -->
-        <div id="empty-wallet-banner" class="hidden rounded-[24px] glass-sub p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <div class="text-xs font-semibold text-white">Carteira pronta para começar</div>
-            <p class="text-[11px] text-slate-400">Adicione seu primeiro aporte na aba Carteira ou Extrato para ativar o ritmo e a projeção.</p>
+      <section id="view-resumo" class="tab-view view-animate flex flex-col gap-4 sm:gap-5">
+        <div id="empty-wallet-banner" class="hidden rounded-[22px] glass-sub px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <div class="text-[13px] font-semibold text-white">Carteira pronta para começar</div>
+            <p class="text-xs text-ink-muted leading-relaxed">Adicione seu primeiro aporte na aba Carteira ou Extrato para ativar o ritmo e a projeção.</p>
           </div>
           <button
             type="button"
             onclick="setActiveTab('extrato')"
-            class="px-3.5 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/25 text-emerald-300 text-xs font-semibold transition-colors"
+            class="px-3.5 py-1.5 rounded-full bg-emerald-400/10 hover:bg-emerald-400/20 border border-emerald-300/20 text-emerald-200 text-xs font-semibold transition-colors"
           >
             + Primeiro lançamento
           </button>
         </div>
 
-        <!-- Hero Balance & Donut Card -->
-        <div class="rounded-[28px] glass-panel p-6 sm:p-8">
-          <div class="flex items-center justify-between text-xs text-slate-400 mb-6">
-            <span id="tax-badge-text">Patrimônio líquido de IR</span>
-            <span id="cdi-badge-text" class="tabular-nums px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/5 text-slate-300">CDI 14,65% a.a.</span>
+        <!-- Hero: Donut + Legend + Goal -->
+        <div class="rounded-[28px] glass-panel p-5 sm:p-8">
+          <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+            <span id="tax-badge-text" class="eyebrow">Patrimônio líquido de IR</span>
+            <span id="cdi-badge-text" class="tabular-nums text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/[0.04] border border-ink-line text-ink-soft">CDI 14,65% a.a.</span>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center">
             <div class="md:col-span-5 relative flex items-center justify-center">
-              <svg viewBox="0 0 220 220" class="w-52 h-52 overflow-visible">
-                <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="17" />
+              <svg viewBox="0 0 220 220" class="w-56 h-56 sm:w-60 sm:h-60 overflow-visible" role="img" aria-label="Composição da carteira por ativo">
+                <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="14" />
                 <g id="donut-slices" transform="rotate(-90 110 110)"></g>
               </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-6 text-center">
-                <span id="donut-label" class="text-[11px] font-medium text-slate-400">Total Geral</span>
-                <div id="donut-value" class="sensitive-val text-xl font-bold tracking-tight text-white tabular-nums mt-0.5">
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none px-10 text-center">
+                <span id="donut-label" class="eyebrow">Total Geral</span>
+                <div id="donut-value" class="sensitive-val text-[22px] sm:text-2xl font-semibold tracking-tight text-white tabular-nums mt-1">
                   R$ 0,00
                 </div>
-                <span id="donut-sub" class="text-[11px] font-medium text-emerald-400 mt-1">100%</span>
+                <span id="donut-sub" class="text-xs font-semibold text-emerald-300 tabular-nums mt-1">100%</span>
               </div>
             </div>
 
-            <div id="hero-legend" class="md:col-span-7 space-y-2.5"></div>
+            <div class="md:col-span-7 flex flex-col gap-1">
+              <div class="flex items-center justify-between px-3 pb-1.5 eyebrow">
+                <span>Ativo</span>
+                <span>Participação</span>
+              </div>
+              <div id="hero-legend" class="flex flex-col gap-1.5"></div>
+            </div>
           </div>
 
           <!-- Goal Progress -->
-          <div class="mt-8 pt-6 border-t border-studio-border space-y-2.5">
-            <div class="flex items-center justify-between text-xs">
-              <button onclick="openGoalModal()" class="text-slate-400 hover:text-white transition-colors flex items-center gap-1.5">
-                <span>Meta: <strong id="goal-target-label" class="sensitive-val text-white tabular-nums">R$ 50.000,00</strong></span>
-                <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-ink-line flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3 text-xs">
+              <button type="button" onclick="openGoalModal()" class="text-ink-muted hover:text-white transition-colors flex items-center gap-1.5">
+                <span>Meta <strong id="goal-target-label" class="sensitive-val text-white font-semibold tabular-nums">R$ 50.000,00</strong></span>
+                <svg class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                 </svg>
+                <span class="sr-only">Editar meta</span>
               </button>
-              <span id="goal-pct-label" class="font-semibold text-emerald-400 tabular-nums">0%</span>
+              <span id="goal-pct-label" class="text-[13px] font-semibold text-white tabular-nums">0%</span>
             </div>
-            <div class="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
-              <div id="goal-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500" style="width: 0%"></div>
+            <div class="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden" role="presentation">
+              <div id="goal-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-300 transition-all duration-700" style="width: 0%"></div>
             </div>
-            <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <div class="flex items-center justify-between text-[11px] text-ink-muted">
               <span id="goal-rem-label" class="sensitive-val tabular-nums">Faltam R$ 50.000,00</span>
-              <button onclick="advanceOneBusinessDay()" class="text-emerald-400 hover:text-emerald-300 font-medium transition-colors">
+              <button type="button" onclick="advanceOneBusinessDay()" class="px-2.5 py-1 -mr-2.5 rounded-full text-emerald-300 hover:bg-emerald-400/10 font-medium transition-colors">
                 +1 dia útil
               </button>
             </div>
           </div>
         </div>
 
-        <!-- 3 Clean Yield KPI Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div class="rounded-[24px] glass-panel p-5 space-y-1">
-            <span class="text-xs text-slate-400">Rendimento / Dia Útil</span>
-            <div id="kpi-day" class="sensitive-val text-xl font-bold text-emerald-400 tabular-nums">+ R$ 0,00</div>
-            <div id="kpi-day-pct" class="text-[11px] text-slate-400 tabular-nums">0,000% d.u.</div>
+        <!-- Yield KPIs -->
+        <div class="rounded-[24px] glass-panel grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
+          <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
+            <span class="eyebrow">Por dia útil</span>
+            <div class="flex flex-col items-end sm:items-start">
+              <div id="kpi-day" class="sensitive-val text-base sm:text-xl font-semibold text-emerald-300 tabular-nums tracking-tight">+ R$ 0,00</div>
+              <div id="kpi-day-pct" class="text-[11px] text-ink-muted tabular-nums">0,000% d.u.</div>
+            </div>
           </div>
-          <div class="rounded-[24px] glass-panel p-5 space-y-1">
-            <span class="text-xs text-slate-400">Rendimento / Mês</span>
-            <div id="kpi-month" class="sensitive-val text-xl font-bold text-white tabular-nums">+ R$ 0,00</div>
-            <div id="kpi-month-pct" class="text-[11px] text-slate-400 tabular-nums">0,00% a.m. (21 d.u.)</div>
+          <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
+            <span class="eyebrow">Por mês</span>
+            <div class="flex flex-col items-end sm:items-start">
+              <div id="kpi-month" class="sensitive-val text-base sm:text-xl font-semibold text-white tabular-nums tracking-tight">+ R$ 0,00</div>
+              <div id="kpi-month-pct" class="text-[11px] text-ink-muted tabular-nums">0,00% a.m. (21 d.u.)</div>
+            </div>
           </div>
-          <div class="rounded-[24px] glass-panel p-5 space-y-1">
-            <span class="text-xs text-slate-400">Rendimento / Ano</span>
-            <div id="kpi-year" class="sensitive-val text-xl font-bold text-white tabular-nums">+ R$ 0,00</div>
-            <div id="kpi-year-pct" class="text-[11px] text-slate-400 tabular-nums">0,00% a.a. (252 d.u.)</div>
+          <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
+            <span class="eyebrow">Por ano</span>
+            <div class="flex flex-col items-end sm:items-start">
+              <div id="kpi-year" class="sensitive-val text-base sm:text-xl font-semibold text-white tabular-nums tracking-tight">+ R$ 0,00</div>
+              <div id="kpi-year-pct" class="text-[11px] text-ink-muted tabular-nums">0,00% a.a. (252 d.u.)</div>
+            </div>
           </div>
         </div>
 
-        <!-- Rhythm & Composition X-Ray -->
-        <div class="rounded-[28px] glass-panel p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-semibold text-white">Raio-X do Ritmo</h2>
-              <p id="rhythm-narrative" class="text-xs text-slate-400">Acompanhe a proporção entre o que saiu do bolso e o que os juros construíram.</p>
+        <!-- Rhythm & Composition -->
+        <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex flex-col gap-1 min-w-0 flex-1">
+              <h2 class="text-[15px] font-semibold text-white tracking-tight">Raio-X do Ritmo</h2>
+              <p id="rhythm-narrative" class="text-xs text-ink-muted leading-relaxed text-pretty">Acompanhe a proporção entre o que saiu do bolso e o que os juros construíram.</p>
             </div>
-            <span id="rhythm-eta-pill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/20 text-emerald-300 tabular-nums">
+            <span id="rhythm-eta-pill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-300/15 text-emerald-200 tabular-nums whitespace-nowrap">
               Horizonte em cálculo
             </span>
           </div>
 
-          <!-- Split Composition Bar: Principal vs Yield -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-[11px] tabular-nums">
-              <span class="text-sky-300">Base Líquida: <strong id="comp-principal-val" class="sensitive-val text-white">R$ 0,00</strong> (<span id="comp-principal-pct">0%</span>)</span>
-              <span class="text-emerald-300">Juros Acumulados: <strong id="comp-yield-val" class="sensitive-val text-emerald-400">+R$ 0,00</strong> (<span id="comp-yield-pct">0%</span>)</span>
+          <div class="flex flex-col gap-2.5">
+            <div class="w-full h-2 rounded-full bg-white/[0.05] overflow-hidden flex">
+              <div id="comp-principal-bar" class="h-full bg-emerald-800 transition-all duration-700" style="width: 0%"></div>
+              <div id="comp-yield-bar" class="h-full bg-emerald-300 transition-all duration-700" style="width: 0%"></div>
             </div>
-            <div class="w-full h-2.5 rounded-full bg-white/[0.06] overflow-hidden flex">
-              <div id="comp-principal-bar" class="h-full bg-sky-400/80 transition-all duration-500" style="width: 0%"></div>
-              <div id="comp-yield-bar" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] tabular-nums">
+              <span class="flex items-center gap-1.5 text-ink-muted">
+                <i class="w-2 h-2 rounded-full bg-emerald-800 inline-block" aria-hidden="true"></i>
+                Base líquida <strong id="comp-principal-val" class="sensitive-val text-white font-semibold">R$ 0,00</strong>
+                <span>(<span id="comp-principal-pct">0%</span>)</span>
+              </span>
+              <span class="flex items-center gap-1.5 text-ink-muted">
+                <i class="w-2 h-2 rounded-full bg-emerald-300 inline-block" aria-hidden="true"></i>
+                Juros <strong id="comp-yield-val" class="sensitive-val text-emerald-300 font-semibold">+R$ 0,00</strong>
+                <span>(<span id="comp-yield-pct">0%</span>)</span>
+              </span>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5 pt-1">
-            <div class="p-3.5 rounded-2xl glass-sub">
-              <span class="block text-[10px] text-slate-400">Média / Mês</span>
-              <strong id="rhythm-avg-month" class="sensitive-val block text-xs sm:text-sm font-semibold text-white tabular-nums mt-0.5">R$ 0,00</strong>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Média / mês</span>
+              <strong id="rhythm-avg-month" class="sensitive-val text-xs sm:text-sm font-semibold text-white tabular-nums truncate">R$ 0,00</strong>
             </div>
-            <div class="p-3.5 rounded-2xl glass-sub">
-              <span class="block text-[10px] text-slate-400">Maior Aporte</span>
-              <strong id="rhythm-max-deposit" class="sensitive-val block text-xs sm:text-sm font-semibold text-emerald-400 tabular-nums mt-0.5">R$ 0,00</strong>
+            <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Maior aporte</span>
+              <strong id="rhythm-max-deposit" class="sensitive-val text-xs sm:text-sm font-semibold text-emerald-300 tabular-nums truncate">R$ 0,00</strong>
             </div>
-            <div class="p-3.5 rounded-2xl glass-sub">
-              <span class="block text-[10px] text-slate-400">Aportes Feitos</span>
-              <strong id="rhythm-tx-count" class="block text-xs sm:text-sm font-semibold text-white tabular-nums mt-0.5">0</strong>
+            <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Aportes feitos</span>
+              <strong id="rhythm-tx-count" class="text-xs sm:text-sm font-semibold text-white tabular-nums">0</strong>
             </div>
           </div>
         </div>
@@ -479,87 +675,73 @@
       <!-- ========================================== -->
       <!-- VIEW 2: CARTEIRA                           -->
       <!-- ========================================== -->
-      <section id="view-carteira" class="tab-view view-animate hidden space-y-5">
-        <div>
-          <h2 class="text-lg font-semibold tracking-tight text-white">Carteira</h2>
-          <p class="text-xs text-slate-400">Gerencie saldos, aportes, resgates e parâmetros de cada posição.</p>
+      <section id="view-carteira" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
+        <div class="flex flex-col gap-1 px-1">
+          <h2 class="text-2xl font-semibold tracking-tight text-white">Carteira</h2>
+          <p class="text-[13px] text-ink-muted">Gerencie saldos, aportes, resgates e parâmetros de cada posição.</p>
         </div>
 
-        <div id="assets-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        <div id="assets-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4"></div>
 
-        <div class="rounded-[28px] glass-panel p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-semibold text-white">Plano Mensal de Aportes</h3>
-              <p class="text-xs text-slate-400">Serve como referência automática de tendência quando não há histórico prévio.</p>
+        <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-col gap-1 min-w-0 flex-1">
+              <h3 class="text-[15px] font-semibold text-white tracking-tight">Plano Mensal de Aportes</h3>
+              <p class="text-xs text-ink-muted leading-relaxed">Serve como referência automática de tendência quando não há histórico prévio.</p>
             </div>
-            <button
-              type="button"
-              onclick="applyMonthlyPlan()"
-              class="px-4 py-2 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 hover:brightness-105 text-xs font-semibold transition-all"
-            >
+            <button type="button" onclick="applyMonthlyPlan()" class="btn-primary px-4 py-2 rounded-full text-xs">
               Aplicar mês agora
             </button>
           </div>
-          <div id="monthly-plan-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          <div id="monthly-plan-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
         </div>
       </section>
 
       <!-- ========================================== -->
       <!-- VIEW 3: EXTRATO                            -->
       <!-- ========================================== -->
-      <section id="view-extrato" class="tab-view view-animate hidden space-y-5">
-        <div class="rounded-[28px] glass-panel p-6 space-y-4">
-          <h2 class="text-base font-semibold text-white">Novo Lançamento</h2>
-          <form onsubmit="handleQuickMovement(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-4">
-              <select id="tx-asset" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-xs font-medium text-white focus:outline-none focus:border-emerald-400"></select>
+      <section id="view-extrato" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
+        <div class="flex flex-col gap-1 px-1">
+          <h2 class="text-2xl font-semibold tracking-tight text-white">Extrato</h2>
+          <p class="text-[13px] text-ink-muted">Registre movimentações e acompanhe o histórico.</p>
+        </div>
+
+        <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-4">
+          <h3 class="text-[15px] font-semibold text-white tracking-tight">Novo lançamento</h3>
+          <form onsubmit="handleQuickMovement(event)" class="grid grid-cols-2 sm:grid-cols-12 gap-2.5">
+            <div class="col-span-1 sm:col-span-4">
+              <label for="tx-asset" class="sr-only">Ativo</label>
+              <select id="tx-asset" class="field px-3.5 py-3 rounded-xl text-[13px] font-medium"></select>
             </div>
-            <div class="sm:col-span-3">
-              <select id="tx-type" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-xs font-medium text-white focus:outline-none focus:border-emerald-400">
+            <div class="col-span-1 sm:col-span-3">
+              <label for="tx-type" class="sr-only">Tipo</label>
+              <select id="tx-type" class="field px-3.5 py-3 rounded-xl text-[13px] font-medium">
                 <option value="deposit">+ Aporte</option>
                 <option value="withdraw">- Resgate</option>
               </select>
             </div>
-            <div class="sm:col-span-5">
-              <input
-                id="tx-amount"
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                placeholder="Valor (R$)"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-xs font-semibold text-white tabular-nums focus:outline-none focus:border-emerald-400"
-              />
+            <div class="col-span-2 sm:col-span-5">
+              <label for="tx-amount" class="sr-only">Valor em reais</label>
+              <input id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" required placeholder="Valor (R$)" class="field px-3.5 py-3 rounded-xl text-[13px] font-semibold tabular-nums" />
             </div>
-            <div class="sm:col-span-4">
-              <input
-                id="tx-date"
-                type="date"
-                required
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-xs text-slate-200 focus:outline-none focus:border-emerald-400"
-              />
+            <div class="col-span-1 sm:col-span-4">
+              <label for="tx-date" class="sr-only">Data</label>
+              <input id="tx-date" type="date" required class="field px-3.5 py-3 rounded-xl text-[13px] tabular-nums" />
             </div>
-            <div class="sm:col-span-5">
-              <input
-                id="tx-note"
-                type="text"
-                placeholder="Observação (ex: Aporte retroativo)"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
-              />
+            <div class="col-span-1 sm:col-span-5">
+              <label for="tx-note" class="sr-only">Observação</label>
+              <input id="tx-note" type="text" placeholder="Observação" class="field px-3.5 py-3 rounded-xl text-[13px]" />
             </div>
-            <div class="sm:col-span-3">
-              <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-semibold text-xs hover:brightness-105 transition-all">
-                Lançar
-              </button>
+            <div class="col-span-2 sm:col-span-3">
+              <button type="submit" class="btn-primary w-full py-3 px-4 rounded-xl text-[13px]">Lançar</button>
             </div>
           </form>
         </div>
 
-        <div class="rounded-[28px] glass-panel p-6 space-y-5">
+        <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h3 class="text-base font-semibold text-white">Histórico</h3>
-            <div id="history-filters" class="flex items-center gap-1.5 overflow-x-auto">
+            <h3 class="text-[15px] font-semibold text-white tracking-tight">Histórico</h3>
+            <div id="history-filters" class="flex items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-ink-line overflow-x-auto no-scrollbar max-w-full">
               <button onclick="setHistoryFilter('all')" data-filter="all" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors">Todos</button>
               <button onclick="setHistoryFilter('inter-cdb')" data-filter="inter-cdb" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors">Inter</button>
               <button onclick="setHistoryFilter('picpay-porquinho')" data-filter="picpay-porquinho" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors">PicPay</button>
@@ -567,120 +749,114 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2.5">
-            <div class="p-3 rounded-2xl glass-sub">
-              <span class="block text-[10px] text-slate-400">Aportado</span>
-              <strong id="sum-in" class="sensitive-val text-xs sm:text-sm font-semibold text-emerald-400 tabular-nums">R$ 0,00</strong>
+          <div class="grid grid-cols-3 rounded-2xl glass-sub divide-x divide-white/[0.06]">
+            <div class="p-3 flex flex-col gap-0.5 min-w-0">
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Aportado</span>
+              <strong id="sum-in" class="sensitive-val text-xs sm:text-sm font-semibold text-emerald-300 tabular-nums truncate">R$ 0,00</strong>
             </div>
-            <div class="p-3 rounded-2xl glass-sub">
-              <span class="block text-[10px] text-slate-400">Resgatado</span>
-              <strong id="sum-out" class="sensitive-val text-xs sm:text-sm font-semibold text-rose-400 tabular-nums">R$ 0,00</strong>
+            <div class="p-3 flex flex-col gap-0.5 min-w-0">
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Resgatado</span>
+              <strong id="sum-out" class="sensitive-val text-xs sm:text-sm font-semibold text-ink-soft tabular-nums truncate">R$ 0,00</strong>
             </div>
-            <div class="p-3 rounded-2xl glass-sub">
-              <span class="block text-[10px] text-slate-400">Líquido</span>
-              <strong id="sum-net" class="sensitive-val text-xs sm:text-sm font-semibold text-white tabular-nums">R$ 0,00</strong>
+            <div class="p-3 flex flex-col gap-0.5 min-w-0">
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Líquido</span>
+              <strong id="sum-net" class="sensitive-val text-xs sm:text-sm font-semibold text-white tabular-nums truncate">R$ 0,00</strong>
             </div>
           </div>
 
-          <div id="history-list" class="space-y-2 max-h-96 overflow-y-auto"></div>
+          <div id="history-list" class="flex flex-col max-h-[28rem] overflow-y-auto divide-y divide-white/[0.05]"></div>
         </div>
       </section>
 
       <!-- ========================================== -->
       <!-- VIEW 4: PROJEÇÃO & TENDÊNCIA               -->
       <!-- ========================================== -->
-      <section id="view-projecao" class="tab-view view-animate hidden space-y-5">
-        <div class="rounded-[28px] glass-panel p-6 space-y-6">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base font-semibold text-white">Projeção &amp; Linha de Tendência</h2>
-              <p id="trend-source-caption" class="text-xs text-slate-400">Média mensal de aportes: R$ 0,00/mês</p>
+      <section id="view-projecao" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
+        <div class="flex flex-wrap items-end justify-between gap-3 px-1">
+          <div class="flex flex-col gap-1 min-w-0">
+            <h2 class="text-2xl font-semibold tracking-tight text-white">Projeção</h2>
+            <p id="trend-source-caption" class="text-[13px] text-ink-muted">Média mensal de aportes: R$ 0,00/mês</p>
+          </div>
+          <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Horizonte">
+            <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
+            <button onclick="setHorizon(2)" data-horizon="2" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">2a</button>
+            <button onclick="setHorizon(5)" data-horizon="5" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">5a</button>
+            <button onclick="setHorizon(10)" data-horizon="10" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">10a</button>
+          </div>
+        </div>
+
+        <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-5">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="flex flex-col gap-0.5">
+              <span id="proj-years-label" class="eyebrow">Em 5 anos</span>
+              <strong id="proj-total-val" class="sensitive-val text-3xl sm:text-4xl font-semibold tracking-tight text-white tabular-nums">R$ 0,00</strong>
+              <span id="proj-interest-val" class="sensitive-val text-xs text-emerald-300 tabular-nums">Juros: +R$ 0,00</span>
             </div>
-            <div class="inline-flex p-1 rounded-full glass-sub">
-              <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
-              <button onclick="setHorizon(2)" data-horizon="2" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">2a</button>
-              <button onclick="setHorizon(5)" data-horizon="5" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">5a</button>
-              <button onclick="setHorizon(10)" data-horizon="10" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">10a</button>
+            <div id="goal-eta-box" class="flex flex-col items-start sm:items-end gap-0.5 text-xs">
+              <span class="text-ink-muted">Meta <strong id="proj-goal-amount" class="sensitive-val text-white font-semibold tabular-nums">R$ 50.000,00</strong></span>
+              <strong id="proj-goal-eta" class="text-emerald-300 tabular-nums">Calculando horizonte...</strong>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-            <div class="md:col-span-5 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="text-slate-400">Ajuste mensal extra na tendência</span>
-                <strong id="sim-extra-label" class="text-white tabular-nums">R$ 0,00</strong>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink-muted">
+            <span class="flex items-center gap-1.5"><i class="w-3.5 h-[2px] bg-emerald-300 inline-block rounded" aria-hidden="true"></i> Tendência</span>
+            <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-ink-muted inline-block" aria-hidden="true"></i> Investido</span>
+            <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-white/70 inline-block" aria-hidden="true"></i> Meta</span>
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-emerald-500/60 inline-block rounded-sm" aria-hidden="true"></i> Aportes</span>
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-white/25 inline-block rounded-sm" aria-hidden="true"></i> Retiradas</span>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div id="chart-readout" aria-live="polite" class="min-h-[34px] px-3 py-2 rounded-xl bg-white/[0.03] border border-ink-line text-[11px] sm:text-xs text-ink-muted tabular-nums truncate">Passe o cursor ou toque no gráfico</div>
+            <svg id="growth-svg" viewBox="0 0 800 250" class="w-full h-56 sm:h-72 overflow-visible select-none touch-none" role="img" aria-label="Gráfico de projeção do patrimônio">
+              <defs>
+                <linearGradient id="studioArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#34d399" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#34d399" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <g id="chart-grid"></g>
+              <g id="chart-bars"></g>
+              <path id="chart-area" fill="url(#studioArea)" />
+              <path id="chart-invested" fill="none" stroke="#5d686c" stroke-width="1.4" stroke-dasharray="4 4" />
+              <line id="goal-line" x1="58" y1="0" x2="784" y2="0" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="4 4" class="hidden" />
+              <text id="goal-line-label" x="782" y="0" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="10" font-weight="600" class="hidden">Meta</text>
+              <path id="chart-total" fill="none" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="line-animated" />
+              <line id="hover-line" x1="0" y1="16" x2="0" y2="220" stroke="rgba(255,255,255,0.3)" stroke-width="1" class="hidden" />
+              <circle id="hover-dot" cx="0" cy="0" r="5" fill="#a7f3d0" stroke="#07090b" stroke-width="2.5" class="hidden" />
+              <rect id="chart-hit" x="58" y="16" width="724" height="204" fill="transparent" class="cursor-crosshair" />
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-4 rounded-2xl glass-sub flex flex-col gap-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <label for="sim-extra-slider" class="text-ink-muted">Ajuste mensal extra na tendência</label>
+                <strong id="sim-extra-label" class="text-white font-semibold tabular-nums">R$ 0,00</strong>
               </div>
               <input id="sim-extra-slider" type="range" min="-2000" max="5000" step="50" value="0" class="w-full" />
+              <div class="flex justify-between text-[10px] text-ink-muted/70 tabular-nums">
+                <span>-R$ 2 mil</span><span>+R$ 5 mil</span>
+              </div>
             </div>
 
-            <div class="md:col-span-4 space-y-1.5">
-              <label class="block text-xs text-slate-400">Depósito mensal FGTS (R$)</label>
-              <input
-                id="sim-fgts-input"
-                type="number"
-                min="0"
-                step="10"
-                placeholder="0,00"
-                class="w-full px-3.5 py-2 rounded-xl bg-slate-950/75 border border-white/10 text-xs font-semibold text-white tabular-nums focus:outline-none focus:border-emerald-400"
-              />
-            </div>
-
-            <div class="md:col-span-3 p-4 rounded-2xl glass-sub">
-              <span id="proj-years-label" class="block text-[11px] text-slate-400">Em 5 anos</span>
-              <strong id="proj-total-val" class="sensitive-val block text-lg font-bold text-emerald-400 tabular-nums mt-0.5">R$ 0,00</strong>
-              <span id="proj-interest-val" class="sensitive-val block text-[11px] text-slate-400 tabular-nums mt-0.5">Juros: +R$ 0,00</span>
+            <div class="p-4 rounded-2xl glass-sub flex flex-col gap-2.5">
+              <label for="sim-fgts-input" class="text-xs text-ink-muted">Depósito mensal FGTS (R$)</label>
+              <input id="sim-fgts-input" type="number" inputmode="decimal" min="0" step="10" placeholder="0,00" class="field px-3.5 py-2.5 rounded-xl text-[13px] font-semibold tabular-nums" />
             </div>
           </div>
 
-          <!-- Goal ETA Banner -->
-          <div id="goal-eta-box" class="p-3.5 rounded-2xl glass-sub flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="text-slate-400">Marco da Meta (<strong id="proj-goal-amount" class="sensitive-val text-white tabular-nums">R$ 50.000,00</strong>)</span>
-            <strong id="proj-goal-eta" class="text-emerald-300 tabular-nums">Calculando horizonte...</strong>
-          </div>
-
-          <!-- Chart Legend -->
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
-            <div class="flex flex-wrap items-center gap-4">
-              <span class="flex items-center gap-1.5"><i class="w-3 h-0.5 bg-emerald-400 inline-block rounded"></i> Tendência</span>
-              <span class="flex items-center gap-1.5"><i class="w-3 h-0.5 border-t border-dashed border-amber-300 inline-block"></i> Meta</span>
-              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 bg-emerald-400/70 inline-block rounded-sm"></i> Aportes</span>
-              <span class="flex items-center gap-1.5"><i class="w-2.5 h-2.5 bg-rose-400/70 inline-block rounded-sm"></i> Retiradas</span>
-            </div>
-            <span id="chart-readout" class="text-slate-300">Passe o cursor ou toque no gráfico</span>
-          </div>
-
-          <!-- Combined Line + Flow Bars + Goal Line SVG -->
-          <svg id="growth-svg" viewBox="0 0 800 250" class="w-full h-56 sm:h-64 overflow-visible select-none touch-none">
-            <defs>
-              <linearGradient id="studioArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#10b981" stop-opacity="0.22" />
-                <stop offset="100%" stop-color="#10b981" stop-opacity="0.0" />
-              </linearGradient>
-            </defs>
-            <g id="chart-grid"></g>
-            <g id="chart-bars"></g>
-            <line id="goal-line" x1="58" y1="0" x2="784" y2="0" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="5 4" class="hidden" />
-            <text id="goal-line-label" x="782" y="0" text-anchor="end" fill="#fbbf24" font-size="10" class="hidden">Meta</text>
-            <path id="chart-area" fill="url(#studioArea)" />
-            <path id="chart-invested" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 4" />
-            <path id="chart-total" fill="none" stroke="#34d399" stroke-width="2.6" stroke-linecap="round" class="line-animated" />
-            <line id="hover-line" x1="0" y1="16" x2="0" y2="215" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" class="hidden" />
-            <circle id="hover-dot" cx="0" cy="0" r="5" fill="#34d399" stroke="#06080d" stroke-width="2" class="hidden" />
-            <rect id="chart-hit" x="58" y="16" width="724" height="199" fill="transparent" class="cursor-crosshair" />
-          </svg>
-
-          <!-- Milestones Table -->
-          <div class="overflow-x-auto pt-2">
-            <table class="w-full text-left border-collapse text-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[420px] text-left border-collapse text-xs">
               <thead>
-                <tr class="border-b border-studio-border text-slate-400">
-                  <th class="py-2.5 font-medium">Prazo</th>
-                  <th class="py-2.5 font-medium text-right">Base + Aportes</th>
-                  <th class="py-2.5 font-medium text-right">Juros</th>
-                  <th class="py-2.5 font-medium text-right">Tendência</th>
+                <tr class="border-b border-ink-line text-ink-muted">
+                  <th scope="col" class="py-2.5 font-medium">Prazo</th>
+                  <th scope="col" class="py-2.5 font-medium text-right">Base + Aportes</th>
+                  <th scope="col" class="py-2.5 font-medium text-right">Juros</th>
+                  <th scope="col" class="py-2.5 font-medium text-right">Tendência</th>
                 </tr>
               </thead>
-              <tbody id="milestones-body" class="divide-y divide-studio-border tabular-nums"></tbody>
+              <tbody id="milestones-body" class="divide-y divide-white/[0.05] tabular-nums"></tbody>
             </table>
           </div>
         </div>
@@ -689,12 +865,12 @@
     </main>
 
     <!-- ========================================== -->
-    <!-- MOBILE BOTTOM TAB BAR                      -->
+    <!-- MOBILE BOTTOM TAB BAR (floating)           -->
     <!-- ========================================== -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-studio-bg/85 backdrop-blur-xl border-t border-studio-border pb-[env(safe-area-inset-bottom)]">
-      <div class="grid grid-cols-4 h-16">
+    <nav aria-label="Seções" class="md:hidden fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pointer-events-none">
+      <div class="pointer-events-auto mx-auto max-w-sm grid grid-cols-4 h-16 rounded-[22px] bg-ink-850/75 backdrop-blur-2xl backdrop-saturate-150 border border-ink-line shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85)]">
         <button onclick="setActiveTab('resumo')" data-tab="resumo" class="mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
           </svg>
@@ -702,21 +878,21 @@
         </button>
 
         <button onclick="setActiveTab('carteira')" data-tab="carteira" class="mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
           </svg>
           <span>Carteira</span>
         </button>
 
         <button onclick="setActiveTab('extrato')" data-tab="extrato" class="mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
           <span>Extrato</span>
         </button>
 
         <button onclick="setActiveTab('projecao')" data-tab="projecao" class="mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <svg class="w-[22px] h-[22px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
           </svg>
           <span>Projeção</span>
@@ -728,186 +904,180 @@
   <!-- ========================================== -->
   <!-- MODALS                                     -->
   <!-- ========================================== -->
-  <div id="settings-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-md rounded-t-[28px] sm:rounded-[28px] glass-panel p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+  <div id="settings-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-sheet w-full max-w-md rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-white">Ajustes</h3>
-        <button onclick="closeModal('settings-modal')" class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-slate-400 hover:text-white">×</button>
-      </div>
-
-      <div class="space-y-3">
-        <div class="p-3.5 rounded-2xl glass-sub flex items-center justify-between">
-          <div>
-            <div class="text-xs font-medium text-white">Taxa CDI Anual</div>
-            <div class="text-[11px] text-slate-400">Base de cálculo dos CDBs</div>
-          </div>
-          <div class="flex items-center gap-1">
-            <input
-              id="settings-cdi-input"
-              type="number"
-              step="0.05"
-              min="0"
-              max="50"
-              onchange="updateCdiRate(this.value)"
-              class="w-16 px-2.5 py-1.5 rounded-xl bg-slate-950/80 border border-white/10 text-right text-sm font-semibold text-emerald-400 tabular-nums focus:outline-none"
-            />
-            <span class="text-xs text-slate-400">%</span>
-          </div>
-        </div>
-
-        <div class="p-3.5 rounded-2xl glass-sub flex items-center justify-between">
-          <div>
-            <div class="text-xs font-medium text-white">Descontar Imposto de Renda</div>
-            <div class="text-[11px] text-slate-400">Exibir rendimento líquido de IR</div>
-          </div>
-          <button id="settings-tax-btn" type="button" onclick="toggleTaxMode()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors">
-            Líquido
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onclick="advanceOneBusinessDay(); closeModal('settings-modal');"
-          class="w-full p-3.5 rounded-2xl glass-sub hover:border-white/15 flex items-center justify-between text-left transition-colors"
-        >
-          <div>
-            <div class="text-xs font-medium text-white">Avançar 1 dia útil</div>
-            <div class="text-[11px] text-slate-400">Aplicar juros compostos diários nos saldos</div>
-          </div>
-          <span class="text-xs font-semibold text-emerald-400">+1 d.u.</span>
-        </button>
-
-        <!-- Clone Wallet to New PIN -->
-        <button
-          type="button"
-          onclick="closeModal('settings-modal'); openCloneModal();"
-          class="w-full p-3.5 rounded-2xl glass-sub hover:border-sky-400/25 flex items-center justify-between text-left transition-colors"
-        >
-          <div>
-            <div class="text-xs font-medium text-white">Clonar carteira para novo PIN</div>
-            <div class="text-[11px] text-slate-400">Duplicar estrutura/cenário para outro cliente ou teste</div>
-          </div>
-          <span class="text-xs font-semibold text-sky-300">Clonar</span>
-        </button>
-
-        <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button type="button" onclick="exportJSON()" class="py-3 px-4 rounded-2xl glass-sub hover:border-white/15 text-xs font-medium text-white transition-colors">
-            Exportar JSON
-          </button>
-          <label class="py-3 px-4 rounded-2xl glass-sub hover:border-white/15 text-xs font-medium text-white text-center cursor-pointer transition-colors">
-            Importar JSON
-            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
-          </label>
-        </div>
-
-        <button type="button" onclick="resetWalletToZero()" class="w-full py-2.5 text-xs text-rose-400 hover:opacity-80 font-medium">
-          Zerar saldos desta carteira
+        <h3 id="settings-title" class="text-lg font-semibold tracking-tight text-white">Ajustes</h3>
+        <button onclick="closeModal('settings-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-ink-soft hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
+
+      <div class="flex flex-col gap-2">
+        <span class="eyebrow px-1">Aparência</span>
+        <div class="rounded-2xl glass-sub p-3.5 flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-0.5">
+            <span id="theme-switch-label" class="text-[13px] font-medium text-white">Modo claro</span>
+            <span class="text-[11px] text-ink-muted">Salvo apenas neste dispositivo</span>
+          </div>
+          <button id="theme-switch" type="button" role="switch" aria-checked="false" aria-labelledby="theme-switch-label" onclick="toggleTheme()" class="theme-switch">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span class="eyebrow px-1">Cálculo</span>
+        <div class="rounded-2xl glass-sub divide-y divide-white/[0.06]">
+          <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <label for="settings-cdi-input" class="text-[13px] font-medium text-white">Taxa CDI anual</label>
+              <span class="text-[11px] text-ink-muted">Base de cálculo dos CDBs</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="settings-cdi-input" type="number" inputmode="decimal" step="0.05" min="0" max="50" onchange="updateCdiRate(this.value)" class="field w-20 px-2.5 py-1.5 rounded-xl text-right text-sm font-semibold text-emerald-300 tabular-nums" />
+              <span class="text-xs text-ink-muted">%</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 flex items-center justify-between gap-3">
+            <div class="flex flex-col gap-0.5">
+              <div class="text-[13px] font-medium text-white">Descontar Imposto de Renda</div>
+              <div class="text-[11px] text-ink-muted">Exibir rendimento líquido de IR</div>
+            </div>
+            <button id="settings-tax-btn" type="button" onclick="toggleTaxMode()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors">
+              Líquido
+            </button>
+          </div>
+
+          <button type="button" onclick="advanceOneBusinessDay(); closeModal('settings-modal');" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors">
+            <div class="flex flex-col gap-0.5">
+              <div class="text-[13px] font-medium text-white">Avançar 1 dia útil</div>
+              <div class="text-[11px] text-ink-muted">Aplicar juros compostos diários nos saldos</div>
+            </div>
+            <span class="text-xs font-semibold text-emerald-300 tabular-nums">+1 d.u.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <span class="eyebrow px-1">Carteira e backup</span>
+        <div class="rounded-2xl glass-sub divide-y divide-white/[0.06]">
+          <button type="button" onclick="closeModal('settings-modal'); openCloneModal();" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors">
+            <div class="flex flex-col gap-0.5">
+              <div class="text-[13px] font-medium text-white">Clonar carteira para novo PIN</div>
+              <div class="text-[11px] text-ink-muted">Duplicar estrutura/cenário para outro cliente ou teste</div>
+            </div>
+            <svg class="w-4 h-4 text-ink-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+
+          <div class="grid grid-cols-2 divide-x divide-white/[0.06]">
+            <button type="button" onclick="exportJSON()" class="py-3.5 px-4 text-[13px] font-medium text-white hover:bg-white/[0.02] transition-colors">
+              Exportar JSON
+            </button>
+            <label class="py-3.5 px-4 text-[13px] font-medium text-white text-center cursor-pointer hover:bg-white/[0.02] transition-colors">
+              Importar JSON
+              <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" onclick="resetWalletToZero()" class="w-full py-3 rounded-2xl text-[13px] text-rose-300/90 hover:bg-rose-400/[0.06] font-medium transition-colors">
+        Zerar saldos desta carteira
+      </button>
     </div>
   </div>
 
   <!-- Clone Wallet Modal -->
-  <div id="clone-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-sm rounded-t-[28px] sm:rounded-[28px] glass-panel p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-semibold text-white">Clonar Carteira</h3>
-          <p class="text-xs text-slate-400">Crie um novo PIN copiando esta configuração.</p>
+  <div id="clone-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="clone-title">
+    <div class="modal-sheet w-full max-w-sm rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <h3 id="clone-title" class="text-lg font-semibold tracking-tight text-white">Clonar Carteira</h3>
+          <p class="text-xs text-ink-muted">Crie um novo PIN copiando esta configuração.</p>
         </div>
-        <button onclick="closeModal('clone-modal')" class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-slate-400 hover:text-white">×</button>
+        <button onclick="closeModal('clone-modal')" aria-label="Fechar" class="w-8 h-8 shrink-0 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-ink-soft hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
       </div>
 
-      <form onsubmit="handleCloneSubmit(event)" class="space-y-3.5">
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Novo PIN (4 a 8 dígitos)</label>
-          <input
-            id="clone-pin-input"
-            type="password"
-            inputmode="numeric"
-            pattern="[0-9]{4,8}"
-            minlength="4"
-            maxlength="8"
-            required
-            placeholder="••••"
-            class="w-full px-4 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-center text-lg font-semibold tracking-[0.35em] text-white focus:outline-none focus:border-emerald-400"
-          />
+      <form onsubmit="handleCloneSubmit(event)" class="flex flex-col gap-4">
+        <div class="flex flex-col gap-1.5">
+          <label for="clone-pin-input" class="eyebrow">Novo PIN (4 a 8 dígitos)</label>
+          <input id="clone-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required placeholder="••••" class="field px-4 py-3 rounded-2xl text-center text-lg font-semibold tracking-[0.4em] tabular-nums" />
         </div>
-        <div>
-          <label class="block text-[11px] text-slate-400 mb-1">Nome da Nova Carteira / Cliente</label>
-          <input
-            id="clone-name-input"
-            type="text"
-            maxlength="28"
-            required
-            placeholder="Ex: Cliente B"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-400"
-          />
+        <div class="flex flex-col gap-1.5">
+          <label for="clone-name-input" class="eyebrow">Nome da Nova Carteira / Cliente</label>
+          <input id="clone-name-input" type="text" maxlength="28" required placeholder="Ex: Cliente B" class="field px-4 py-3 rounded-2xl text-sm" />
         </div>
-        <label class="flex items-center gap-2 text-xs text-slate-300 pt-1 cursor-pointer">
-          <input id="clone-zero-balances" type="checkbox" class="rounded accent-emerald-400" />
+        <label class="flex items-start gap-2.5 text-xs text-ink-soft cursor-pointer leading-relaxed">
+          <input id="clone-zero-balances" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-emerald-400" />
           <span>Zerar saldos e histórico no clone (manter só taxas e meta)</span>
         </label>
-        <p id="clone-error" class="hidden text-xs text-rose-400"></p>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-semibold">
-          Criar Clone
-        </button>
+        <p id="clone-error" role="alert" class="hidden text-xs text-rose-300"></p>
+        <button type="submit" class="btn-primary w-full py-3.5 rounded-2xl text-[13px]">Criar Clone</button>
       </form>
     </div>
   </div>
 
-  <div id="asset-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-md rounded-t-[28px] sm:rounded-[28px] glass-panel p-6 space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 id="asset-modal-title" class="text-base font-semibold text-white">Ativo</h3>
-          <p id="asset-modal-sub" class="text-xs text-slate-400">Detalhes</p>
+  <div id="asset-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="asset-modal-title">
+    <div class="modal-sheet w-full max-w-md rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-col gap-1">
+          <h3 id="asset-modal-title" class="text-lg font-semibold tracking-tight text-white">Ativo</h3>
+          <p id="asset-modal-sub" class="text-xs text-ink-muted">Detalhes</p>
         </div>
-        <button onclick="closeModal('asset-modal')" class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-slate-400 hover:text-white">×</button>
+        <button onclick="closeModal('asset-modal')" aria-label="Fechar" class="w-8 h-8 shrink-0 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-ink-soft hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
       </div>
 
-      <div class="grid grid-cols-3 gap-1 p-1 rounded-full glass-sub text-xs font-medium">
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-white/[0.04] border border-ink-line text-xs font-medium">
         <button type="button" onclick="setAssetModalMode('deposit')" id="am-tab-deposit" class="py-1.5 rounded-full transition-all">+ Aporte</button>
         <button type="button" onclick="setAssetModalMode('withdraw')" id="am-tab-withdraw" class="py-1.5 rounded-full transition-all">- Resgate</button>
         <button type="button" onclick="setAssetModalMode('edit')" id="am-tab-edit" class="py-1.5 rounded-full transition-all">Editar</button>
       </div>
 
-      <form onsubmit="handleAssetModalSubmit(event)" class="space-y-4">
+      <form onsubmit="handleAssetModalSubmit(event)" class="flex flex-col gap-4">
         <input type="hidden" id="am-id" />
         <input type="hidden" id="am-mode" value="deposit" />
 
-        <div id="am-move-group" class="space-y-2">
-          <label id="am-move-label" class="block text-xs text-slate-400">Valor (R$)</label>
-          <input id="am-amount" type="number" step="0.01" min="0.01" placeholder="0,00" class="w-full px-4 py-3 rounded-2xl bg-slate-950/75 border border-white/10 text-lg font-bold text-white tabular-nums focus:outline-none focus:border-emerald-400" />
-          <p class="text-[11px] text-slate-400">Saldo atual: <strong id="am-cur-bal" class="text-white tabular-nums">R$ 0,00</strong></p>
+        <div id="am-move-group" class="flex flex-col gap-2">
+          <label id="am-move-label" for="am-amount" class="eyebrow">Valor (R$)</label>
+          <input id="am-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" class="field px-4 py-3.5 rounded-2xl text-2xl font-semibold tracking-tight tabular-nums" />
+          <p class="text-[11px] text-ink-muted">Saldo atual <strong id="am-cur-bal" class="text-white font-semibold tabular-nums">R$ 0,00</strong></p>
         </div>
 
-        <div id="am-edit-group" class="hidden space-y-3">
+        <div id="am-edit-group" class="hidden flex flex-col gap-3">
           <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Saldo Atual (R$)</label>
-              <input id="am-edit-bal" type="number" step="0.01" min="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-sm font-bold text-white tabular-nums focus:outline-none" />
+            <div class="flex flex-col gap-1.5">
+              <label for="am-edit-bal" class="eyebrow">Saldo atual (R$)</label>
+              <input id="am-edit-bal" type="number" inputmode="decimal" step="0.01" min="0" class="field px-3 py-2.5 rounded-xl text-sm font-semibold tabular-nums" />
             </div>
-            <div>
-              <label id="am-edit-rate-lbl" class="block text-[11px] text-slate-400 mb-1">% do CDI</label>
-              <input id="am-edit-rate" type="number" step="0.1" min="0" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-sm font-bold text-white tabular-nums focus:outline-none" />
-            </div>
-          </div>
-
-          <div id="am-cap-group" class="grid grid-cols-2 gap-3 pt-1">
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Teto de Aporte (R$)</label>
-              <input id="am-edit-cap" type="number" step="100" min="0" placeholder="Sem teto" class="w-full px-3 py-2 rounded-xl bg-slate-950/75 border border-white/10 text-xs font-semibold text-white tabular-nums focus:outline-none" />
-            </div>
-            <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Taxa Excedente (% CDI)</label>
-              <input id="am-edit-excess" type="number" step="0.5" min="0" placeholder="100" class="w-full px-3 py-2 rounded-xl bg-slate-950/75 border border-white/10 text-xs font-semibold text-white tabular-nums focus:outline-none" />
+            <div class="flex flex-col gap-1.5">
+              <label id="am-edit-rate-lbl" for="am-edit-rate" class="eyebrow">% do CDI</label>
+              <input id="am-edit-rate" type="number" inputmode="decimal" step="0.1" min="0" class="field px-3 py-2.5 rounded-xl text-sm font-semibold tabular-nums" />
             </div>
           </div>
 
-          <div id="am-ir-group">
-            <label class="block text-[11px] text-slate-400 mb-1">Alíquota de IR</label>
-            <select id="am-edit-ir" class="w-full px-3 py-2.5 rounded-xl bg-slate-950/75 border border-white/10 text-xs text-white focus:outline-none">
+          <div id="am-cap-group" class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label for="am-edit-cap" class="eyebrow">Teto de aporte (R$)</label>
+              <input id="am-edit-cap" type="number" inputmode="decimal" step="100" min="0" placeholder="Sem teto" class="field px-3 py-2.5 rounded-xl text-[13px] font-semibold tabular-nums" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="am-edit-excess" class="eyebrow">Taxa excedente (% CDI)</label>
+              <input id="am-edit-excess" type="number" inputmode="decimal" step="0.5" min="0" placeholder="100" class="field px-3 py-2.5 rounded-xl text-[13px] font-semibold tabular-nums" />
+            </div>
+          </div>
+
+          <div id="am-ir-group" class="flex flex-col gap-1.5">
+            <label for="am-edit-ir" class="eyebrow">Alíquota de IR</label>
+            <select id="am-edit-ir" class="field px-3 py-2.5 rounded-xl text-[13px]">
               <option value="0.225">22,5% (Até 180 dias)</option>
               <option value="0.20">20,0% (181 a 360 dias)</option>
               <option value="0.175">17,5% (361 a 720 dias)</option>
@@ -917,35 +1087,41 @@
           </div>
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-semibold transition-all">
-          Confirmar
+        <button type="submit" class="btn-primary w-full py-3.5 rounded-2xl text-[13px]">Confirmar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="goal-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="goal-title">
+    <div class="modal-sheet w-full max-w-sm rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="flex items-center justify-between">
+        <h3 id="goal-title" class="text-lg font-semibold tracking-tight text-white">Meta Patrimonial</h3>
+        <button onclick="closeModal('goal-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-ink-soft hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
+      </div>
+      <form onsubmit="handleGoalSubmit(event)" class="flex flex-col gap-4">
+        <label for="goal-input" class="sr-only">Valor da meta em reais</label>
+        <input id="goal-input" type="number" inputmode="decimal" step="100" min="100" required class="field px-4 py-3.5 rounded-2xl text-2xl font-semibold tracking-tight tabular-nums" />
+        <button type="submit" class="btn-primary w-full py-3.5 rounded-2xl text-[13px]">Salvar Meta</button>
       </form>
     </div>
   </div>
 
-  <div id="goal-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-sm rounded-t-[28px] sm:rounded-[28px] glass-panel p-6 space-y-4">
+  <div id="name-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="name-title">
+    <div class="modal-sheet w-full max-w-sm rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5">
+      <div class="sheet-grabber" aria-hidden="true"></div>
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-white">Meta Patrimonial</h3>
-        <button onclick="closeModal('goal-modal')" class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-slate-400 hover:text-white">×</button>
+        <h3 id="name-title" class="text-lg font-semibold tracking-tight text-white">Nome da Carteira / Cliente</h3>
+        <button onclick="closeModal('name-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-ink-soft hover:text-white transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
       </div>
-      <form onsubmit="handleGoalSubmit(event)" class="space-y-4">
-        <input id="goal-input" type="number" step="100" min="100" required class="w-full px-4 py-3 rounded-2xl bg-slate-950/75 border border-white/10 text-lg font-bold text-white tabular-nums focus:outline-none focus:border-emerald-400" />
-        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-semibold">Salvar Meta</button>
-      </form>
-    </div>
-  </div>
-
-  <div id="name-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-sm rounded-t-[28px] sm:rounded-[28px] glass-panel p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-white">Nome da Carteira / Cliente</h3>
-        <button onclick="closeModal('name-modal')" class="w-8 h-8 rounded-full glass-sub flex items-center justify-center text-slate-400 hover:text-white">×</button>
-      </div>
-      <form onsubmit="handleNameSubmit(event)" class="space-y-4">
-        <input id="wallet-name-input" type="text" maxlength="28" required placeholder="Ex: Cliente A" class="w-full px-4 py-3 rounded-2xl bg-slate-950/75 border border-white/10 text-sm font-medium text-white focus:outline-none focus:border-emerald-400" />
-        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 text-xs font-semibold">Salvar Nome</button>
+      <form onsubmit="handleNameSubmit(event)" class="flex flex-col gap-4">
+        <label for="wallet-name-input" class="sr-only">Nome da carteira</label>
+        <input id="wallet-name-input" type="text" maxlength="28" required placeholder="Ex: Cliente A" class="field px-4 py-3 rounded-2xl text-sm font-medium" />
+        <button type="submit" class="btn-primary w-full py-3.5 rounded-2xl text-[13px]">Salvar Nome</button>
       </form>
     </div>
   </div>
@@ -1039,6 +1215,20 @@
     const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
     const formatBRL = (v) => brlFmt.format(v || 0);
     const formatPct = (d, digits = 2) => (d * 100).toFixed(digits).replace('.', ',') + '%';
+
+    // Display-only monochrome tones per asset (stored asset.color is left untouched)
+    const UI_TONES = { 'inter-cdb': '#a7f3d0', 'picpay-porquinho': '#34d399', 'fgts-conta': '#059669' };
+    const UI_TONES_LIGHT = { 'inter-cdb': '#34d399', 'picpay-porquinho': '#059669', 'fgts-conta': '#065f46' };
+    const toneOf = (id) => document.documentElement.classList.contains('light')
+      ? (UI_TONES_LIGHT[id] || '#10b981')
+      : (UI_TONES[id] || '#6ee7b7');
+    let chartViewW = 800;
+
+    function localISODate() {
+      const d = new Date();
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
 
     async function handleLockSubmit(e) {
       e.preventDefault();
@@ -1139,6 +1329,7 @@
       });
 
       document.body.classList.remove('app-locked');
+      document.getElementById('app-shell').inert = false;
       document.getElementById('lock-screen').classList.add('hidden');
       document.getElementById('lock-pin-input').value = '';
       document.getElementById('lock-confirm-input').value = '';
@@ -1163,6 +1354,8 @@
       document.getElementById('new-wallet-fields').classList.add('hidden');
       document.getElementById('lock-screen').classList.remove('hidden');
       document.body.classList.add('app-locked');
+      document.getElementById('app-shell').inert = true;
+      document.getElementById('lock-pin-input').focus();
     }
 
     // Auto-lock when tab/app goes into background while unlocked
@@ -1180,7 +1373,7 @@
       try {
         isRemoteSyncing = true;
         const dot = document.getElementById('cloud-dot');
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0 sync-pulse';
         const docRef = window._fb.doc(window._fb.db, 'patrimonio_sync', 'user_' + currentPin);
         await window._fb.setDoc(docRef, state);
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
@@ -1292,11 +1485,11 @@
       const taxBtn = document.getElementById('settings-tax-btn');
       if (state.netMode) {
         taxBtn.textContent = 'Líquido (c/ IR)';
-        taxBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-400 text-slate-950';
+        taxBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-400 text-emerald-950 transition-colors whitespace-nowrap';
         document.getElementById('tax-badge-text').textContent = 'Patrimônio líquido de IR';
       } else {
         taxBtn.textContent = 'Bruto';
-        taxBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-700 text-white';
+        taxBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-white transition-colors whitespace-nowrap';
         document.getElementById('tax-badge-text').textContent = 'Patrimônio bruto (sem IR)';
       }
 
@@ -1305,15 +1498,17 @@
       document.querySelectorAll('.nav-pill').forEach(btn => {
         const isActive = btn.dataset.tab === activeTab;
         btn.className = isActive
-          ? 'nav-pill px-4 py-1.5 rounded-full bg-white text-slate-950 font-semibold transition-all'
-          : 'nav-pill px-4 py-1.5 rounded-full text-slate-400 hover:text-white transition-all';
+          ? 'nav-pill px-4 py-1.5 rounded-full bg-white/[0.12] text-white font-semibold shadow-sm transition-all'
+          : 'nav-pill px-4 py-1.5 rounded-full text-ink-muted hover:text-white font-medium transition-all';
+        btn.setAttribute('aria-current', isActive ? 'page' : 'false');
       });
 
       document.querySelectorAll('.mobile-tab').forEach(btn => {
         const isActive = btn.dataset.tab === activeTab;
         btn.className = isActive
-          ? 'mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-emerald-400'
-          : 'mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-slate-400';
+          ? 'mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-semibold text-emerald-300 transition-colors'
+          : 'mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-medium text-ink-muted transition-colors';
+        btn.setAttribute('aria-current', isActive ? 'page' : 'false');
       });
 
       document.querySelectorAll('.tab-view').forEach(sec => {
@@ -1323,8 +1518,8 @@
       document.querySelectorAll('.horizon-btn').forEach(btn => {
         const isActive = Number(btn.dataset.horizon) === state.horizonYears;
         btn.className = isActive
-          ? 'horizon-btn px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-950 transition-all'
-          : 'horizon-btn px-3 py-1 rounded-full text-xs font-medium text-slate-400 hover:text-white transition-all';
+          ? 'horizon-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/[0.12] text-white tabular-nums transition-all'
+          : 'horizon-btn px-3 py-1 rounded-full text-xs font-medium text-ink-muted hover:text-white tabular-nums transition-all';
       });
     }
 
@@ -1359,36 +1554,46 @@
       const circ = 2 * Math.PI * radius;
       let offsetAcc = 0;
 
+      const activeSlices = state.assets.filter(a => a.balance > 0).length;
+      const sliceGap = activeSlices > 1 ? 3 : 0;
+
       document.getElementById('donut-slices').innerHTML = state.assets.map(a => {
         const frac = totalBal > 0 ? a.balance / totalBal : 0;
         const dash = Math.max(0, frac * circ);
-        const gap = circ - dash;
+        const visibleDash = Math.max(0, dash - sliceGap);
+        const gap = circ - visibleDash;
         const off = -offsetAcc;
         offsetAcc += dash;
         const pctStr = (frac * 100).toFixed(1).replace('.', ',') + '%';
+        const tone = toneOf(a.id);
 
-        return `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="${a.color}" stroke-width="17"
-          stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${off}" class="donut-slice"
-          onmouseenter="focusDonut('${a.institution}', '${formatBRL(a.balance)}', '${pctStr}', '${a.color}')"
+        return `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="${tone}" stroke-width="14"
+          stroke-dasharray="${visibleDash} ${gap}" stroke-dashoffset="${off}" class="donut-slice"
+          onmouseenter="focusDonut('${a.institution}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')"
           onmouseleave="resetDonut(${totalBal})"
-          ontouchstart="focusDonut('${a.institution}', '${formatBRL(a.balance)}', '${pctStr}', '${a.color}')" />`;
+          ontouchstart="focusDonut('${a.institution}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')" />`;
       }).join('');
 
       resetDonut(totalBal);
 
       document.getElementById('hero-legend').innerHTML = state.assets.map(a => {
-        const pct = totalBal > 0 ? ((a.balance / totalBal) * 100).toFixed(1).replace('.', ',') : '0,0';
+        const frac = totalBal > 0 ? a.balance / totalBal : 0;
+        const pct = (frac * 100).toFixed(1).replace('.', ',');
+        const tone = toneOf(a.id);
         return `
-          <div onclick="openAssetModal('${a.id}', 'deposit')" class="p-3.5 rounded-2xl glass-sub hover:border-white/15 flex items-center justify-between gap-3 cursor-pointer transition-colors">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${a.color}"></span>
-              <div class="truncate">
-                <div class="text-xs font-semibold text-white">${a.institution}</div>
-                <div class="sensitive-val text-xs text-slate-400 tabular-nums">${formatBRL(a.balance)}</div>
+          <button type="button" onclick="openAssetModal('${a.id}', 'deposit')" class="w-full text-left p-3 rounded-2xl hover:bg-white/[0.035] flex flex-col gap-2 transition-colors">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${tone}"></span>
+                <span class="text-[13px] font-medium text-white truncate">${a.institution}</span>
+                <span class="sensitive-val text-xs text-ink-muted tabular-nums truncate">${formatBRL(a.balance)}</span>
               </div>
+              <span class="text-[13px] font-semibold tabular-nums text-white shrink-0">${pct}%</span>
             </div>
-            <span class="text-xs font-semibold tabular-nums text-slate-300">${pct}%</span>
-          </div>
+            <div class="w-full h-1 rounded-full bg-white/[0.05] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-700" style="width:${(frac * 100).toFixed(2)}%;background:${tone}"></div>
+            </div>
+          </button>
         `;
       }).join('');
 
@@ -1497,7 +1702,7 @@
       document.getElementById('donut-value').textContent = formatBRL(total);
       const sub = document.getElementById('donut-sub');
       sub.textContent = '100%';
-      sub.style.color = '#34d399';
+      sub.style.color = 'var(--accent-text)';
     }
 
     function renderAssets() {
@@ -1509,53 +1714,57 @@
           ? `Teto de aporte ${formatBRL(a.capAmount)}`
           : (a.irRate > 0 ? `IR ${(a.irRate * 100).toFixed(1).replace('.', ',')}%` : 'Isento de IR');
 
+        const tone = toneOf(a.id);
+
         return `
-          <div class="rounded-[26px] glass-panel p-5 flex flex-col justify-between space-y-4">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                  <span class="w-2.5 h-2.5 rounded-full" style="background:${a.color}"></span>
-                  <span class="text-sm font-semibold text-white">${a.institution}</span>
+          <article class="rounded-[24px] glass-panel p-5 flex flex-col justify-between gap-5">
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${tone}"></span>
+                  <span class="text-[15px] font-semibold text-white tracking-tight truncate">${a.institution}</span>
                 </div>
-                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full glass-sub text-slate-300 tabular-nums">${rateBadge}</span>
+                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-ink-line text-ink-soft tabular-nums whitespace-nowrap">${rateBadge}</span>
               </div>
 
-              <div>
-                <div class="sensitive-val text-2xl font-bold text-white tracking-tight tabular-nums">${formatBRL(a.balance)}</div>
-                <div class="text-[11px] text-slate-400 mt-0.5">${subInfo}</div>
+              <div class="flex flex-col gap-0.5">
+                <div class="sensitive-val text-[28px] leading-tight font-semibold text-white tracking-tight tabular-nums">${formatBRL(a.balance)}</div>
+                <div class="text-[11px] text-ink-muted">${a.name} • ${subInfo}</div>
               </div>
 
-              <div class="p-3 rounded-2xl glass-sub flex items-center justify-between text-xs">
-                <span class="text-slate-400">Rende / dia útil</span>
-                <span class="sensitive-val font-semibold text-emerald-400 tabular-nums">+ ${formatBRL(info.dailyGain)}</span>
+              <div class="flex items-center justify-between text-xs pt-3 border-t border-ink-line">
+                <span class="text-ink-muted">Rende / dia útil</span>
+                <span class="sensitive-val font-semibold text-emerald-300 tabular-nums">+ ${formatBRL(info.dailyGain)}</span>
               </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-2 pt-1">
-              <button onclick="openAssetModal('${a.id}', 'deposit')" class="py-2 rounded-xl glass-sub hover:border-emerald-400/30 text-emerald-400 text-xs font-semibold transition-colors">+ Aporte</button>
-              <button onclick="openAssetModal('${a.id}', 'withdraw')" class="py-2 rounded-xl glass-sub hover:border-white/15 text-slate-300 text-xs font-medium transition-colors">- Resgate</button>
-              <button onclick="openAssetModal('${a.id}', 'edit')" class="py-2 rounded-xl glass-sub hover:border-white/15 text-slate-400 hover:text-white text-xs font-medium transition-colors">Editar</button>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="openAssetModal('${a.id}', 'deposit')" class="py-2.5 rounded-xl bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-200 text-xs font-semibold transition-colors">+ Aporte</button>
+              <button onclick="openAssetModal('${a.id}', 'withdraw')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-ink-soft text-xs font-medium transition-colors">- Resgate</button>
+              <button onclick="openAssetModal('${a.id}', 'edit')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-ink-soft hover:text-white text-xs font-medium transition-colors">Editar</button>
             </div>
-          </div>
+          </article>
         `;
       }).join('');
 
       document.getElementById('monthly-plan-grid').innerHTML = state.assets.map(a => `
-        <div class="p-3 rounded-2xl glass-sub flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full" style="background:${a.color}"></span>
-            <span class="text-xs font-medium text-white">${a.institution}</span>
-          </div>
+        <label class="p-3 rounded-2xl glass-sub flex items-center justify-between gap-2 cursor-text">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${toneOf(a.id)}"></span>
+            <span class="text-[13px] font-medium text-white truncate">${a.institution}</span>
+          </span>
           <input
             type="number"
+            inputmode="decimal"
             min="0"
             step="10"
             value="${a.monthlyPlan || ''}"
             placeholder="0,00"
+            aria-label="Plano mensal ${a.institution}"
             onchange="updatePlan('${a.id}', this.value)"
-            class="w-24 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-white/10 text-right text-xs font-semibold text-white tabular-nums focus:outline-none"
+            class="field w-28 px-2.5 py-1.5 rounded-lg text-right text-[13px] font-semibold tabular-nums"
           />
-        </div>
+        </label>
       `).join('');
     }
 
@@ -1566,13 +1775,13 @@
       if (prev) sel.value = prev;
 
       const dateEl = document.getElementById('tx-date');
-      if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
+      if (!dateEl.value) dateEl.value = localISODate();
 
       document.querySelectorAll('.hist-filter').forEach(btn => {
         const active = btn.dataset.filter === historyFilter;
         btn.className = active
-          ? 'hist-filter px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-950'
-          : 'hist-filter px-3 py-1 rounded-full text-xs font-medium glass-sub text-slate-400 hover:text-white';
+          ? 'hist-filter px-3 py-1 rounded-full text-xs font-semibold bg-white/[0.12] text-white whitespace-nowrap transition-colors'
+          : 'hist-filter px-3 py-1 rounded-full text-xs font-medium text-ink-muted hover:text-white whitespace-nowrap transition-colors';
       });
 
       const filtered = historyFilter === 'all'
@@ -1592,27 +1801,34 @@
 
       const list = document.getElementById('history-list');
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="py-10 text-center text-xs text-slate-400">Nenhuma movimentação encontrada.</div>`;
+        list.innerHTML = `<div class="py-12 text-center text-xs text-ink-muted">Nenhuma movimentação encontrada.</div>`;
         return;
       }
 
       list.innerHTML = filtered.map(tx => {
         const isDep = tx.type === 'deposit';
         const brDate = tx.date ? tx.date.split('-').reverse().join('/') : '';
+        const tone = toneOf(tx.assetId);
         return `
-          <div class="p-3.5 rounded-2xl glass-sub flex items-center justify-between gap-3 text-xs">
+          <div class="group py-3 flex items-center justify-between gap-3 text-xs">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="w-2 h-2 rounded-full shrink-0" style="background:${tx.color}"></span>
-              <div class="truncate">
-                <div class="font-medium text-white truncate">${tx.institution} ${tx.note ? `<span class="text-slate-400 font-normal">• ${tx.note}</span>` : ''}</div>
-                <div class="text-[10px] text-slate-400">${brDate}</div>
+              <span class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[13px] font-semibold ${isDep ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/[0.05] text-ink-soft'}" aria-hidden="true">${isDep ? '+' : '−'}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${tone}"></span>
+                  <span class="text-[13px] font-medium text-white truncate">${tx.institution}</span>
+                  ${tx.note ? `<span class="text-ink-muted truncate">• ${tx.note}</span>` : ''}
+                </div>
+                <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}</div>
               </div>
             </div>
-            <div class="flex items-center gap-2.5 shrink-0">
-              <span class="sensitive-val font-semibold tabular-nums ${isDep ? 'text-emerald-400' : 'text-rose-400'}">
-                ${isDep ? '+' : '-'} ${formatBRL(tx.amount)}
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="sensitive-val text-[13px] font-semibold tabular-nums ${isDep ? 'text-emerald-300' : 'text-ink-soft'}">
+                ${isDep ? '+' : '−'} ${formatBRL(tx.amount)}
               </span>
-              <button onclick="undoTx('${tx.id}')" class="w-6 h-6 rounded-full bg-black/50 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center">×</button>
+              <button onclick="undoTx('${tx.id}')" aria-label="Estornar lançamento" title="Estornar" class="w-7 h-7 rounded-full text-ink-muted hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
             </div>
           </div>
         `;
@@ -1636,10 +1852,10 @@
         etaEl.className = 'text-emerald-300 font-semibold tabular-nums';
       } else if (etaMonths !== null) {
         etaEl.textContent = `Estimativa: ~${formatMonthsLabel(etaMonths)}`;
-        etaEl.className = 'text-amber-300 font-semibold tabular-nums';
+        etaEl.className = 'text-white font-semibold tabular-nums';
       } else {
         etaEl.textContent = 'Sem aporte mensal para alcançar';
-        etaEl.className = 'text-slate-400 font-medium';
+        etaEl.className = 'text-ink-muted font-medium';
       }
 
       const trend = computeHistoricalContributionTrend();
@@ -1728,19 +1944,34 @@
         return `
           <tr>
             <td class="py-3 font-medium text-white">${r.label}</td>
-            <td class="py-3 text-right text-slate-400">${formatBRL(s.invested)}</td>
-            <td class="py-3 text-right text-emerald-400">+${formatBRL(Math.max(0, s.total - s.invested))}</td>
-            <td class="py-3 text-right font-semibold text-white">${formatBRL(s.total)}</td>
+            <td class="sensitive-val py-3 text-right text-ink-muted">${formatBRL(s.invested)}</td>
+            <td class="sensitive-val py-3 text-right text-emerald-300">+${formatBRL(Math.max(0, s.total - s.invested))}</td>
+            <td class="sensitive-val py-3 text-right font-semibold text-white">${formatBRL(s.total)}</td>
           </tr>
         `;
       }).join('');
     }
 
     function drawCombinedChart(labels, totalSeries, investedSeries, depositBars, withdrawBars, goalTarget) {
-      const padL = 58, padR = 16, padT = 16, padB = 30, W = 800, H = 250;
+      const svgEl = document.getElementById('growth-svg');
+      const W = Math.max(300, Math.round(svgEl.clientWidth || 800));
+      const H = Math.max(200, Math.round(svgEl.clientHeight || 250));
+      chartViewW = W;
+      svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const padL = 58, padR = 16, padT = 16, padB = 30;
       const pW = W - padL - padR;
       const pH = H - padT - padB;
       const baseY = padT + pH;
+
+      const hitEl = document.getElementById('chart-hit');
+      hitEl.setAttribute('width', pW);
+      hitEl.setAttribute('height', pH);
+      const hoverLineEl = document.getElementById('hover-line');
+      hoverLineEl.setAttribute('y1', padT);
+      hoverLineEl.setAttribute('y2', baseY);
+      document.getElementById('goal-line').setAttribute('x2', W - padR);
+      document.getElementById('goal-line-label').setAttribute('x', W - padR - 2);
 
       const minV = Math.min(...investedSeries) * 0.96;
       const maxV = Math.max(...totalSeries, 100) * 1.04;
@@ -1758,9 +1989,20 @@
         const val = minV + (span * i) / 3;
         const y = getY(val);
         const txt = val >= 1000 ? `R$${(val / 1000).toFixed(0)}k` : `R$${val.toFixed(0)}`;
-        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.06)" />
-                 <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="11">${txt}</text>`;
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,${i === 0 ? 0.1 : 0.05})" />
+                 <text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="#8a9599" font-size="11" style="font-variant-numeric: tabular-nums">${txt}</text>`;
       }
+
+      const tickCount = Math.min(6, labels.length);
+      const tickIdx = new Set();
+      for (let t = 0; t < tickCount; t++) {
+        tickIdx.add(Math.round((t / Math.max(1, tickCount - 1)) * (labels.length - 1)));
+      }
+      tickIdx.forEach(i => {
+        const x = Math.round(padL + (i / Math.max(1, labels.length - 1)) * pW);
+        const anchor = i === 0 ? 'start' : (i === labels.length - 1 ? 'end' : 'middle');
+        grid += `<text x="${x}" y="${H - 8}" text-anchor="${anchor}" fill="#8a9599" font-size="11" style="font-variant-numeric: tabular-nums">${labels[i]}</text>`;
+      });
       document.getElementById('chart-grid').innerHTML = grid;
 
       // Goal reference line when inside visible range
@@ -1789,10 +2031,10 @@
         const wdrH = (withdrawBars[i] / maxFlow) * maxBarHeight;
 
         if (depH > 0.5) {
-          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - depH).toFixed(1)}" width="${barW.toFixed(1)}" height="${depH.toFixed(1)}" rx="1.5" fill="#10b981" fill-opacity="0.45" />`;
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - depH).toFixed(1)}" width="${barW.toFixed(1)}" height="${depH.toFixed(1)}" rx="1.5" fill="#10b981" fill-opacity="0.4" />`;
         }
         if (wdrH > 0.5) {
-          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - wdrH).toFixed(1)}" width="${barW.toFixed(1)}" height="${wdrH.toFixed(1)}" rx="1.5" fill="#fb7185" fill-opacity="0.55" />`;
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - wdrH).toFixed(1)}" width="${barW.toFixed(1)}" height="${wdrH.toFixed(1)}" rx="1.5" fill="#ffffff" fill-opacity="0.22" />`;
         }
       }
       document.getElementById('chart-bars').innerHTML = barsSvg;
@@ -1871,7 +2113,34 @@
     function setActiveTab(tab) {
       activeTab = tab;
       renderHeaderAndTabs();
+      if (tab === 'projecao') requestAnimationFrame(renderProjection);
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (activeTab === 'projecao') renderProjection(); }, 150);
+    });
+
+    function isLightTheme() {
+      return document.documentElement.classList.contains('light');
+    }
+
+    function syncThemeUI() {
+      const light = isLightTheme();
+      const sw = document.getElementById('theme-switch');
+      if (sw) sw.setAttribute('aria-checked', String(light));
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#eef2f1' : '#07090b');
+    }
+
+    function toggleTheme() {
+      const light = !isLightTheme();
+      document.documentElement.classList.toggle('light', light);
+      document.documentElement.classList.toggle('dark', !light);
+      try { localStorage.setItem('patrimonio-theme', light ? 'light' : 'dark'); } catch (e) {}
+      syncThemeUI();
+      renderAll();
     }
 
     function setHistoryFilter(f) {
@@ -1922,7 +2191,7 @@
         color: asset.color,
         type,
         amount: Number(amount.toFixed(2)),
-        date: dateStr || new Date().toISOString().slice(0, 10),
+        date: dateStr || localISODate(),
         note: note.trim()
       });
     }
@@ -1962,7 +2231,7 @@
     }
 
     function applyMonthlyPlan() {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localISODate();
       let added = 0;
       state.assets.forEach(a => {
         if (a.monthlyPlan > 0) {
@@ -2024,8 +2293,8 @@
       ['deposit', 'withdraw', 'edit'].forEach(m => {
         const btn = document.getElementById(`am-tab-${m}`);
         btn.className = m === mode
-          ? 'py-1.5 rounded-full bg-white text-slate-950 font-semibold transition-all'
-          : 'py-1.5 rounded-full text-slate-400 hover:text-white transition-all';
+          ? 'py-1.5 rounded-full bg-white/[0.12] text-white font-semibold transition-all'
+          : 'py-1.5 rounded-full text-ink-muted hover:text-white transition-all';
       });
       document.getElementById('am-move-group').classList.toggle('hidden', mode === 'edit');
       document.getElementById('am-edit-group').classList.toggle('hidden', mode !== 'edit');
@@ -2039,7 +2308,7 @@
       const a = state.assets.find(x => x.id === id);
       if (!a) return;
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localISODate();
 
       if (mode === 'deposit' || mode === 'withdraw') {
         const val = parseFloat(document.getElementById('am-amount').value);
@@ -2176,7 +2445,7 @@
       if (!currentSimData) return;
       const svg = document.getElementById('growth-svg');
       const rect = svg.getBoundingClientRect();
-      const x = ((clientX - rect.left) / rect.width) * 800;
+      const x = ((clientX - rect.left) / rect.width) * chartViewW;
       let best = currentSimData[0];
       let diff = Infinity;
       for (const p of currentSimData) {
@@ -2197,18 +2466,20 @@
         : (best.deposit > 0 ? ` • Aporte ${formatBRL(best.deposit)}` : '');
 
       document.getElementById('chart-readout').innerHTML =
-        `<strong class="text-white">${best.label}</strong> • Tendência <span class="text-emerald-400 font-semibold">${formatBRL(best.total)}</span>${flowNote}`;
+        `<strong class="text-white">${best.label}</strong> • Tendência <span class="sensitive-val text-emerald-300 font-semibold">${formatBRL(best.total)}</span> • Investido <span class="sensitive-val text-ink-soft">${formatBRL(best.invested)}</span><span class="sensitive-val">${flowNote}</span>`;
     }
 
     const hit = document.getElementById('chart-hit');
     hit.addEventListener('mousemove', e => onChartMove(e.clientX));
+    hit.addEventListener('touchstart', e => { if (e.touches[0]) onChartMove(e.touches[0].clientX); }, { passive: true });
     hit.addEventListener('touchmove', e => { if (e.touches[0]) onChartMove(e.touches[0].clientX); }, { passive: true });
     hit.addEventListener('mouseleave', () => {
       document.getElementById('hover-line').classList.add('hidden');
       document.getElementById('hover-dot').classList.add('hidden');
+      document.getElementById('chart-readout').textContent = 'Passe o cursor ou toque no gráfico';
     });
 
-    window.addEventListener('DOMContentLoaded', renderAll);
+    window.addEventListener('DOMContentLoaded', () => { syncThemeUI(); renderAll(); });
   </script>
 </body>
 </html>
