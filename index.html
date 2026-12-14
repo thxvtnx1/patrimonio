@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Patrimônio" />
   <meta name="theme-color" content="#07090b" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2307090b'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23a7f3d0' stroke-width='14' stroke-dasharray='170 340'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2334d399' stroke-width='14' stroke-dasharray='105 340' stroke-dashoffset='-174'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23047857' stroke-width='14' stroke-dasharray='55 340' stroke-dashoffset='-283'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2307090b'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23fb923c' stroke-width='14' stroke-dasharray='150 340'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2334d399' stroke-width='14' stroke-dasharray='115 340' stroke-dashoffset='-154'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23818cf8' stroke-width='14' stroke-dasharray='65 340' stroke-dashoffset='-273'/%3E%3C/svg%3E" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -90,7 +90,7 @@
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(120% 60% at 50% -10%, rgba(52, 211, 153, 0.085), transparent 60%),
+        radial-gradient(120% 60% at 50% -10%, rgba(52, 211, 153, 0.075), transparent 60%),
         var(--bg);
     }
 
@@ -420,9 +420,16 @@
               id="lock-name-input"
               type="text"
               maxlength="28"
-              placeholder="Ex: Carteira Principal"
+              placeholder="Ex: Carteira do Cliente"
               class="field py-3 px-4 rounded-2xl text-sm"
             />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="lock-base-mode" class="eyebrow">Base inicial da carteira</label>
+            <select id="lock-base-mode" class="field py-3 px-3.5 rounded-2xl text-[13px] font-medium">
+              <option value="clean">Carteira limpa (adicionar bancos do cliente)</option>
+              <option value="preset">Modelo padrão (Inter, PicPay e FGTS)</option>
+            </select>
           </div>
         </div>
 
@@ -532,15 +539,15 @@
       <section id="view-resumo" class="tab-view view-animate flex flex-col gap-4 sm:gap-5">
         <div id="empty-wallet-banner" class="hidden rounded-[22px] glass-sub px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-col gap-0.5">
-            <div class="text-[13px] font-semibold text-white">Carteira pronta para começar</div>
-            <p class="text-xs text-ink-muted leading-relaxed">Adicione seu primeiro aporte na aba Carteira ou Extrato para ativar o ritmo e a projeção.</p>
+            <div class="text-[13px] font-semibold text-white">Carteira pronta para montar</div>
+            <p id="empty-wallet-desc" class="text-xs text-ink-muted leading-relaxed">Adicione um banco ou investimento na aba Carteira ou registre um lançamento no Extrato.</p>
           </div>
           <button
             type="button"
-            onclick="setActiveTab('extrato')"
+            onclick="openCreateAssetModal()"
             class="px-3.5 py-1.5 rounded-full bg-emerald-400/10 hover:bg-emerald-400/20 border border-emerald-300/20 text-emerald-200 text-xs font-semibold transition-colors"
           >
-            + Primeiro lançamento
+            + Adicionar banco / ativo
           </button>
         </div>
 
@@ -568,7 +575,7 @@
 
             <div class="md:col-span-7 flex flex-col gap-1">
               <div class="flex items-center justify-between px-3 pb-1.5 eyebrow">
-                <span>Ativo</span>
+                <span>Instituição / Ativo</span>
                 <span>Participação</span>
               </div>
               <div id="hero-legend" class="flex flex-col gap-1.5"></div>
@@ -676,9 +683,14 @@
       <!-- VIEW 2: CARTEIRA                           -->
       <!-- ========================================== -->
       <section id="view-carteira" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
-        <div class="flex flex-col gap-1 px-1">
-          <h2 class="text-2xl font-semibold tracking-tight text-white">Carteira</h2>
-          <p class="text-[13px] text-ink-muted">Gerencie saldos, aportes, resgates e parâmetros de cada posição.</p>
+        <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div class="flex flex-col gap-1 min-w-0">
+            <h2 class="text-2xl font-semibold tracking-tight text-white">Carteira</h2>
+            <p class="text-[13px] text-ink-muted">Gerencie instituições, investimentos, saldos e identidade visual.</p>
+          </div>
+          <button type="button" onclick="openCreateAssetModal()" class="btn-primary px-4 py-2.5 rounded-full text-xs flex items-center gap-1.5 shrink-0">
+            <span>+ Novo banco / ativo</span>
+          </button>
         </div>
 
         <div id="assets-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4"></div>
@@ -741,12 +753,7 @@
         <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <h3 class="text-[15px] font-semibold text-white tracking-tight">Histórico</h3>
-            <div id="history-filters" class="flex items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-ink-line overflow-x-auto no-scrollbar max-w-full">
-              <button onclick="setHistoryFilter('all')" data-filter="all" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors">Todos</button>
-              <button onclick="setHistoryFilter('inter-cdb')" data-filter="inter-cdb" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors">Inter</button>
-              <button onclick="setHistoryFilter('picpay-porquinho')" data-filter="picpay-porquinho" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors">PicPay</button>
-              <button onclick="setHistoryFilter('fgts-conta')" data-filter="fgts-conta" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors">FGTS</button>
-            </div>
+            <div id="history-filters" class="flex items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-ink-line overflow-x-auto no-scrollbar max-w-full"></div>
           </div>
 
           <div class="grid grid-cols-3 rounded-2xl glass-sub divide-x divide-white/[0.06]">
@@ -841,7 +848,7 @@
             </div>
 
             <div class="p-4 rounded-2xl glass-sub flex flex-col gap-2.5">
-              <label for="sim-fgts-input" class="text-xs text-ink-muted">Depósito mensal FGTS (R$)</label>
+              <label for="sim-fgts-input" class="text-xs text-ink-muted">Aporte mensal extra FGTS / previdência (R$)</label>
               <input id="sim-fgts-input" type="number" inputmode="decimal" min="0" step="10" placeholder="0,00" class="field px-3.5 py-2.5 rounded-xl text-[13px] font-semibold tabular-nums" />
             </div>
           </div>
@@ -933,7 +940,7 @@
           <div class="p-3.5 flex items-center justify-between gap-3">
             <div class="flex flex-col gap-0.5">
               <label for="settings-cdi-input" class="text-[13px] font-medium text-white">Taxa CDI anual</label>
-              <span class="text-[11px] text-ink-muted">Base de cálculo dos CDBs</span>
+              <span class="text-[11px] text-ink-muted">Base de cálculo dos ativos atrelados ao CDI</span>
             </div>
             <div class="flex items-center gap-1.5">
               <input id="settings-cdi-input" type="number" inputmode="decimal" step="0.05" min="0" max="50" onchange="updateCdiRate(this.value)" class="field w-20 px-2.5 py-1.5 rounded-xl text-right text-sm font-semibold text-emerald-300 tabular-nums" />
@@ -1023,6 +1030,7 @@
     </div>
   </div>
 
+  <!-- Asset Modal (Deposit / Withdraw / Edit / Create) -->
   <div id="asset-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="asset-modal-title">
     <div class="modal-sheet w-full max-w-md rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
       <div class="sheet-grabber" aria-hidden="true"></div>
@@ -1036,7 +1044,7 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-3 gap-1 p-1 rounded-full bg-white/[0.04] border border-ink-line text-xs font-medium">
+      <div id="am-mode-tabs" class="grid grid-cols-3 gap-1 p-1 rounded-full bg-white/[0.04] border border-ink-line text-xs font-medium">
         <button type="button" onclick="setAssetModalMode('deposit')" id="am-tab-deposit" class="py-1.5 rounded-full transition-all">+ Aporte</button>
         <button type="button" onclick="setAssetModalMode('withdraw')" id="am-tab-withdraw" class="py-1.5 rounded-full transition-all">- Resgate</button>
         <button type="button" onclick="setAssetModalMode('edit')" id="am-tab-edit" class="py-1.5 rounded-full transition-all">Editar</button>
@@ -1052,15 +1060,58 @@
           <p class="text-[11px] text-ink-muted">Saldo atual <strong id="am-cur-bal" class="text-white font-semibold tabular-nums">R$ 0,00</strong></p>
         </div>
 
-        <div id="am-edit-group" class="hidden flex flex-col gap-3">
+        <div id="am-edit-group" class="hidden flex flex-col gap-3.5">
+          <div id="am-identity-group" class="hidden flex flex-col gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex flex-col gap-1.5">
+                <label for="am-edit-inst" class="eyebrow">Banco / Instituição</label>
+                <input id="am-edit-inst" type="text" maxlength="24" placeholder="Ex: Inter, PicPay, Nubank" class="field px-3 py-2.5 rounded-xl text-[13px] font-medium" />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label for="am-edit-name" class="eyebrow">Produto / Investimento</label>
+                <input id="am-edit-name" type="text" maxlength="36" placeholder="Ex: CDB Liquidez Diária" class="field px-3 py-2.5 rounded-xl text-[13px]" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Identidade visual por banco / cor -->
+          <div class="flex flex-col gap-1.5">
+            <span class="eyebrow">Identidade visual (cor do banco)</span>
+            <div id="am-color-presets" class="flex flex-wrap items-center gap-1.5"></div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <input id="am-edit-color" type="color" value="#10b981" aria-label="Cor personalizada" class="w-9 h-9 rounded-lg bg-transparent border border-ink-line cursor-pointer shrink-0" />
+              <span class="text-[11px] text-ink-muted">Usada na rosca, legenda, cards e extrato</span>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 gap-3">
             <div class="flex flex-col gap-1.5">
               <label for="am-edit-bal" class="eyebrow">Saldo atual (R$)</label>
               <input id="am-edit-bal" type="number" inputmode="decimal" step="0.01" min="0" class="field px-3 py-2.5 rounded-xl text-sm font-semibold tabular-nums" />
             </div>
             <div class="flex flex-col gap-1.5">
+              <label for="am-edit-rate-type" class="eyebrow">Tipo de rendimento</label>
+              <select id="am-edit-rate-type" onchange="syncAssetRateLabels()" class="field px-3 py-2.5 rounded-xl text-[13px]">
+                <option value="cdi">% do CDI</option>
+                <option value="fixed_annual">Taxa fixa anual (% a.a.)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
               <label id="am-edit-rate-lbl" for="am-edit-rate" class="eyebrow">% do CDI</label>
               <input id="am-edit-rate" type="number" inputmode="decimal" step="0.1" min="0" class="field px-3 py-2.5 rounded-xl text-sm font-semibold tabular-nums" />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label for="am-edit-ir" class="eyebrow">Alíquota de IR</label>
+              <select id="am-edit-ir" class="field px-3 py-2.5 rounded-xl text-[13px]">
+                <option value="0.225">22,5% (Até 180 dias)</option>
+                <option value="0.20">20,0% (181 a 360 dias)</option>
+                <option value="0.175">17,5% (361 a 720 dias)</option>
+                <option value="0.15">15,0% (Acima de 720 dias)</option>
+                <option value="0">0,0% (Isento)</option>
+              </select>
             </div>
           </div>
 
@@ -1075,16 +1126,9 @@
             </div>
           </div>
 
-          <div id="am-ir-group" class="flex flex-col gap-1.5">
-            <label for="am-edit-ir" class="eyebrow">Alíquota de IR</label>
-            <select id="am-edit-ir" class="field px-3 py-2.5 rounded-xl text-[13px]">
-              <option value="0.225">22,5% (Até 180 dias)</option>
-              <option value="0.20">20,0% (181 a 360 dias)</option>
-              <option value="0.175">17,5% (361 a 720 dias)</option>
-              <option value="0.15">15,0% (Acima de 720 dias)</option>
-              <option value="0">0,0% (Isento)</option>
-            </select>
-          </div>
+          <button id="am-delete-btn" type="button" onclick="deleteCurrentAsset()" class="hidden w-full py-2.5 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-400/10 transition-colors">
+            Remover este ativo da carteira
+          </button>
         </div>
 
         <button type="submit" class="btn-primary w-full py-3.5 rounded-2xl text-[13px]">Confirmar</button>
@@ -1148,7 +1192,62 @@
   </script>
 
   <script>
-    function createEmptyWallet(name = 'Minha Carteira') {
+    const BANK_IDENTITY_PRESETS = [
+      { label: 'Inter', color: '#f97316' },
+      { label: 'PicPay', color: '#10b981' },
+      { label: 'Nubank', color: '#a855f7' },
+      { label: 'FGTS', color: '#6366f1' },
+      { label: 'Itaú', color: '#fb923c' },
+      { label: 'BTG', color: '#38bdf8' },
+      { label: 'Mercado Pago', color: '#0ea5e9' },
+      { label: 'Caixa', color: '#2563eb' }
+    ];
+
+    function getDefaultPresetAssets() {
+      return [
+        {
+          id: 'inter-cdb',
+          institution: 'Inter',
+          name: 'CDB Liquidez Diária',
+          balance: 0,
+          rateType: 'cdi',
+          rateValue: 100,
+          capAmount: 0,
+          excessRateValue: 100,
+          irRate: 0.175,
+          monthlyPlan: 0,
+          color: '#f97316'
+        },
+        {
+          id: 'picpay-porquinho',
+          institution: 'PicPay',
+          name: 'Cofrinho Turbinado',
+          balance: 0,
+          rateType: 'cdi',
+          rateValue: 121,
+          capAmount: 10000,
+          excessRateValue: 100,
+          irRate: 0.20,
+          monthlyPlan: 0,
+          color: '#10b981'
+        },
+        {
+          id: 'fgts-conta',
+          institution: 'FGTS',
+          name: '3% a.a. + TR (Isento)',
+          balance: 0,
+          rateType: 'fixed_annual',
+          rateValue: 4.50,
+          capAmount: 0,
+          excessRateValue: 0,
+          irRate: 0,
+          monthlyPlan: 0,
+          color: '#818cf8'
+        }
+      ];
+    }
+
+    function createEmptyWallet(name = 'Minha Carteira', mode = 'clean') {
       return {
         walletName: name,
         cdiAnnual: 14.65,
@@ -1159,53 +1258,13 @@
         simFgtsMonthly: 0,
         updatedAt: Date.now(),
         transactions: [],
-        assets: [
-          {
-            id: 'inter-cdb',
-            institution: 'Inter',
-            name: 'CDB Liquidez Diária',
-            balance: 0,
-            rateType: 'cdi',
-            rateValue: 100,
-            capAmount: 0,
-            excessRateValue: 100,
-            irRate: 0.175,
-            monthlyPlan: 0,
-            color: '#38bdf8'
-          },
-          {
-            id: 'picpay-porquinho',
-            institution: 'PicPay',
-            name: 'Cofrinho Turbinado',
-            balance: 0,
-            rateType: 'cdi',
-            rateValue: 121,
-            capAmount: 10000,
-            excessRateValue: 100,
-            irRate: 0.20,
-            monthlyPlan: 0,
-            color: '#10b981'
-          },
-          {
-            id: 'fgts-conta',
-            institution: 'FGTS',
-            name: '3% a.a. + TR (Isento)',
-            balance: 0,
-            rateType: 'fixed_annual',
-            rateValue: 4.50,
-            capAmount: 0,
-            excessRateValue: 0,
-            irRate: 0,
-            monthlyPlan: 0,
-            color: '#818cf8'
-          }
-        ]
+        assets: mode === 'preset' ? getDefaultPresetAssets() : []
       };
     }
 
     let currentPin = null;
     let pendingNewPin = null;
-    let state = createEmptyWallet();
+    let state = createEmptyWallet('Minha Carteira', 'clean');
     let activeTab = 'resumo';
     let historyFilter = 'all';
     let valuesHidden = false;
@@ -1216,12 +1275,25 @@
     const formatBRL = (v) => brlFmt.format(v || 0);
     const formatPct = (d, digits = 2) => (d * 100).toFixed(digits).replace('.', ',') + '%';
 
-    // Display-only monochrome tones per asset (stored asset.color is left untouched)
-    const UI_TONES = { 'inter-cdb': '#a7f3d0', 'picpay-porquinho': '#34d399', 'fgts-conta': '#059669' };
-    const UI_TONES_LIGHT = { 'inter-cdb': '#34d399', 'picpay-porquinho': '#059669', 'fgts-conta': '#065f46' };
-    const toneOf = (id) => document.documentElement.classList.contains('light')
-      ? (UI_TONES_LIGHT[id] || '#10b981')
-      : (UI_TONES[id] || '#6ee7b7');
+    function inferColorByInstitution(inst = '') {
+      const k = inst.trim().toLowerCase();
+      if (k.includes('inter')) return '#f97316';
+      if (k.includes('picpay')) return '#10b981';
+      if (k.includes('nubank') || k.includes('nu ')) return '#a855f7';
+      if (k.includes('fgts') || k.includes('caixa')) return '#6366f1';
+      if (k.includes('itau') || k.includes('itaú')) return '#fb923c';
+      if (k.includes('btg')) return '#38bdf8';
+      if (k.includes('mercado')) return '#0ea5e9';
+      return '#34d399';
+    }
+
+    const toneOf = (assetOrId) => {
+      if (typeof assetOrId === 'object' && assetOrId?.color) return assetOrId.color;
+      const found = state.assets.find(a => a.id === assetOrId);
+      if (found?.color) return found.color;
+      return '#34d399';
+    };
+
     let chartViewW = 800;
 
     function localISODate() {
@@ -1230,11 +1302,34 @@
       return d.toISOString().slice(0, 10);
     }
 
+    function renderColorPresets(selectedColor) {
+      const wrap = document.getElementById('am-color-presets');
+      wrap.innerHTML = BANK_IDENTITY_PRESETS.map(p => {
+        const active = p.color.toLowerCase() === (selectedColor || '').toLowerCase();
+        return `
+          <button
+            type="button"
+            onclick="selectPresetColor('${p.color}')"
+            class="px-2.5 py-1 rounded-full text-[11px] font-medium flex items-center gap-1.5 border transition-all ${active ? 'bg-white/[0.12] border-white/40 text-white' : 'bg-white/[0.03] border-ink-line text-ink-soft hover:text-white'}"
+          >
+            <span class="w-2 h-2 rounded-full shrink-0" style="background:${p.color}"></span>
+            <span>${p.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPresetColor(hex) {
+      document.getElementById('am-edit-color').value = hex;
+      renderColorPresets(hex);
+    }
+
     async function handleLockSubmit(e) {
       e.preventDefault();
       const pinInput = document.getElementById('lock-pin-input');
       const confirmInput = document.getElementById('lock-confirm-input');
       const nameInput = document.getElementById('lock-name-input');
+      const baseModeSelect = document.getElementById('lock-base-mode');
       const errEl = document.getElementById('lock-error');
       const btn = document.getElementById('lock-submit-btn');
       const btnText = document.getElementById('lock-btn-text');
@@ -1271,7 +1366,8 @@
           }
 
           const customName = nameInput.value.trim() || 'Minha Carteira';
-          state = createEmptyWallet(customName);
+          const baseMode = baseModeSelect ? baseModeSelect.value : 'clean';
+          state = createEmptyWallet(customName, baseMode);
           await window._fb.setDoc(docRef, state);
           finishUnlock(pin, docRef);
           return;
@@ -1285,7 +1381,7 @@
         } else {
           pendingNewPin = pin;
           document.getElementById('new-wallet-fields').classList.remove('hidden');
-          document.getElementById('lock-subtitle').textContent = 'PIN novo detectado. Confirme o PIN e dê um nome para esta carteira.';
+          document.getElementById('lock-subtitle').textContent = 'PIN novo detectado. Confirme o PIN, dê um nome e escolha se quer começar limpa ou com modelo.';
           btnText.textContent = 'Criar carteira';
           btn.disabled = false;
           confirmInput.focus();
@@ -1300,15 +1396,27 @@
     }
 
     function mergeStateWithDefaults(remote) {
-      const base = createEmptyWallet(remote.walletName || 'Minha Carteira');
-      const mergedAssets = base.assets.map(defAsset => {
-        const found = Array.isArray(remote.assets) ? remote.assets.find(a => a.id === defAsset.id) : null;
-        return found ? { ...defAsset, ...found } : defAsset;
-      });
+      const base = createEmptyWallet(remote.walletName || 'Minha Carteira', 'clean');
+      const normalizedAssets = Array.isArray(remote.assets)
+        ? remote.assets.map((a, idx) => ({
+            id: a.id || `asset-${idx}-${Date.now()}`,
+            institution: a.institution || 'Instituição',
+            name: a.name || 'Investimento',
+            balance: Number(a.balance || 0),
+            rateType: a.rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
+            rateValue: Number(a.rateValue ?? 100),
+            capAmount: Number(a.capAmount || 0),
+            excessRateValue: Number(a.excessRateValue ?? 100),
+            irRate: Number(a.irRate ?? 0.15),
+            monthlyPlan: Number(a.monthlyPlan || 0),
+            color: a.color || inferColorByInstitution(a.institution)
+          }))
+        : [];
+
       return {
         ...base,
         ...remote,
-        assets: mergedAssets,
+        assets: normalizedAssets,
         transactions: Array.isArray(remote.transactions) ? remote.transactions : []
       };
     }
@@ -1316,6 +1424,7 @@
     function finishUnlock(pin, docRef) {
       currentPin = pin;
       pendingNewPin = null;
+      historyFilter = 'all';
       renderAll();
 
       if (window._fb.unsub) window._fb.unsub();
@@ -1346,7 +1455,7 @@
       }
       currentPin = null;
       pendingNewPin = null;
-      state = createEmptyWallet();
+      state = createEmptyWallet('Minha Carteira', 'clean');
       renderAll();
 
       document.getElementById('lock-subtitle').textContent = 'Insira seu PIN para acessar ou criar uma carteira isolada na nuvem.';
@@ -1358,7 +1467,6 @@
       document.getElementById('lock-pin-input').focus();
     }
 
-    // Auto-lock when tab/app goes into background while unlocked
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && currentPin) {
         lockApp();
@@ -1390,7 +1498,7 @@
       const netFactor = state.netMode ? (1 - (asset.irRate || 0)) : 1;
 
       if (asset.rateType === 'fixed_annual') {
-        const grossDaily = Math.pow(1 + (asset.rateValue / 100), 1 / 252) - 1;
+        const grossDaily = Math.pow(1 + ((asset.rateValue || 0) / 100), 1 / 252) - 1;
         const daily = grossDaily * netFactor;
         return {
           dailyGain: bal * daily,
@@ -1401,7 +1509,7 @@
       }
 
       const cdiDaily = Math.pow(1 + (state.cdiAnnual / 100), 1 / 252) - 1;
-      const primaryDaily = cdiDaily * (asset.rateValue / 100) * netFactor;
+      const primaryDaily = cdiDaily * ((asset.rateValue || 0) / 100) * netFactor;
       const excessRatePct = asset.excessRateValue > 0 ? asset.excessRateValue : 100;
       const excessDaily = cdiDaily * (excessRatePct / 100) * netFactor;
 
@@ -1537,7 +1645,11 @@
         totalAnnual += a.balance * info.annualRate;
       });
 
-      document.getElementById('empty-wallet-banner').classList.toggle('hidden', totalBal > 0 || state.transactions.length > 0);
+      const banner = document.getElementById('empty-wallet-banner');
+      banner.classList.toggle('hidden', state.assets.length > 0 && (totalBal > 0 || state.transactions.length > 0));
+      document.getElementById('empty-wallet-desc').textContent = state.assets.length === 0
+        ? 'Esta carteira está limpa. Cadastre os bancos ou investimentos desejados para começar.'
+        : 'Adicione um aporte ou movimentação para ativar o ritmo e a projeção.';
 
       const dPct = totalBal > 0 ? totalDaily / totalBal : 0;
       const mPct = totalBal > 0 ? totalMonthly / totalBal : 0;
@@ -1565,37 +1677,50 @@
         const off = -offsetAcc;
         offsetAcc += dash;
         const pctStr = (frac * 100).toFixed(1).replace('.', ',') + '%';
-        const tone = toneOf(a.id);
+        const tone = toneOf(a);
 
         return `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="${tone}" stroke-width="14"
           stroke-dasharray="${visibleDash} ${gap}" stroke-dashoffset="${off}" class="donut-slice"
-          onmouseenter="focusDonut('${a.institution}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')"
+          onmouseenter="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')"
           onmouseleave="resetDonut(${totalBal})"
-          ontouchstart="focusDonut('${a.institution}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')" />`;
+          ontouchstart="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')" />`;
       }).join('');
 
       resetDonut(totalBal);
 
-      document.getElementById('hero-legend').innerHTML = state.assets.map(a => {
-        const frac = totalBal > 0 ? a.balance / totalBal : 0;
-        const pct = (frac * 100).toFixed(1).replace('.', ',');
-        const tone = toneOf(a.id);
-        return `
-          <button type="button" onclick="openAssetModal('${a.id}', 'deposit')" class="w-full text-left p-3 rounded-2xl hover:bg-white/[0.035] flex flex-col gap-2 transition-colors">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${tone}"></span>
-                <span class="text-[13px] font-medium text-white truncate">${a.institution}</span>
-                <span class="sensitive-val text-xs text-ink-muted tabular-nums truncate">${formatBRL(a.balance)}</span>
-              </div>
-              <span class="text-[13px] font-semibold tabular-nums text-white shrink-0">${pct}%</span>
-            </div>
-            <div class="w-full h-1 rounded-full bg-white/[0.05] overflow-hidden">
-              <div class="h-full rounded-full transition-all duration-700" style="width:${(frac * 100).toFixed(2)}%;background:${tone}"></div>
-            </div>
-          </button>
+      const legendEl = document.getElementById('hero-legend');
+      if (state.assets.length === 0) {
+        legendEl.innerHTML = `
+          <div class="p-4 rounded-2xl glass-sub flex items-center justify-between gap-3">
+            <span class="text-xs text-ink-muted">Nenhum banco ou ativo cadastrado ainda.</span>
+            <button type="button" onclick="openCreateAssetModal()" class="text-xs font-semibold text-emerald-300 hover:underline shrink-0">+ Adicionar</button>
+          </div>
         `;
-      }).join('');
+      } else {
+        legendEl.innerHTML = state.assets.map(a => {
+          const frac = totalBal > 0 ? a.balance / totalBal : 0;
+          const pct = (frac * 100).toFixed(1).replace('.', ',');
+          const tone = toneOf(a);
+          return `
+            <button type="button" onclick="openAssetModal('${a.id}', 'deposit')" class="w-full text-left p-3 rounded-2xl hover:bg-white/[0.035] flex flex-col gap-2 transition-colors">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${tone}"></span>
+                  <span class="text-[13px] font-medium text-white truncate">${escapeHtml(a.institution)}</span>
+                  <span class="text-[11px] text-ink-muted truncate hidden sm:inline">• ${escapeHtml(a.name)}</span>
+                </div>
+                <div class="flex items-center gap-2.5 shrink-0">
+                  <span class="sensitive-val text-xs text-ink-muted tabular-nums">${formatBRL(a.balance)}</span>
+                  <span class="text-[13px] font-semibold tabular-nums text-white">${pct}%</span>
+                </div>
+              </div>
+              <div class="w-full h-1 rounded-full bg-white/[0.05] overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-700" style="width:${(frac * 100).toFixed(2)}%;background:${tone}"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
 
       const goal = state.goalTarget || 50000;
       const pctGoal = Math.min(100, (totalBal / goal) * 100);
@@ -1643,7 +1768,7 @@
 
       const narr = document.getElementById('rhythm-narrative');
       if (totalBal <= 0) {
-        narr.textContent = 'Cadastre seu saldo inicial ou aportes para ver a composição entre base e juros.';
+        narr.textContent = 'Cadastre seus bancos/investimentos ou aportes para ver a composição entre base e juros.';
       } else if (estMonthlyYield > 0 && trend.avgMonthlyDeposit > 0) {
         const ratio = ((estMonthlyYield / trend.avgMonthlyDeposit) * 100).toFixed(0);
         narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua média de aportes mensais.`;
@@ -1652,27 +1777,34 @@
       }
     }
 
+    function pickPrimaryTargetAsset(assetsList) {
+      if (!assetsList.length) return null;
+      const cdiSorted = assetsList.filter(a => a.rateType === 'cdi').sort((a, b) => b.rateValue - a.rateValue);
+      return cdiSorted.length ? cdiSorted[0] : assetsList[0];
+    }
+
     function estimateMonthsToGoal(startBalance) {
       const goal = state.goalTarget || 50000;
       if (startBalance >= goal) return 0;
+      if (state.assets.length === 0) return null;
 
       const trend = computeHistoricalContributionTrend();
       const monthlyFlow = Math.max(0, trend.avgMonthlyDeposit + state.simMonthlyExtra);
-      const fgtsFlow = state.simFgtsMonthly || 0;
+      const extraFixedFlow = state.simFgtsMonthly || 0;
 
       let simAssets = state.assets.map(a => ({ ...a }));
-      const cdiSorted = simAssets.filter(a => a.rateType === 'cdi').sort((a, b) => b.rateValue - a.rateValue);
-      const targetId = cdiSorted.length ? cdiSorted[0].id : simAssets[0].id;
+      const target = pickPrimaryTargetAsset(simAssets);
+      const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
 
       let total = startBalance;
-      if (total <= 0 && monthlyFlow <= 0 && fgtsFlow <= 0) return null;
+      if (total <= 0 && monthlyFlow <= 0 && extraFixedFlow <= 0) return null;
 
       for (let m = 1; m <= 360; m++) {
         simAssets.forEach(a => {
           const r = getAssetDailyGainAndRates(a);
           a.balance = a.balance * (1 + r.monthlyRate);
-          if (a.id === targetId && monthlyFlow > 0) a.balance += monthlyFlow;
-          if (a.id === 'fgts-conta' && fgtsFlow > 0) a.balance += fgtsFlow;
+          if (target && a.id === target.id && monthlyFlow > 0) a.balance += monthlyFlow;
+          if (fixedTarget && a.id === fixedTarget.id && extraFixedFlow > 0) a.balance += extraFixedFlow;
         });
         total = simAssets.reduce((s, a) => s + a.balance, 0);
         if (total >= goal) return m;
@@ -1707,81 +1839,114 @@
 
     function renderAssets() {
       const grid = document.getElementById('assets-grid');
-      grid.innerHTML = state.assets.map(a => {
-        const info = getAssetDailyGainAndRates(a);
-        const rateBadge = a.rateType === 'cdi' ? `${a.rateValue}% CDI` : `${a.rateValue}% a.a.`;
-        const subInfo = (a.capAmount && a.capAmount > 0)
-          ? `Teto de aporte ${formatBRL(a.capAmount)}`
-          : (a.irRate > 0 ? `IR ${(a.irRate * 100).toFixed(1).replace('.', ',')}%` : 'Isento de IR');
-
-        const tone = toneOf(a.id);
-
-        return `
-          <article class="rounded-[24px] glass-panel p-5 flex flex-col justify-between gap-5">
-            <div class="flex flex-col gap-4">
-              <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${tone}"></span>
-                  <span class="text-[15px] font-semibold text-white tracking-tight truncate">${a.institution}</span>
-                </div>
-                <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-ink-line text-ink-soft tabular-nums whitespace-nowrap">${rateBadge}</span>
-              </div>
-
-              <div class="flex flex-col gap-0.5">
-                <div class="sensitive-val text-[28px] leading-tight font-semibold text-white tracking-tight tabular-nums">${formatBRL(a.balance)}</div>
-                <div class="text-[11px] text-ink-muted">${a.name} • ${subInfo}</div>
-              </div>
-
-              <div class="flex items-center justify-between text-xs pt-3 border-t border-ink-line">
-                <span class="text-ink-muted">Rende / dia útil</span>
-                <span class="sensitive-val font-semibold text-emerald-300 tabular-nums">+ ${formatBRL(info.dailyGain)}</span>
-              </div>
+      if (state.assets.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-3 rounded-[24px] glass-panel p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <div class="text-sm font-semibold text-white">Nenhum banco ou investimento ainda</div>
+              <p class="text-xs text-ink-muted">Monte esta carteira livremente com as instituições e taxas que o cliente usar.</p>
             </div>
-
-            <div class="grid grid-cols-3 gap-1.5">
-              <button onclick="openAssetModal('${a.id}', 'deposit')" class="py-2.5 rounded-xl bg-emerald-400/10 hover:bg-emerald-400/20 text-emerald-200 text-xs font-semibold transition-colors">+ Aporte</button>
-              <button onclick="openAssetModal('${a.id}', 'withdraw')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-ink-soft text-xs font-medium transition-colors">- Resgate</button>
-              <button onclick="openAssetModal('${a.id}', 'edit')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-ink-soft hover:text-white text-xs font-medium transition-colors">Editar</button>
-            </div>
-          </article>
+            <button type="button" onclick="openCreateAssetModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs shrink-0">+ Adicionar primeiro ativo</button>
+          </div>
         `;
-      }).join('');
+      } else {
+        grid.innerHTML = state.assets.map(a => {
+          const info = getAssetDailyGainAndRates(a);
+          const rateBadge = a.rateType === 'cdi' ? `${a.rateValue}% CDI` : `${a.rateValue}% a.a.`;
+          const subInfo = (a.capAmount && a.capAmount > 0)
+            ? `Teto ${formatBRL(a.capAmount)}`
+            : (a.irRate > 0 ? `IR ${(a.irRate * 100).toFixed(1).replace('.', ',')}%` : 'Isento de IR');
 
-      document.getElementById('monthly-plan-grid').innerHTML = state.assets.map(a => `
-        <label class="p-3 rounded-2xl glass-sub flex items-center justify-between gap-2 cursor-text">
-          <span class="flex items-center gap-2 min-w-0">
-            <span class="w-2 h-2 rounded-full shrink-0" style="background:${toneOf(a.id)}"></span>
-            <span class="text-[13px] font-medium text-white truncate">${a.institution}</span>
-          </span>
-          <input
-            type="number"
-            inputmode="decimal"
-            min="0"
-            step="10"
-            value="${a.monthlyPlan || ''}"
-            placeholder="0,00"
-            aria-label="Plano mensal ${a.institution}"
-            onchange="updatePlan('${a.id}', this.value)"
-            class="field w-28 px-2.5 py-1.5 rounded-lg text-right text-[13px] font-semibold tabular-nums"
-          />
-        </label>
-      `).join('');
+          const tone = toneOf(a);
+
+          return `
+            <article class="rounded-[24px] glass-panel p-5 flex flex-col justify-between gap-5" style="border-top: 2px solid ${tone}">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${tone}"></span>
+                    <span class="text-[15px] font-semibold text-white tracking-tight truncate">${escapeHtml(a.institution)}</span>
+                  </div>
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-ink-line text-ink-soft tabular-nums whitespace-nowrap">${rateBadge}</span>
+                </div>
+
+                <div class="flex flex-col gap-0.5">
+                  <div class="sensitive-val text-[28px] leading-tight font-semibold text-white tracking-tight tabular-nums">${formatBRL(a.balance)}</div>
+                  <div class="text-[11px] text-ink-muted truncate">${escapeHtml(a.name)} • ${subInfo}</div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-3 border-t border-ink-line">
+                  <span class="text-ink-muted">Rende / dia útil</span>
+                  <span class="sensitive-val font-semibold tabular-nums" style="color:${tone}">+ ${formatBRL(info.dailyGain)}</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="openAssetModal('${a.id}', 'deposit')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-white text-xs font-semibold transition-colors">+ Aporte</button>
+                <button onclick="openAssetModal('${a.id}', 'withdraw')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-ink-soft text-xs font-medium transition-colors">- Resgate</button>
+                <button onclick="openAssetModal('${a.id}', 'edit')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-ink-soft hover:text-white text-xs font-medium transition-colors">Editar</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      const planGrid = document.getElementById('monthly-plan-grid');
+      if (state.assets.length === 0) {
+        planGrid.innerHTML = `<div class="sm:col-span-3 text-xs text-ink-muted">Adicione um ativo acima para definir aporte mensal.</div>`;
+      } else {
+        planGrid.innerHTML = state.assets.map(a => `
+          <label class="p-3 rounded-2xl glass-sub flex items-center justify-between gap-2 cursor-text">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${toneOf(a)}"></span>
+              <span class="text-[13px] font-medium text-white truncate">${escapeHtml(a.institution)}</span>
+            </span>
+            <input
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="10"
+              value="${a.monthlyPlan || ''}"
+              placeholder="0,00"
+              aria-label="Plano mensal ${escapeAttr(a.institution)}"
+              onchange="updatePlan('${a.id}', this.value)"
+              class="field w-28 px-2.5 py-1.5 rounded-lg text-right text-[13px] font-semibold tabular-nums"
+            />
+          </label>
+        `).join('');
+      }
     }
 
     function renderExtrato() {
       const sel = document.getElementById('tx-asset');
       const prev = sel.value;
-      sel.innerHTML = state.assets.map(a => `<option value="${a.id}">${a.institution}</option>`).join('');
-      if (prev) sel.value = prev;
+      if (state.assets.length === 0) {
+        sel.innerHTML = `<option value="">Cadastre um ativo primeiro</option>`;
+      } else {
+        sel.innerHTML = state.assets.map(a => `<option value="${a.id}">${escapeHtml(a.institution)} — ${escapeHtml(a.name)}</option>`).join('');
+        if (prev && state.assets.some(a => a.id === prev)) sel.value = prev;
+      }
 
       const dateEl = document.getElementById('tx-date');
       if (!dateEl.value) dateEl.value = localISODate();
 
+      if (historyFilter !== 'all' && !state.assets.some(a => a.id === historyFilter)) {
+        historyFilter = 'all';
+      }
+
+      const filtersEl = document.getElementById('history-filters');
+      filtersEl.innerHTML = [
+        `<button onclick="setHistoryFilter('all')" data-filter="all" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap">Todos</button>`,
+        ...state.assets.map(a =>
+          `<button onclick="setHistoryFilter('${a.id}')" data-filter="${a.id}" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full" style="background:${toneOf(a)}"></span>${escapeHtml(a.institution)}</button>`
+        )
+      ].join('');
+
       document.querySelectorAll('.hist-filter').forEach(btn => {
         const active = btn.dataset.filter === historyFilter;
         btn.className = active
-          ? 'hist-filter px-3 py-1 rounded-full text-xs font-semibold bg-white/[0.12] text-white whitespace-nowrap transition-colors'
-          : 'hist-filter px-3 py-1 rounded-full text-xs font-medium text-ink-muted hover:text-white whitespace-nowrap transition-colors';
+          ? 'hist-filter px-3 py-1 rounded-full text-xs font-semibold bg-white/[0.12] text-white whitespace-nowrap transition-colors flex items-center gap-1.5'
+          : 'hist-filter px-3 py-1 rounded-full text-xs font-medium text-ink-muted hover:text-white whitespace-nowrap transition-colors flex items-center gap-1.5';
       });
 
       const filtered = historyFilter === 'all'
@@ -1815,9 +1980,9 @@
               <span class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[13px] font-semibold ${isDep ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/[0.05] text-ink-soft'}" aria-hidden="true">${isDep ? '+' : '−'}</span>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="w-1.5 h-1.5 rounded-full shrink-0" style="background:${tone}"></span>
-                  <span class="text-[13px] font-medium text-white truncate">${tx.institution}</span>
-                  ${tx.note ? `<span class="text-ink-muted truncate">• ${tx.note}</span>` : ''}
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${tone}"></span>
+                  <span class="text-[13px] font-medium text-white truncate">${escapeHtml(tx.institution)}</span>
+                  ${tx.note ? `<span class="text-ink-muted truncate">• ${escapeHtml(tx.note)}</span>` : ''}
                 </div>
                 <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}</div>
               </div>
@@ -1854,7 +2019,7 @@
         etaEl.textContent = `Estimativa: ~${formatMonthsLabel(etaMonths)}`;
         etaEl.className = 'text-white font-semibold tabular-nums';
       } else {
-        etaEl.textContent = 'Sem aporte mensal para alcançar';
+        etaEl.textContent = state.assets.length === 0 ? 'Adicione um ativo para simular' : 'Sem aporte mensal para alcançar';
         etaEl.className = 'text-ink-muted font-medium';
       }
 
@@ -1874,8 +2039,8 @@
       const withdrawBars = [0];
       const snaps = {};
 
-      const cdiSorted = simAssets.filter(a => a.rateType === 'cdi').sort((a, b) => b.rateValue - a.rateValue);
-      const targetId = cdiSorted.length ? cdiSorted[0].id : simAssets[0].id;
+      const target = pickPrimaryTargetAsset(simAssets);
+      const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
 
       const effectiveMonthlyFlow = Math.max(0, trend.avgMonthlyDeposit + state.simMonthlyExtra);
       const monthlyWithdrawFlow = trend.avgMonthlyWithdraw;
@@ -1888,12 +2053,12 @@
           const r = getAssetDailyGainAndRates(a);
           a.balance = a.balance * (1 + r.monthlyRate);
 
-          if (a.id === targetId && effectiveMonthlyFlow > 0) {
+          if (target && a.id === target.id && effectiveMonthlyFlow > 0) {
             a.balance += effectiveMonthlyFlow;
             investedLine += effectiveMonthlyFlow;
           }
 
-          if (a.id === 'fgts-conta' && state.simFgtsMonthly > 0) {
+          if (fixedTarget && a.id === fixedTarget.id && state.simFgtsMonthly > 0) {
             a.balance += state.simFgtsMonthly;
             investedLine += state.simFgtsMonthly;
             monthDeposit += state.simFgtsMonthly;
@@ -2005,7 +2170,6 @@
       });
       document.getElementById('chart-grid').innerHTML = grid;
 
-      // Goal reference line when inside visible range
       const goalLine = document.getElementById('goal-line');
       const goalLabel = document.getElementById('goal-line-label');
       if (goalTarget && goalTarget >= minV && goalTarget <= maxV) {
@@ -2205,7 +2369,11 @@
       const note = document.getElementById('tx-note').value;
 
       const asset = state.assets.find(a => a.id === id);
-      if (!asset || isNaN(amount) || amount <= 0) return;
+      if (!asset) {
+        showToast('Cadastre um ativo na aba Carteira');
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) return;
 
       if (type === 'deposit') {
         asset.balance = Number((asset.balance + amount).toFixed(2));
@@ -2263,6 +2431,44 @@
       saveToCloud('Lançamento estornado');
     }
 
+    function syncAssetRateLabels() {
+      const rateType = document.getElementById('am-edit-rate-type').value;
+      const isFixed = rateType === 'fixed_annual';
+      document.getElementById('am-edit-rate-lbl').textContent = isFixed ? 'Taxa anual (% a.a.)' : '% do CDI';
+      document.getElementById('am-cap-group').classList.toggle('hidden', isFixed);
+    }
+
+    function openCreateAssetModal() {
+      document.getElementById('am-id').value = '';
+      document.getElementById('asset-modal-title').textContent = 'Novo Banco / Investimento';
+      document.getElementById('asset-modal-sub').textContent = 'Configure a instituição, taxa e identidade visual';
+      document.getElementById('am-cur-bal').textContent = formatBRL(0);
+      document.getElementById('am-amount').value = '';
+
+      document.getElementById('am-edit-inst').value = '';
+      document.getElementById('am-edit-name').value = '';
+      document.getElementById('am-edit-bal').value = '0.00';
+      document.getElementById('am-edit-rate-type').value = 'cdi';
+      document.getElementById('am-edit-rate').value = '100';
+      document.getElementById('am-edit-cap').value = '';
+      document.getElementById('am-edit-excess').value = '100';
+      document.getElementById('am-edit-ir').value = '0.175';
+
+      const defaultColor = '#10b981';
+      document.getElementById('am-edit-color').value = defaultColor;
+      renderColorPresets(defaultColor);
+
+      document.getElementById('am-mode-tabs').classList.add('hidden');
+      document.getElementById('am-identity-group').classList.remove('hidden');
+      document.getElementById('am-delete-btn').classList.add('hidden');
+
+      document.getElementById('am-mode').value = 'create';
+      document.getElementById('am-move-group').classList.add('hidden');
+      document.getElementById('am-edit-group').classList.remove('hidden');
+      syncAssetRateLabels();
+      openModal('asset-modal');
+    }
+
     function openAssetModal(id, mode = 'deposit') {
       const a = state.assets.find(x => x.id === id);
       if (!a) return;
@@ -2273,17 +2479,24 @@
       document.getElementById('am-cur-bal').textContent = formatBRL(a.balance);
       document.getElementById('am-amount').value = '';
 
-      document.getElementById('am-edit-bal').value = a.balance.toFixed(2);
+      document.getElementById('am-edit-inst').value = a.institution;
+      document.getElementById('am-edit-name').value = a.name;
+      document.getElementById('am-edit-bal').value = Number(a.balance || 0).toFixed(2);
+      document.getElementById('am-edit-rate-type').value = a.rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi';
       document.getElementById('am-edit-rate').value = a.rateValue;
-      document.getElementById('am-edit-rate-lbl').textContent = a.rateType === 'cdi' ? '% do CDI' : 'Taxa Anual (%)';
       document.getElementById('am-edit-cap').value = a.capAmount || '';
       document.getElementById('am-edit-excess').value = a.excessRateValue || 100;
-      document.getElementById('am-edit-ir').value = String(a.irRate);
+      document.getElementById('am-edit-ir').value = String(a.irRate ?? 0);
 
-      const isFgts = a.id === 'fgts-conta';
-      document.getElementById('am-cap-group').classList.toggle('hidden', isFgts);
-      document.getElementById('am-ir-group').classList.toggle('hidden', isFgts);
+      const tone = toneOf(a);
+      document.getElementById('am-edit-color').value = tone;
+      renderColorPresets(tone);
 
+      document.getElementById('am-mode-tabs').classList.remove('hidden');
+      document.getElementById('am-identity-group').classList.remove('hidden');
+      document.getElementById('am-delete-btn').classList.remove('hidden');
+
+      syncAssetRateLabels();
       setAssetModalMode(mode);
       openModal('asset-modal');
     }
@@ -2305,10 +2518,47 @@
       e.preventDefault();
       const id = document.getElementById('am-id').value;
       const mode = document.getElementById('am-mode').value;
+      const today = localISODate();
+
+      if (mode === 'create') {
+        const inst = document.getElementById('am-edit-inst').value.trim() || 'Banco';
+        const name = document.getElementById('am-edit-name').value.trim() || 'Conta / Investimento';
+        const bal = parseFloat(document.getElementById('am-edit-bal').value);
+        const rateType = document.getElementById('am-edit-rate-type').value;
+        const rate = parseFloat(document.getElementById('am-edit-rate').value);
+        const cap = parseFloat(document.getElementById('am-edit-cap').value);
+        const exc = parseFloat(document.getElementById('am-edit-excess').value);
+        const ir = parseFloat(document.getElementById('am-edit-ir').value);
+        const color = document.getElementById('am-edit-color').value || inferColorByInstitution(inst);
+
+        const cleanBal = !isNaN(bal) && bal >= 0 ? Number(bal.toFixed(2)) : 0;
+        const slug = inst.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ativo';
+        const newAsset = {
+          id: `${slug}-${Date.now().toString(36)}`,
+          institution: inst,
+          name,
+          balance: cleanBal,
+          rateType: rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
+          rateValue: !isNaN(rate) && rate >= 0 ? rate : (rateType === 'cdi' ? 100 : 8),
+          capAmount: rateType !== 'fixed_annual' && !isNaN(cap) && cap > 0 ? cap : 0,
+          excessRateValue: !isNaN(exc) && exc >= 0 ? exc : 100,
+          irRate: !isNaN(ir) && ir >= 0 ? ir : 0,
+          monthlyPlan: 0,
+          color
+        };
+
+        state.assets.push(newAsset);
+        if (cleanBal > 0) {
+          recordTx(newAsset, 'deposit', cleanBal, today, 'Saldo inicial');
+        }
+        closeModal('asset-modal');
+        renderAll();
+        saveToCloud('Ativo adicionado');
+        return;
+      }
+
       const a = state.assets.find(x => x.id === id);
       if (!a) return;
-
-      const today = localISODate();
 
       if (mode === 'deposit' || mode === 'withdraw') {
         const val = parseFloat(document.getElementById('am-amount').value);
@@ -2321,22 +2571,39 @@
           recordTx(a, 'withdraw', val, today, 'Resgate');
         }
       } else {
+        const inst = document.getElementById('am-edit-inst').value.trim();
+        const name = document.getElementById('am-edit-name').value.trim();
         const bal = parseFloat(document.getElementById('am-edit-bal').value);
+        const rateType = document.getElementById('am-edit-rate-type').value;
         const rate = parseFloat(document.getElementById('am-edit-rate').value);
         const cap = parseFloat(document.getElementById('am-edit-cap').value);
         const exc = parseFloat(document.getElementById('am-edit-excess').value);
+        const color = document.getElementById('am-edit-color').value;
+
+        if (inst) a.institution = inst;
+        if (name) a.name = name;
+        if (color) a.color = color;
         if (!isNaN(bal) && bal >= 0) a.balance = Number(bal.toFixed(2));
+        a.rateType = rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi';
         if (!isNaN(rate) && rate >= 0) a.rateValue = rate;
-        if (a.id !== 'fgts-conta') {
-          a.capAmount = !isNaN(cap) && cap > 0 ? cap : 0;
-          a.excessRateValue = !isNaN(exc) && exc >= 0 ? exc : 100;
-          a.irRate = parseFloat(document.getElementById('am-edit-ir').value);
-        }
+        a.capAmount = a.rateType !== 'fixed_annual' && !isNaN(cap) && cap > 0 ? cap : 0;
+        a.excessRateValue = !isNaN(exc) && exc >= 0 ? exc : 100;
+        a.irRate = parseFloat(document.getElementById('am-edit-ir').value);
       }
 
       closeModal('asset-modal');
       renderAll();
       saveToCloud('Atualizado');
+    }
+
+    function deleteCurrentAsset() {
+      const id = document.getElementById('am-id').value;
+      if (!id) return;
+      state.assets = state.assets.filter(a => a.id !== id);
+      if (historyFilter === id) historyFilter = 'all';
+      closeModal('asset-modal');
+      renderAll();
+      saveToCloud('Ativo removido');
     }
 
     function openSettingsModal() { openModal('settings-modal'); }
@@ -2371,11 +2638,11 @@
     }
 
     function resetWalletToZero() {
-      const keepName = state.walletName;
-      state = createEmptyWallet(keepName);
+      state.assets.forEach(a => { a.balance = 0; });
+      state.transactions = [];
       closeModal('settings-modal');
       renderAll();
-      saveToCloud('Carteira zerada');
+      saveToCloud('Saldos zerados');
     }
 
     function exportJSON() {
@@ -2418,6 +2685,18 @@
       const el = document.getElementById(id);
       el.classList.add('hidden');
       el.classList.remove('flex');
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str = '') {
+      return escapeHtml(str).replace(/'/g, '&#39;');
     }
 
     let toastTimer;
