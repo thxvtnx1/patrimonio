@@ -1319,8 +1319,8 @@
     }
 
     // ---------- Login por usuário + senha (Firebase Auth) ----------
-    // O "usuário" vira um e-mail interno (usuario@patrimonio.invalid); nenhum e-mail real é usado nem enviado.
-    const AUTH_EMAIL_SUFFIX = '@patrimonio.invalid';
+    // O "usuário" vira um e-mail interno (usuario@patrimonio-d3dd0.firebaseapp.com); nenhum e-mail é enviado.
+    const AUTH_EMAIL_SUFFIX = '@patrimonio-d3dd0.firebaseapp.com';
     const normalizeUsername = (raw) => String(raw || '').trim().toLowerCase();
     const isValidUsername = (u) => /^[a-z0-9._-]{3,24}$/.test(u);
     const usernameToEmail = (u) => u + AUTH_EMAIL_SUFFIX;
@@ -1346,8 +1346,15 @@
           return 'Criação de contas está desativada no Firebase.';
         case 'auth/unauthorized-domain':
           return 'Domínio não autorizado no Firebase (Authentication → Configurações → Domínios autorizados).';
+        case 'auth/invalid-email':
+          return 'O Firebase recusou o formato do usuário (auth/invalid-email).';
+        case 'auth/configuration-not-found':
+          return 'Authentication ainda não foi iniciado no Firebase (clique em "Vamos começar" em Authentication). Código: auth/configuration-not-found.';
+        case 'auth/invalid-api-key':
+        case 'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
+          return 'Chave de API do Firebase inválida ou restrita. Código: ' + err.code;
         default:
-          return 'Não foi possível entrar. Tente novamente.';
+          return 'Não foi possível entrar. Código: ' + ((err && err.code) || (err && err.message) || 'desconhecido');
       }
     }
 
