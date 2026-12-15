@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Patrimônio</title>
 
   <!-- PWA / iOS -->
@@ -379,39 +379,48 @@
         <div class="flex flex-col gap-1.5">
           <h1 class="text-[22px] font-semibold tracking-tight text-white">Patrimônio</h1>
           <p id="lock-subtitle" class="text-[13px] text-ink-muted leading-relaxed text-pretty">
-            Insira seu PIN para acessar ou criar uma carteira isolada na nuvem.
+            Entre com seu usuário e senha, ou crie uma conta.
           </p>
         </div>
       </div>
 
-      <form id="lock-form" onsubmit="handleLockSubmit(event)" class="flex flex-col gap-4">
-        <label for="lock-pin-input" class="sr-only">PIN</label>
-        <input
-          id="lock-pin-input"
-          type="password"
-          inputmode="numeric"
-          pattern="[0-9]{4,8}"
-          minlength="4"
-          maxlength="8"
-          required
-          autocomplete="off"
-          placeholder="••••"
-          class="field py-4 px-4 rounded-2xl text-center text-2xl font-semibold tracking-[0.5em] tabular-nums"
-        />
+      <form id="lock-form" onsubmit="handleLockSubmit(event)" class="flex flex-col gap-4" novalidate>
+        <div class="flex flex-col gap-1.5">
+          <label for="lock-user-input" class="eyebrow">Usuário</label>
+          <input
+            id="lock-user-input"
+            type="text"
+            maxlength="24"
+            autocomplete="username"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            placeholder="seu.usuario"
+            class="field py-3.5 px-4 rounded-2xl text-[15px] font-medium"
+          />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label for="lock-pass-input" class="eyebrow">Senha</label>
+          <input
+            id="lock-pass-input"
+            type="password"
+            maxlength="64"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="field py-3.5 px-4 rounded-2xl text-[15px] font-medium"
+          />
+        </div>
 
         <div id="new-wallet-fields" class="hidden flex flex-col gap-3 pt-1">
           <div class="flex flex-col gap-1.5">
-            <label for="lock-confirm-input" class="eyebrow">Confirmar novo PIN</label>
+            <label for="lock-confirm-input" class="eyebrow">Confirmar senha</label>
             <input
               id="lock-confirm-input"
               type="password"
-              inputmode="numeric"
-              pattern="[0-9]{4,8}"
-              minlength="4"
-              maxlength="8"
+              maxlength="64"
               autocomplete="new-password"
-              placeholder="••••"
-              class="field py-3 px-4 rounded-2xl text-center text-lg font-semibold tracking-[0.42em] tabular-nums"
+              placeholder="••••••••"
+              class="field py-3.5 px-4 rounded-2xl text-[15px] font-medium"
             />
           </div>
           <div class="flex flex-col gap-1.5">
@@ -440,7 +449,11 @@
           type="submit"
           class="btn-primary w-full py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2"
         >
-          <span id="lock-btn-text">Continuar</span>
+          <span id="lock-btn-text">Entrar</span>
+        </button>
+
+        <button id="lock-mode-toggle" type="button" onclick="toggleAuthMode()" class="text-[12px] text-ink-muted hover:text-white transition-colors py-1">
+          Não tem conta? Criar conta
         </button>
       </form>
 
@@ -507,7 +520,7 @@
             type="button"
             onclick="openSettingsModal()"
             class="w-9 h-9 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-ink-soft hover:text-white transition-colors"
-            title="Ajustes (CDI, IR, Clonar, Backup)"
+            title="Ajustes (CDI, IR, Backup)"
             aria-label="Ajustes"
           >
             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
@@ -520,8 +533,8 @@
             type="button"
             onclick="lockApp()"
             class="w-9 h-9 rounded-full hover:bg-white/[0.06] flex items-center justify-center text-ink-soft hover:text-white transition-colors"
-            title="Bloquear ou trocar PIN"
-            aria-label="Bloquear"
+            title="Sair da conta"
+            aria-label="Sair da conta"
           >
             <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -971,10 +984,10 @@
       <div class="flex flex-col gap-2">
         <span class="eyebrow px-1">Carteira e backup</span>
         <div class="rounded-2xl glass-sub divide-y divide-white/[0.06]">
-          <button type="button" onclick="closeModal('settings-modal'); openCloneModal();" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors">
+          <button type="button" onclick="exportTemplateJSON()" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors">
             <div class="flex flex-col gap-0.5">
-              <div class="text-[13px] font-medium text-white">Clonar carteira para novo PIN</div>
-              <div class="text-[11px] text-ink-muted">Duplicar estrutura/cenário para outro cliente ou teste</div>
+              <div class="text-[13px] font-medium text-white">Exportar modelo (sem saldos)</div>
+              <div class="text-[11px] text-ink-muted">Estrutura, taxas e meta para montar a conta de outro cliente</div>
             </div>
             <svg class="w-4 h-4 text-ink-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
           </button>
@@ -994,39 +1007,6 @@
       <button type="button" onclick="resetWalletToZero()" class="w-full py-3 rounded-2xl text-[13px] text-rose-300/90 hover:bg-rose-400/[0.06] font-medium transition-colors">
         Zerar saldos desta carteira
       </button>
-    </div>
-  </div>
-
-  <!-- Clone Wallet Modal -->
-  <div id="clone-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="clone-title">
-    <div class="modal-sheet w-full max-w-sm rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5">
-      <div class="sheet-grabber" aria-hidden="true"></div>
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex flex-col gap-1">
-          <h3 id="clone-title" class="text-lg font-semibold tracking-tight text-white">Clonar Carteira</h3>
-          <p class="text-xs text-ink-muted">Crie um novo PIN copiando esta configuração.</p>
-        </div>
-        <button onclick="closeModal('clone-modal')" aria-label="Fechar" class="w-8 h-8 shrink-0 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-ink-soft hover:text-white transition-colors">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-      </div>
-
-      <form onsubmit="handleCloneSubmit(event)" class="flex flex-col gap-4">
-        <div class="flex flex-col gap-1.5">
-          <label for="clone-pin-input" class="eyebrow">Novo PIN (4 a 8 dígitos)</label>
-          <input id="clone-pin-input" type="password" inputmode="numeric" pattern="[0-9]{4,8}" minlength="4" maxlength="8" required placeholder="••••" class="field px-4 py-3 rounded-2xl text-center text-lg font-semibold tracking-[0.4em] tabular-nums" />
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <label for="clone-name-input" class="eyebrow">Nome da Nova Carteira / Cliente</label>
-          <input id="clone-name-input" type="text" maxlength="28" required placeholder="Ex: Cliente B" class="field px-4 py-3 rounded-2xl text-sm" />
-        </div>
-        <label class="flex items-start gap-2.5 text-xs text-ink-soft cursor-pointer leading-relaxed">
-          <input id="clone-zero-balances" type="checkbox" class="mt-0.5 w-4 h-4 rounded accent-emerald-400" />
-          <span>Zerar saldos e histórico no clone (manter só taxas e meta)</span>
-        </label>
-        <p id="clone-error" role="alert" class="hidden text-xs text-rose-300"></p>
-        <button type="submit" class="btn-primary w-full py-3.5 rounded-2xl text-[13px]">Criar Clone</button>
-      </form>
     </div>
   </div>
 
@@ -1170,10 +1150,13 @@
     </div>
   </div>
 
+  <script src="calc.js"></script>
+
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyB-eAiluMilcQSf5PdKVMhBQs_A3_uI9MI",
@@ -1188,7 +1171,14 @@
     const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
     const db = getFirestore(app);
 
-    window._fb = { db, doc, getDoc, setDoc, onSnapshot, unsub: null };
+    const auth = getAuth(app);
+
+    window._fb = { db, auth, doc, getDoc, setDoc, onSnapshot, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, unsub: null };
+
+    // O script principal (clássico) já definiu handleAuthState quando este módulo executa.
+    onAuthStateChanged(auth, (user) => {
+      if (window.handleAuthState) window.handleAuthState(user);
+    });
   </script>
 
   <script>
@@ -1256,14 +1246,18 @@
         horizonYears: 5,
         simMonthlyExtra: 0,
         simFgtsMonthly: 0,
+        lastAccrual: PatrimonioCalc.addDaysISO(localISODate(), -1),
+        autoAccrual: true,
         updatedAt: Date.now(),
         transactions: [],
         assets: mode === 'preset' ? getDefaultPresetAssets() : []
       };
     }
 
-    let currentPin = null;
-    let pendingNewPin = null;
+    let currentUid = null;
+    let authMode = 'login';
+    let pendingWalletInit = null;
+    let unlocking = false;
     let state = createEmptyWallet('Minha Carteira', 'clean');
     let activeTab = 'resumo';
     let historyFilter = 'all';
@@ -1324,107 +1318,225 @@
       renderColorPresets(hex);
     }
 
-    async function handleLockSubmit(e) {
-      e.preventDefault();
-      const pinInput = document.getElementById('lock-pin-input');
-      const confirmInput = document.getElementById('lock-confirm-input');
-      const nameInput = document.getElementById('lock-name-input');
-      const baseModeSelect = document.getElementById('lock-base-mode');
-      const errEl = document.getElementById('lock-error');
-      const btn = document.getElementById('lock-submit-btn');
-      const btnText = document.getElementById('lock-btn-text');
+    // ---------- Login por usuário + senha (Firebase Auth) ----------
+    // O "usuário" vira um e-mail interno (usuario@patrimonio.invalid); nenhum e-mail real é usado nem enviado.
+    const AUTH_EMAIL_SUFFIX = '@patrimonio.invalid';
+    const normalizeUsername = (raw) => String(raw || '').trim().toLowerCase();
+    const isValidUsername = (u) => /^[a-z0-9._-]{3,24}$/.test(u);
+    const usernameToEmail = (u) => u + AUTH_EMAIL_SUFFIX;
 
-      errEl.classList.add('hidden');
-      const pin = pinInput.value.trim();
-
-      if (!/^[0-9]{4,8}$/.test(pin)) {
-        errEl.textContent = 'Digite entre 4 e 8 números.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (!window._fb?.db) {
-        errEl.textContent = 'Conectando ao servidor, tente novamente em 1 segundo.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      btn.disabled = true;
-      btnText.textContent = 'Carregando carteira...';
-
-      try {
-        const docRef = window._fb.doc(window._fb.db, 'patrimonio_sync', 'user_' + pin);
-
-        if (pendingNewPin === pin) {
-          const confirmPin = confirmInput.value.trim();
-          if (confirmPin !== pin) {
-            errEl.textContent = 'Os PINs não coincidem.';
-            errEl.classList.remove('hidden');
-            btn.disabled = false;
-            btnText.textContent = 'Criar carteira';
-            return;
-          }
-
-          const customName = nameInput.value.trim() || 'Minha Carteira';
-          const baseMode = baseModeSelect ? baseModeSelect.value : 'clean';
-          state = createEmptyWallet(customName, baseMode);
-          await window._fb.setDoc(docRef, state);
-          finishUnlock(pin, docRef);
-          return;
-        }
-
-        const snap = await window._fb.getDoc(docRef);
-
-        if (snap.exists()) {
-          state = mergeStateWithDefaults(snap.data());
-          finishUnlock(pin, docRef);
-        } else {
-          pendingNewPin = pin;
-          document.getElementById('new-wallet-fields').classList.remove('hidden');
-          document.getElementById('lock-subtitle').textContent = 'PIN novo detectado. Confirme o PIN, dê um nome e escolha se quer começar limpa ou com modelo.';
-          btnText.textContent = 'Criar carteira';
-          btn.disabled = false;
-          confirmInput.focus();
-        }
-      } catch (err) {
-        console.error(err);
-        errEl.textContent = 'Erro ao acessar o Firestore. Verifique sua conexão.';
-        errEl.classList.remove('hidden');
-        btn.disabled = false;
-        btnText.textContent = 'Continuar';
+    function authErrorMessage(err) {
+      switch (err && err.code) {
+        case 'auth/invalid-credential':
+        case 'auth/invalid-login-credentials':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+          return 'Usuário ou senha incorretos.';
+        case 'auth/email-already-in-use':
+          return 'Esse usuário já existe. Escolha outro ou entre.';
+        case 'auth/weak-password':
+          return 'Senha fraca. Use pelo menos 8 caracteres.';
+        case 'auth/too-many-requests':
+          return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
+        case 'auth/network-request-failed':
+          return 'Sem conexão. Verifique a internet.';
+        case 'auth/operation-not-allowed':
+          return 'Login por usuário/senha não está ativado no Firebase (Authentication → Método de login → E-mail/senha).';
+        case 'auth/admin-restricted-operation':
+          return 'Criação de contas está desativada no Firebase.';
+        case 'auth/unauthorized-domain':
+          return 'Domínio não autorizado no Firebase (Authentication → Configurações → Domínios autorizados).';
+        default:
+          return 'Não foi possível entrar. Tente novamente.';
       }
     }
 
+    function showLockError(msg) {
+      const el = document.getElementById('lock-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function setLockBusy(busy, text) {
+      const btn = document.getElementById('lock-submit-btn');
+      btn.disabled = busy;
+      document.getElementById('lock-btn-text').textContent =
+        text || (authMode === 'register' ? 'Criar conta' : 'Entrar');
+    }
+
+    function toggleAuthMode(forceMode) {
+      authMode = forceMode || (authMode === 'login' ? 'register' : 'login');
+      const reg = authMode === 'register';
+      document.getElementById('new-wallet-fields').classList.toggle('hidden', !reg);
+      document.getElementById('lock-pass-input').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
+      document.getElementById('lock-btn-text').textContent = reg ? 'Criar conta' : 'Entrar';
+      document.getElementById('lock-mode-toggle').textContent = reg ? 'Já tenho conta. Entrar' : 'Não tem conta? Criar conta';
+      document.getElementById('lock-subtitle').textContent = reg
+        ? 'Escolha um usuário (letras, números, ponto, hífen) e uma senha de 8+ caracteres. Cada conta tem sua carteira isolada.'
+        : 'Entre com seu usuário e senha, ou crie uma conta.';
+      document.getElementById('lock-error').classList.add('hidden');
+    }
+
+    async function handleLockSubmit(e) {
+      e.preventDefault();
+      document.getElementById('lock-error').classList.add('hidden');
+
+      const username = normalizeUsername(document.getElementById('lock-user-input').value);
+      const password = document.getElementById('lock-pass-input').value;
+
+      if (!isValidUsername(username)) {
+        showLockError('Usuário: 3 a 24 caracteres (letras, números, ponto, hífen ou _).');
+        return;
+      }
+      if (!password) {
+        showLockError('Digite a senha.');
+        return;
+      }
+      if (!window._fb?.auth) {
+        showLockError('Conectando ao servidor, tente novamente em 1 segundo.');
+        return;
+      }
+
+      const registering = authMode === 'register';
+      if (registering) {
+        if (password.length < 8) {
+          showLockError('Use uma senha com pelo menos 8 caracteres.');
+          return;
+        }
+        if (password !== document.getElementById('lock-confirm-input').value) {
+          showLockError('As senhas não coincidem.');
+          return;
+        }
+        pendingWalletInit = {
+          name: document.getElementById('lock-name-input').value.trim().slice(0, 28) || 'Minha Carteira',
+          mode: document.getElementById('lock-base-mode').value === 'preset' ? 'preset' : 'clean'
+        };
+      }
+
+      setLockBusy(true, registering ? 'Criando conta...' : 'Entrando...');
+      try {
+        const fb = window._fb;
+        if (registering) {
+          await fb.createUserWithEmailAndPassword(fb.auth, usernameToEmail(username), password);
+        } else {
+          await fb.signInWithEmailAndPassword(fb.auth, usernameToEmail(username), password);
+        }
+        // O restante acontece em handleAuthState (onAuthStateChanged).
+      } catch (err) {
+        console.error(err);
+        pendingWalletInit = null;
+        showLockError(authErrorMessage(err));
+        setLockBusy(false);
+      }
+    }
+
+    async function handleAuthState(user) {
+      if (!user) {
+        showLockScreen();
+        return;
+      }
+      if (unlocking || currentUid === user.uid) return;
+      unlocking = true;
+      try {
+        const docRef = window._fb.doc(window._fb.db, 'wallets', user.uid);
+        const snap = await window._fb.getDoc(docRef);
+        if (snap.exists()) {
+          state = mergeStateWithDefaults(snap.data());
+        } else {
+          const init = pendingWalletInit || { name: 'Minha Carteira', mode: 'clean' };
+          state = createEmptyWallet(init.name, init.mode);
+          await window._fb.setDoc(docRef, state);
+        }
+        pendingWalletInit = null;
+        finishUnlock(user.uid, docRef);
+      } catch (err) {
+        console.error(err);
+        showLockError('Não foi possível carregar a carteira. Verifique sua conexão e as regras do Firestore.');
+        setLockBusy(false);
+        window._fb.signOut(window._fb.auth).catch(() => {});
+      } finally {
+        unlocking = false;
+      }
+    }
+
+    const SAFE_COLOR = /^#[0-9a-fA-F]{6}$/;
+    const finiteOr = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
+    const safeId = (v, fallback) => {
+      const s = String(v ?? '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+      return s || fallback;
+    };
+    const isoFromTimestamp = (ts) => {
+      const d = new Date(ts);
+      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    };
+
+    // Valida e normaliza tudo que vem da nuvem ou de um JSON importado (cores/ids entram em atributos HTML).
     function mergeStateWithDefaults(remote) {
-      const base = createEmptyWallet(remote.walletName || 'Minha Carteira', 'clean');
-      const normalizedAssets = Array.isArray(remote.assets)
-        ? remote.assets.map((a, idx) => ({
-            id: a.id || `asset-${idx}-${Date.now()}`,
-            institution: a.institution || 'Instituição',
-            name: a.name || 'Investimento',
-            balance: Number(a.balance || 0),
-            rateType: a.rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
-            rateValue: Number(a.rateValue ?? 100),
-            capAmount: Number(a.capAmount || 0),
-            excessRateValue: Number(a.excessRateValue ?? 100),
-            irRate: Number(a.irRate ?? 0.15),
-            monthlyPlan: Number(a.monthlyPlan || 0),
-            color: a.color || inferColorByInstitution(a.institution)
+      remote = remote || {};
+      const base = createEmptyWallet(String(remote.walletName || 'Minha Carteira').slice(0, 28), 'clean');
+
+      const assets = Array.isArray(remote.assets)
+        ? remote.assets.map((a, idx) => {
+            const institution = String(a.institution || 'Instituição').slice(0, 40);
+            return {
+              id: safeId(a.id, `asset-${idx}-${Date.now()}`),
+              institution,
+              name: String(a.name || 'Investimento').slice(0, 60),
+              balance: finiteOr(a.balance, 0),
+              rateType: a.rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
+              rateValue: finiteOr(a.rateValue ?? 100, 100),
+              capAmount: finiteOr(a.capAmount, 0),
+              excessRateValue: finiteOr(a.excessRateValue ?? 100, 100),
+              irRate: finiteOr(a.irRate ?? 0.15, 0.15),
+              monthlyPlan: finiteOr(a.monthlyPlan, 0),
+              color: SAFE_COLOR.test(String(a.color || '')) ? a.color : inferColorByInstitution(institution)
+            };
+          })
+        : [];
+
+      const transactions = Array.isArray(remote.transactions)
+        ? remote.transactions.map((t, i) => ({
+            id: safeId(t.id, `tx-${i}-${Date.now()}`),
+            assetId: safeId(t.assetId, ''),
+            institution: String(t.institution || '').slice(0, 40),
+            color: SAFE_COLOR.test(String(t.color || '')) ? t.color : '#34d399',
+            type: t.type === 'withdraw' ? 'withdraw' : 'deposit',
+            amount: finiteOr(t.amount, 0),
+            date: /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) ? t.date : localISODate(),
+            note: String(t.note || '').slice(0, 200)
           }))
         : [];
+
+      // Dados antigos sem lastAccrual: os dias desde o último salvamento passam a render automaticamente.
+      let lastAccrual = base.lastAccrual;
+      if (PatrimonioCalc.parseISO(remote.lastAccrual)) lastAccrual = remote.lastAccrual;
+      else if (Number.isFinite(Number(remote.updatedAt)) && Number(remote.updatedAt) > 0) lastAccrual = isoFromTimestamp(Number(remote.updatedAt));
 
       return {
         ...base,
         ...remote,
-        assets: normalizedAssets,
-        transactions: Array.isArray(remote.transactions) ? remote.transactions : []
+        walletName: base.walletName,
+        cdiAnnual: finiteOr(remote.cdiAnnual, base.cdiAnnual),
+        netMode: remote.netMode !== false,
+        goalTarget: finiteOr(remote.goalTarget, base.goalTarget),
+        horizonYears: [1, 2, 5, 10].includes(Number(remote.horizonYears)) ? Number(remote.horizonYears) : base.horizonYears,
+        simMonthlyExtra: finiteOr(remote.simMonthlyExtra, 0),
+        simFgtsMonthly: finiteOr(remote.simFgtsMonthly, 0),
+        updatedAt: finiteOr(remote.updatedAt, Date.now()),
+        autoAccrual: remote.autoAccrual !== false,
+        lastAccrual,
+        assets,
+        transactions
       };
     }
 
-    function finishUnlock(pin, docRef) {
-      currentPin = pin;
-      pendingNewPin = null;
+    function finishUnlock(uid, docRef) {
+      currentUid = uid;
       historyFilter = 'all';
+
+      // Credita os dias úteis pendentes antes de qualquer lançamento.
+      accrueToToday();
       renderAll();
 
       if (window._fb.unsub) window._fb.unsub();
@@ -1440,41 +1552,76 @@
       document.body.classList.remove('app-locked');
       document.getElementById('app-shell').inert = false;
       document.getElementById('lock-screen').classList.add('hidden');
-      document.getElementById('lock-pin-input').value = '';
-      document.getElementById('lock-confirm-input').value = '';
-      document.getElementById('lock-name-input').value = '';
-      document.getElementById('new-wallet-fields').classList.add('hidden');
-      document.getElementById('lock-submit-btn').disabled = false;
-      document.getElementById('lock-btn-text').textContent = 'Continuar';
+      ['lock-user-input', 'lock-pass-input', 'lock-confirm-input', 'lock-name-input'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      toggleAuthMode('login');
+      setLockBusy(false);
     }
 
+    // Botão de cadeado do cabeçalho: encerra a sessão.
     function lockApp() {
+      if (window._fb?.auth) {
+        window._fb.signOut(window._fb.auth).catch(console.error);
+      } else {
+        showLockScreen();
+      }
+    }
+
+    function showLockScreen() {
       if (window._fb?.unsub) {
         window._fb.unsub();
         window._fb.unsub = null;
       }
-      currentPin = null;
-      pendingNewPin = null;
+      currentUid = null;
       state = createEmptyWallet('Minha Carteira', 'clean');
       renderAll();
 
-      document.getElementById('lock-subtitle').textContent = 'Insira seu PIN para acessar ou criar uma carteira isolada na nuvem.';
-      document.getElementById('lock-error').classList.add('hidden');
-      document.getElementById('new-wallet-fields').classList.add('hidden');
       document.getElementById('lock-screen').classList.remove('hidden');
       document.body.classList.add('app-locked');
       document.getElementById('app-shell').inert = true;
-      document.getElementById('lock-pin-input').focus();
+      document.getElementById('lock-pass-input').value = '';
+      document.getElementById('lock-confirm-input').value = '';
+      setLockBusy(false);
     }
 
+    // Privacidade: ao sair do app os valores ficam ocultos; ao voltar, credita dias úteis pendentes.
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && currentPin) {
-        lockApp();
+      if (!currentUid) return;
+      if (document.hidden) {
+        if (!valuesHidden) toggleValuesMask();
+      } else {
+        accrueToToday();
       }
     });
+    setInterval(() => { if (currentUid && !document.hidden) accrueToToday(); }, 30 * 60 * 1000);
+
+    // ---------- Rendimento automático por dias úteis ----------
+    // state.lastAccrual = último dia cujo rendimento já foi creditado.
+    // Só dias úteis (sem fins de semana nem feriados nacionais) estritamente anteriores a hoje são aplicados.
+    function accrueToToday() {
+      if (!currentUid || state.autoAccrual === false) return;
+      const C = PatrimonioCalc;
+      const today = localISODate();
+      const yesterday = C.addDaysISO(today, -1);
+      if (!C.parseISO(state.lastAccrual)) state.lastAccrual = yesterday;
+      if (state.lastAccrual >= yesterday) return;
+
+      const days = C.pendingBusinessDays(state.lastAccrual, today);
+      let gain = 0;
+      if (days.length && state.assets.length) {
+        gain = C.accrueBusinessDays(state.assets, days.length, state.cdiAnnual, state.netMode);
+      }
+      state.lastAccrual = yesterday;
+      renderAll();
+      const msg = days.length && state.assets.length
+        ? `Rendimento de ${days.length} ${days.length === 1 ? 'dia útil' : 'dias úteis'}: +${formatBRL(gain)}`
+        : null;
+      saveToCloud(msg);
+    }
 
     async function saveToCloud(toastMsg = null) {
-      if (!currentPin || !window._fb?.db) return;
+      if (!currentUid || !window._fb?.db) return;
       state.updatedAt = Date.now();
       if (toastMsg) showToast(toastMsg);
 
@@ -1482,7 +1629,7 @@
         isRemoteSyncing = true;
         const dot = document.getElementById('cloud-dot');
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0 sync-pulse';
-        const docRef = window._fb.doc(window._fb.db, 'patrimonio_sync', 'user_' + currentPin);
+        const docRef = window._fb.doc(window._fb.db, 'wallets', currentUid);
         await window._fb.setDoc(docRef, state);
         if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
       } catch (err) {
@@ -1493,89 +1640,26 @@
       }
     }
 
+    // Os cálculos vivem em calc.js (testados com `node calc.test.js`).
     function getAssetDailyGainAndRates(asset) {
-      const bal = asset.balance || 0;
-      const netFactor = state.netMode ? (1 - (asset.irRate || 0)) : 1;
-
-      if (asset.rateType === 'fixed_annual') {
-        const grossDaily = Math.pow(1 + ((asset.rateValue || 0) / 100), 1 / 252) - 1;
-        const daily = grossDaily * netFactor;
-        return {
-          dailyGain: bal * daily,
-          effectiveDailyRate: daily,
-          monthlyRate: Math.pow(1 + daily, 21) - 1,
-          annualRate: Math.pow(1 + daily, 252) - 1
-        };
-      }
-
-      const cdiDaily = Math.pow(1 + (state.cdiAnnual / 100), 1 / 252) - 1;
-      const primaryDaily = cdiDaily * ((asset.rateValue || 0) / 100) * netFactor;
-      const excessRatePct = asset.excessRateValue > 0 ? asset.excessRateValue : 100;
-      const excessDaily = cdiDaily * (excessRatePct / 100) * netFactor;
-
-      let dailyGain = 0;
-      if (asset.capAmount && asset.capAmount > 0 && bal > asset.capAmount) {
-        dailyGain = (asset.capAmount * primaryDaily) + ((bal - asset.capAmount) * excessDaily);
-      } else {
-        dailyGain = bal * primaryDaily;
-      }
-
-      const effectiveDailyRate = bal > 0 ? (dailyGain / bal) : primaryDaily;
-      return {
-        dailyGain,
-        effectiveDailyRate,
-        monthlyRate: Math.pow(1 + effectiveDailyRate, 21) - 1,
-        annualRate: Math.pow(1 + effectiveDailyRate, 252) - 1
-      };
+      return PatrimonioCalc.assetDailyGainAndRates(asset, state.cdiAnnual, state.netMode);
     }
 
     function computeHistoricalContributionTrend() {
-      const deposits = state.transactions.filter(t => t.type === 'deposit' && t.amount > 0);
-      const withdraws = state.transactions.filter(t => t.type === 'withdraw' && t.amount > 0);
-
-      const totalDeposits = deposits.reduce((s, t) => s + t.amount, 0);
-      const totalWithdraws = withdraws.reduce((s, t) => s + t.amount, 0);
-      const maxDeposit = deposits.reduce((m, t) => Math.max(m, t.amount), 0);
       const planSum = state.assets.reduce((s, a) => s + (a.monthlyPlan || 0), 0);
+      const t = PatrimonioCalc.contributionTrend(state.transactions, planSum, localISODate());
 
-      if (deposits.length === 0) {
-        return {
-          avgMonthlyDeposit: planSum,
-          avgMonthlyWithdraw: 0,
-          totalDeposits: 0,
-          totalWithdraws,
-          maxDeposit: 0,
-          depositCount: 0,
-          sourceLabel: planSum > 0
-            ? `Base no plano mensal: ${formatBRL(planSum)}/mês`
-            : 'Sem aportes anteriores registrados • Tendência em R$ 0,00/mês'
-        };
+      let sourceLabel;
+      if (t.source === 'history') {
+        sourceLabel = `Média dos últimos ${t.monthsCovered} meses (${t.depositCount} lanç.): ${formatBRL(t.avgMonthlyDeposit)}/mês`;
+      } else if (t.source === 'plan') {
+        sourceLabel = `Histórico curto • usando o plano mensal: ${formatBRL(t.avgMonthlyDeposit)}/mês`;
+      } else if (t.source === 'short') {
+        sourceLabel = 'Histórico curto (menos de 2 meses) • defina o plano mensal para projetar';
+      } else {
+        sourceLabel = 'Sem aportes anteriores registrados • Tendência em R$ 0,00/mês';
       }
-
-      const timestamps = deposits
-        .map(t => Date.parse(t.date || ''))
-        .filter(n => !Number.isNaN(n));
-
-      let spanMonths = 1;
-      if (timestamps.length >= 2) {
-        const minT = Math.min(...timestamps);
-        const maxT = Math.max(...timestamps);
-        const diffDays = Math.max(30, (maxT - minT) / (1000 * 60 * 60 * 24));
-        spanMonths = Math.max(1, Math.round(diffDays / 30));
-      }
-
-      const avgDeposit = totalDeposits / spanMonths;
-      const avgWithdraw = withdraws.length > 0 ? (totalWithdraws / spanMonths) : 0;
-
-      return {
-        avgMonthlyDeposit: avgDeposit,
-        avgMonthlyWithdraw: avgWithdraw,
-        totalDeposits,
-        totalWithdraws,
-        maxDeposit,
-        depositCount: deposits.length,
-        sourceLabel: `Média de aportes (${deposits.length} lanç.): ${formatBRL(avgDeposit)}/mês`
-      };
+      return { ...t, sourceLabel };
     }
 
     function renderAll() {
@@ -2227,51 +2311,26 @@
       }));
     }
 
-    function openCloneModal() {
-      document.getElementById('clone-pin-input').value = '';
-      document.getElementById('clone-name-input').value = '';
-      document.getElementById('clone-zero-balances').checked = false;
-      document.getElementById('clone-error').classList.add('hidden');
-      openModal('clone-modal');
+    function downloadJSON(obj, filename) {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(obj, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
     }
 
-    async function handleCloneSubmit(e) {
-      e.preventDefault();
-      const targetPin = document.getElementById('clone-pin-input').value.trim();
-      const targetName = document.getElementById('clone-name-input').value.trim();
-      const zeroBalances = document.getElementById('clone-zero-balances').checked;
-      const errEl = document.getElementById('clone-error');
-
-      errEl.classList.add('hidden');
-      if (!/^[0-9]{4,8}$/.test(targetPin)) {
-        errEl.textContent = 'O PIN deve ter de 4 a 8 dígitos.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      if (!window._fb?.db) {
-        errEl.textContent = 'Firebase indisponível no momento.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      try {
-        const cloned = JSON.parse(JSON.stringify(state));
-        cloned.walletName = targetName || 'Carteira Clonada';
-        cloned.updatedAt = Date.now();
-        if (zeroBalances) {
-          cloned.transactions = [];
-          cloned.assets.forEach(a => { a.balance = 0; });
-        }
-
-        const docRef = window._fb.doc(window._fb.db, 'patrimonio_sync', 'user_' + targetPin);
-        await window._fb.setDoc(docRef, cloned);
-        closeModal('clone-modal');
-        showToast(`Carteira criada no PIN ${targetPin}`);
-      } catch (err) {
-        console.error(err);
-        errEl.textContent = 'Erro ao clonar carteira.';
-        errEl.classList.remove('hidden');
-      }
+    // Modelo para outro cliente: mantém ativos, taxas e meta; zera saldos e histórico.
+    // Para usar: crie a conta do cliente e, dentro dela, Ajustes → Importar JSON.
+    function exportTemplateJSON() {
+      const tpl = JSON.parse(JSON.stringify(state));
+      tpl.walletName = ('Modelo ' + (state.walletName || 'Carteira')).slice(0, 28);
+      tpl.transactions = [];
+      tpl.assets.forEach(a => { a.balance = 0; });
+      tpl.lastAccrual = PatrimonioCalc.addDaysISO(localISODate(), -1);
+      downloadJSON(tpl, 'patrimonio_modelo.json');
+      showToast('Modelo exportado (sem saldos)');
     }
 
     function setActiveTab(tab) {
@@ -2332,13 +2391,15 @@
       }
     }
 
+    // Avança manualmente o próximo dia útil (útil para ver o rendimento de hoje antes da hora).
     function advanceOneBusinessDay() {
-      state.assets.forEach(a => {
-        const r = getAssetDailyGainAndRates(a);
-        a.balance = Number((a.balance + r.dailyGain).toFixed(2));
-      });
+      const C = PatrimonioCalc;
+      const from = C.parseISO(state.lastAccrual) ? state.lastAccrual : C.addDaysISO(localISODate(), -1);
+      const next = C.nextBusinessDay(from);
+      const gain = C.accrueBusinessDays(state.assets, 1, state.cdiAnnual, state.netMode);
+      state.lastAccrual = next;
       renderAll();
-      saveToCloud('+1 dia útil aplicado');
+      saveToCloud(`+1 dia útil aplicado (+${formatBRL(gain)})`);
     }
 
     function setHorizon(y) {
