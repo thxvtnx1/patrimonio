@@ -275,7 +275,6 @@
     @keyframes syncPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
     .sync-pulse { animation: syncPulse 0.9s ease-in-out infinite; }
 
-    /* ---------- Light theme ---------- */
     html.light {
       --bg: #eef2f1;
       --accent-text: #047857;
@@ -365,9 +364,7 @@
 
   <div class="ambient-canvas" aria-hidden="true"></div>
 
-  <!-- ========================================== -->
-  <!-- LOCK SCREEN                                -->
-  <!-- ========================================== -->
+  <!-- LOCK SCREEN -->
   <div id="lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black/60 backdrop-blur-2xl">
     <div class="w-full max-w-[22rem] rounded-[30px] glass-panel px-7 pt-9 pb-7 flex flex-col gap-7">
       <div class="flex flex-col items-center text-center gap-3">
@@ -471,9 +468,7 @@
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MAIN APP SHELL                             -->
-  <!-- ========================================== -->
+  <!-- MAIN APP SHELL -->
   <div id="app-shell" inert class="relative z-10 min-h-screen flex flex-col">
 
     <header class="sticky top-0 z-30 bg-ink-950/70 backdrop-blur-2xl backdrop-saturate-150 border-b border-ink-line">
@@ -494,7 +489,6 @@
           <span class="sr-only">Renomear carteira</span>
         </button>
 
-        <!-- Desktop Segmented Control -->
         <nav aria-label="Seções" class="hidden md:flex items-center p-1 rounded-full bg-white/[0.04] border border-ink-line text-[13px]">
           <button onclick="setActiveTab('resumo')" data-tab="resumo" class="nav-pill px-4 py-1.5 rounded-full transition-all">Resumo</button>
           <button onclick="setActiveTab('carteira')" data-tab="carteira" class="nav-pill px-4 py-1.5 rounded-full transition-all">Carteira</button>
@@ -546,9 +540,7 @@
 
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 sm:pt-8 flex flex-col gap-6">
 
-      <!-- ========================================== -->
-      <!-- VIEW 1: RESUMO                             -->
-      <!-- ========================================== -->
+      <!-- VIEW 1: RESUMO -->
       <section id="view-resumo" class="tab-view view-animate flex flex-col gap-4 sm:gap-5">
         <div id="empty-wallet-banner" class="hidden rounded-[22px] glass-sub px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-col gap-0.5">
@@ -564,7 +556,6 @@
           </button>
         </div>
 
-        <!-- Hero: Donut + Legend + Goal -->
         <div class="rounded-[28px] glass-panel p-5 sm:p-8">
           <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6">
             <span id="tax-badge-text" class="eyebrow">Patrimônio líquido de IR</span>
@@ -595,7 +586,6 @@
             </div>
           </div>
 
-          <!-- Goal Progress -->
           <div class="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-ink-line flex flex-col gap-3">
             <div class="flex items-center justify-between gap-3 text-xs">
               <button type="button" onclick="openGoalModal()" class="text-ink-muted hover:text-white transition-colors flex items-center gap-1.5">
@@ -619,7 +609,6 @@
           </div>
         </div>
 
-        <!-- Yield KPIs -->
         <div class="rounded-[24px] glass-panel grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
           <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
             <span class="eyebrow">Por dia útil</span>
@@ -644,7 +633,6 @@
           </div>
         </div>
 
-        <!-- Rhythm & Composition -->
         <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-5">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="flex flex-col gap-1 min-w-0 flex-1">
@@ -677,7 +665,7 @@
 
           <div class="grid grid-cols-3 gap-2">
             <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
-              <span class="text-[10px] sm:text-[11px] text-ink-muted">Média / mês</span>
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Média líq. / mês</span>
               <strong id="rhythm-avg-month" class="sensitive-val text-xs sm:text-sm font-semibold text-white tabular-nums truncate">R$ 0,00</strong>
             </div>
             <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
@@ -692,9 +680,7 @@
         </div>
       </section>
 
-      <!-- ========================================== -->
-      <!-- VIEW 2: CARTEIRA                           -->
-      <!-- ========================================== -->
+      <!-- VIEW 2: CARTEIRA -->
       <section id="view-carteira" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
         <div class="flex flex-wrap items-center justify-between gap-3 px-1">
           <div class="flex flex-col gap-1 min-w-0">
@@ -722,9 +708,7 @@
         </div>
       </section>
 
-      <!-- ========================================== -->
-      <!-- VIEW 3: EXTRATO                            -->
-      <!-- ========================================== -->
+      <!-- VIEW 3: EXTRATO -->
       <section id="view-extrato" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
         <div class="flex flex-col gap-1 px-1">
           <h2 class="text-2xl font-semibold tracking-tight text-white">Extrato</h2>
@@ -788,14 +772,12 @@
         </div>
       </section>
 
-      <!-- ========================================== -->
-      <!-- VIEW 4: PROJEÇÃO & TENDÊNCIA               -->
-      <!-- ========================================== -->
+      <!-- VIEW 4: PROJEÇÃO & TENDÊNCIA -->
       <section id="view-projecao" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
         <div class="flex flex-wrap items-end justify-between gap-3 px-1">
           <div class="flex flex-col gap-1 min-w-0">
             <h2 class="text-2xl font-semibold tracking-tight text-white">Projeção</h2>
-            <p id="trend-source-caption" class="text-[13px] text-ink-muted">Média mensal de aportes: R$ 0,00/mês</p>
+            <p id="trend-source-caption" class="text-[13px] text-ink-muted">Média líquida de aportes: R$ 0,00/mês</p>
           </div>
           <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Horizonte">
             <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
@@ -884,9 +866,7 @@
 
     </main>
 
-    <!-- ========================================== -->
-    <!-- MOBILE BOTTOM TAB BAR (floating)           -->
-    <!-- ========================================== -->
+    <!-- MOBILE BOTTOM TAB BAR -->
     <nav aria-label="Seções" class="md:hidden fixed inset-x-0 bottom-0 z-30 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pointer-events-none">
       <div class="pointer-events-auto mx-auto max-w-sm grid grid-cols-4 h-16 rounded-[22px] bg-ink-850/75 backdrop-blur-2xl backdrop-saturate-150 border border-ink-line shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85)]">
         <button onclick="setActiveTab('resumo')" data-tab="resumo" class="mobile-tab flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors">
@@ -921,9 +901,7 @@
     </nav>
   </div>
 
-  <!-- ========================================== -->
-  <!-- MODALS                                     -->
-  <!-- ========================================== -->
+  <!-- MODALS -->
   <div id="settings-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="modal-sheet w-full max-w-md rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
       <div class="sheet-grabber" aria-hidden="true"></div>
@@ -1010,7 +988,6 @@
     </div>
   </div>
 
-  <!-- Asset Modal (Deposit / Withdraw / Edit / Create) -->
   <div id="asset-modal" class="modal-root fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="asset-modal-title">
     <div class="modal-sheet w-full max-w-md rounded-t-[30px] sm:rounded-[28px] p-6 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
       <div class="sheet-grabber" aria-hidden="true"></div>
@@ -1054,7 +1031,6 @@
             </div>
           </div>
 
-          <!-- Identidade visual por banco / cor -->
           <div class="flex flex-col gap-1.5">
             <span class="eyebrow">Identidade visual (cor do banco)</span>
             <div id="am-color-presets" class="flex flex-wrap items-center gap-1.5"></div>
@@ -1152,7 +1128,6 @@
 
   <script src="calc.js"></script>
 
-  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1170,12 +1145,10 @@
 
     const app = getApps().length ? getApps()[0] : initializeApp(FIREBASE_CONFIG);
     const db = getFirestore(app);
-
     const auth = getAuth(app);
 
     window._fb = { db, auth, doc, getDoc, setDoc, onSnapshot, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, unsub: null };
 
-    // O script principal (clássico) já definiu handleAuthState quando este módulo executa.
     onAuthStateChanged(auth, (user) => {
       if (window.handleAuthState) window.handleAuthState(user);
     });
@@ -1318,8 +1291,6 @@
       renderColorPresets(hex);
     }
 
-    // ---------- Login por usuário + senha (Firebase Auth) ----------
-    // O "usuário" vira um e-mail interno (usuario@patrimonio-d3dd0.firebaseapp.com); nenhum e-mail é enviado.
     const AUTH_EMAIL_SUFFIX = '@patrimonio-d3dd0.firebaseapp.com';
     const normalizeUsername = (raw) => String(raw || '').trim().toLowerCase();
     const isValidUsername = (u) => /^[a-z0-9._-]{3,24}$/.test(u);
@@ -1340,19 +1311,6 @@
           return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.';
         case 'auth/network-request-failed':
           return 'Sem conexão. Verifique a internet.';
-        case 'auth/operation-not-allowed':
-          return 'Login por usuário/senha não está ativado no Firebase (Authentication → Método de login → E-mail/senha).';
-        case 'auth/admin-restricted-operation':
-          return 'Criação de contas está desativada no Firebase.';
-        case 'auth/unauthorized-domain':
-          return 'Domínio não autorizado no Firebase (Authentication → Configurações → Domínios autorizados).';
-        case 'auth/invalid-email':
-          return 'O Firebase recusou o formato do usuário (auth/invalid-email).';
-        case 'auth/configuration-not-found':
-          return 'Authentication ainda não foi iniciado no Firebase (clique em "Vamos começar" em Authentication). Código: auth/configuration-not-found.';
-        case 'auth/invalid-api-key':
-        case 'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
-          return 'Chave de API do Firebase inválida ou restrita. Código: ' + err.code;
         default:
           return 'Não foi possível entrar. Código: ' + ((err && err.code) || (err && err.message) || 'desconhecido');
       }
@@ -1428,7 +1386,6 @@
         } else {
           await fb.signInWithEmailAndPassword(fb.auth, usernameToEmail(username), password);
         }
-        // O restante acontece em handleAuthState (onAuthStateChanged).
       } catch (err) {
         console.error(err);
         pendingWalletInit = null;
@@ -1478,20 +1435,21 @@
       return d.toISOString().slice(0, 10);
     };
 
-    // Valida e normaliza tudo que vem da nuvem ou de um JSON importado (cores/ids entram em atributos HTML).
     function mergeStateWithDefaults(remote) {
       remote = remote || {};
-      const base = createEmptyWallet(String(remote.walletName || 'Minha Carteira').slice(0, 28), 'clean');
+      const walletName = String(remote.walletName || 'Minha Carteira').trim().slice(0, 28) || 'Minha Carteira';
+      const base = createEmptyWallet(walletName, 'clean');
 
       const assets = Array.isArray(remote.assets)
         ? remote.assets.map((a, idx) => {
             const institution = String(a.institution || 'Instituição').slice(0, 40);
+            const rType = PatrimonioCalc.normalizeRateType(a.rateType);
             return {
               id: safeId(a.id, `asset-${idx}-${Date.now()}`),
               institution,
               name: String(a.name || 'Investimento').slice(0, 60),
               balance: finiteOr(a.balance, 0),
-              rateType: a.rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
+              rateType: rType,
               rateValue: finiteOr(a.rateValue ?? 100, 100),
               capAmount: finiteOr(a.capAmount, 0),
               excessRateValue: finiteOr(a.excessRateValue ?? 100, 100),
@@ -1515,7 +1473,6 @@
           }))
         : [];
 
-      // Dados antigos sem lastAccrual: os dias desde o último salvamento passam a render automaticamente.
       let lastAccrual = base.lastAccrual;
       if (PatrimonioCalc.parseISO(remote.lastAccrual)) lastAccrual = remote.lastAccrual;
       else if (Number.isFinite(Number(remote.updatedAt)) && Number(remote.updatedAt) > 0) lastAccrual = isoFromTimestamp(Number(remote.updatedAt));
@@ -1523,7 +1480,7 @@
       return {
         ...base,
         ...remote,
-        walletName: base.walletName,
+        walletName,
         cdiAnnual: finiteOr(remote.cdiAnnual, base.cdiAnnual),
         netMode: remote.netMode !== false,
         goalTarget: finiteOr(remote.goalTarget, base.goalTarget),
@@ -1542,7 +1499,6 @@
       currentUid = uid;
       historyFilter = 'all';
 
-      // Credita os dias úteis pendentes antes de qualquer lançamento.
       accrueToToday();
       renderAll();
 
@@ -1566,7 +1522,6 @@
       setLockBusy(false);
     }
 
-    // Botão de cadeado do cabeçalho: encerra a sessão.
     function lockApp() {
       if (window._fb?.auth) {
         window._fb.signOut(window._fb.auth).catch(console.error);
@@ -1592,7 +1547,6 @@
       setLockBusy(false);
     }
 
-    // Privacidade: ao sair do app os valores ficam ocultos; ao voltar, credita dias úteis pendentes.
     document.addEventListener('visibilitychange', () => {
       if (!currentUid) return;
       if (document.hidden) {
@@ -1603,9 +1557,6 @@
     });
     setInterval(() => { if (currentUid && !document.hidden) accrueToToday(); }, 30 * 60 * 1000);
 
-    // ---------- Rendimento automático por dias úteis ----------
-    // state.lastAccrual = último dia cujo rendimento já foi creditado.
-    // Só dias úteis (sem fins de semana nem feriados nacionais) estritamente anteriores a hoje são aplicados.
     function accrueToToday() {
       if (!currentUid || state.autoAccrual === false) return;
       const C = PatrimonioCalc;
@@ -1647,7 +1598,6 @@
       }
     }
 
-    // Os cálculos vivem em calc.js (testados com `node calc.test.js`).
     function getAssetDailyGainAndRates(asset) {
       return PatrimonioCalc.assetDailyGainAndRates(asset, state.cdiAnnual, state.netMode);
     }
@@ -1658,9 +1608,9 @@
 
       let sourceLabel;
       if (t.source === 'history') {
-        sourceLabel = `Média dos últimos ${t.monthsCovered} meses (${t.depositCount} lanç.): ${formatBRL(t.avgMonthlyDeposit)}/mês`;
+        sourceLabel = `Média líquida (${t.monthsCovered}m): ${formatBRL(t.avgMonthlyNet)}/mês • Bruto: ${formatBRL(t.avgMonthlyDeposit)}/mês`;
       } else if (t.source === 'plan') {
-        sourceLabel = `Histórico curto • usando o plano mensal: ${formatBRL(t.avgMonthlyDeposit)}/mês`;
+        sourceLabel = `Histórico curto • usando o plano mensal: ${formatBRL(t.avgMonthlyNet)}/mês`;
       } else if (t.source === 'short') {
         sourceLabel = 'Histórico curto (menos de 2 meses) • defina o plano mensal para projetar';
       } else {
@@ -1843,7 +1793,7 @@
       document.getElementById('comp-principal-bar').style.width = `${pPct}%`;
       document.getElementById('comp-yield-bar').style.width = `${yPct}%`;
 
-      document.getElementById('rhythm-avg-month').textContent = formatBRL(trend.avgMonthlyDeposit);
+      document.getElementById('rhythm-avg-month').textContent = formatBRL(trend.avgMonthlyNet);
       document.getElementById('rhythm-max-deposit').textContent = formatBRL(trend.maxDeposit);
       document.getElementById('rhythm-tx-count').textContent = String(trend.depositCount);
 
@@ -1860,9 +1810,9 @@
       const narr = document.getElementById('rhythm-narrative');
       if (totalBal <= 0) {
         narr.textContent = 'Cadastre seus bancos/investimentos ou aportes para ver a composição entre base e juros.';
-      } else if (estMonthlyYield > 0 && trend.avgMonthlyDeposit > 0) {
-        const ratio = ((estMonthlyYield / trend.avgMonthlyDeposit) * 100).toFixed(0);
-        narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua média de aportes mensais.`;
+      } else if (estMonthlyYield > 0 && trend.avgMonthlyNet > 0) {
+        const ratio = ((estMonthlyYield / trend.avgMonthlyNet) * 100).toFixed(0);
+        narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua média líquida mensal.`;
       } else {
         narr.textContent = `Composição atual da carteira sob a ótica de ${state.netMode ? 'rendimento líquido' : 'rendimento bruto'}.`;
       }
@@ -1880,7 +1830,7 @@
       if (state.assets.length === 0) return null;
 
       const trend = computeHistoricalContributionTrend();
-      const monthlyFlow = Math.max(0, trend.avgMonthlyDeposit + state.simMonthlyExtra);
+      const monthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
       const extraFixedFlow = state.simFgtsMonthly || 0;
 
       let simAssets = state.assets.map(a => ({ ...a }));
@@ -2133,8 +2083,8 @@
       const target = pickPrimaryTargetAsset(simAssets);
       const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
 
-      const effectiveMonthlyFlow = Math.max(0, trend.avgMonthlyDeposit + state.simMonthlyExtra);
-      const monthlyWithdrawFlow = trend.avgMonthlyWithdraw;
+      const effectiveMonthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
+      const monthlyWithdrawFlow = 0;
 
       for (let m = 1; m <= maxM; m++) {
         let monthDeposit = effectiveMonthlyFlow;
@@ -2153,12 +2103,6 @@
             a.balance += state.simFgtsMonthly;
             investedLine += state.simFgtsMonthly;
             monthDeposit += state.simFgtsMonthly;
-          }
-
-          if (monthlyWithdrawFlow > 0) {
-            const share = a.balance > 0 ? Math.min(a.balance, monthlyWithdrawFlow / simAssets.length) : 0;
-            a.balance = Math.max(0, a.balance - share);
-            investedLine = Math.max(0, investedLine - share);
           }
         });
 
@@ -2328,8 +2272,6 @@
       a.remove();
     }
 
-    // Modelo para outro cliente: mantém ativos, taxas e meta; zera saldos e histórico.
-    // Para usar: crie a conta do cliente e, dentro dela, Ajustes → Importar JSON.
     function exportTemplateJSON() {
       const tpl = JSON.parse(JSON.stringify(state));
       tpl.walletName = ('Modelo ' + (state.walletName || 'Carteira')).slice(0, 28);
@@ -2398,7 +2340,6 @@
       }
     }
 
-    // Avança manualmente o próximo dia útil (útil para ver o rendimento de hoje antes da hora).
     function advanceOneBusinessDay() {
       const C = PatrimonioCalc;
       const from = C.parseISO(state.lastAccrual) ? state.lastAccrual : C.addDaysISO(localISODate(), -1);
@@ -2550,7 +2491,7 @@
       document.getElementById('am-edit-inst').value = a.institution;
       document.getElementById('am-edit-name').value = a.name;
       document.getElementById('am-edit-bal').value = Number(a.balance || 0).toFixed(2);
-      document.getElementById('am-edit-rate-type').value = a.rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi';
+      document.getElementById('am-edit-rate-type').value = PatrimonioCalc.normalizeRateType(a.rateType);
       document.getElementById('am-edit-rate').value = a.rateValue;
       document.getElementById('am-edit-cap').value = a.capAmount || '';
       document.getElementById('am-edit-excess').value = a.excessRateValue || 100;
