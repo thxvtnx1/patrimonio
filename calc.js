@@ -215,10 +215,315 @@
     };
   }
 
+  // =====================================================================
+  // MOTOR V2 — centavos inteiros + livro de eventos append-only
+  // Nada aqui altera os dados recebidos: toda função devolve estruturas novas.
+  // =====================================================================
+
+  const toCents = (reais) => Math.round(Number(reais) * 100);
+  const fromCents = (cents) => cents / 100;
+
+  // IOF regressivo (% do rendimento) por dia corrido de aplicação: dia 1 = 96% ... dia 30 = 0%.
+  const IOF_TABLE = [96, 93, 90, 86, 83, 80, 76, 73, 70, 66, 63, 60, 56, 53, 50, 46, 43, 40, 36, 33, 30, 26, 23, 20, 16, 13, 10, 6, 3, 0];
+  function iofPct(days) {
+    if (days >= 30) return 0;
+    if (days <= 1) return 96;
+    return IOF_TABLE[days - 1];
+  }
+
+  // IR regressivo em milésimos (225 = 22,5%).
+  function irPerMille(days) {
+    if (days <= 180) return 225;
+    if (days <= 360) return 200;
+    if (days <= 720) return 175;
+    return 150;
+  }
+
+  function daysBetween(fromISO, toISO) {
+    const a = parseISO(fromISO), b = parseISO(toISO);
+    if (!a || !b) return 0;
+    return Math.round((Date.UTC(b.y, b.m - 1, b.d) - Date.UTC(a.y, a.m - 1, a.d)) / 86400000);
+  }
+
+  // taxMode: 'regressive' (padrão) | 'exempt' (ex.: FGTS, LCI/LCA) | 'net_reported' (saldo já líquido, ex.: extrato do PicPay).
+  // Imposto sobre o ganho de uma fatia resgatada. Arredonda para baixo (confere com os extratos do Inter).
+  function taxOnGain(gainCents, days, taxMode) {
+    if (taxMode === 'exempt' || taxMode === 'net_reported' || gainCents <= 0) {
+      return { iofCents: 0, irCents: 0, taxCents: 0 };
+    }
+    const iofCents = Math.floor(gainCents * iofPct(days) / 100);
+    const irCents = Math.floor((gainCents - iofCents) * irPerMille(days) / 1000);
+    return { iofCents, irCents, taxCents: iofCents + irCents };
+  }
+
+  // Rateio proporcional em centavos (maior resto): a soma das partes é sempre exatamente o total.
+  function allocateProRata(totalCents, weights) {
+    if (!weights.length) return [];
+    const sign = totalCents < 0 ? -1 : 1;
+    const total = Math.abs(totalCents);
+    const sum = weights.reduce((s, w) => s + w, 0);
+    if (sum <= 0) {
+      const out = weights.map(() => 0);
+      out[0] = totalCents;
+      return out;
+    }
+    const raw = weights.map(w => total * w / sum);
+    const out = raw.map(Math.floor);
+    let rest = total - out.reduce((s, x) => s + x, 0);
+    const order = raw.map((r, i) => ({ i, f: r - Math.floor(r) })).sort((x, y) => (y.f - x.f) || (x.i - y.i));
+    for (let k = 0; rest > 0 && k < order.length; k++, rest--) out[order[k].i]++;
+    return out.map(v => v * sign);
+  }
+
+  const EVENT_TYPES = ['deposit', 'withdraw', 'yield'];
+
+  function validateEvent(ev) {
+    if (!ev || typeof ev !== 'object') throw new Error('Evento inválido');
+    if (!EVENT_TYPES.includes(ev.type)) throw new Error(`Tipo de evento inválido: ${ev.type}`);
+    if (!ev.id || !ev.assetId) throw new Error('Evento sem id ou assetId');
+    if (!parseISO(ev.date)) throw new Error(`Data inválida no evento ${ev.id}`);
+    if (!Number.isInteger(ev.amountCents) || ev.amountCents < 0) throw new Error(`Valor em centavos inválido no evento ${ev.id}`);
+    return ev;
+  }
+
+  // Livro append-only: devolve um array novo, nunca altera o anterior.
+  function appendEvent(events, ev) {
+    validateEvent(ev);
+    if (events.some(e => e.id === ev.id)) throw new Error(`Evento duplicado: ${ev.id}`);
+    return events.concat([ev]);
+  }
+
+  // Aplica um evento ao estado. Ordem no mesmo dia (feita em replay): rendimento → aporte → resgate,
+  // assim um aporte do dia não rende no próprio dia e um resgate do dia já leva o rendimento.
+  function applyEvent(state, ev, cfgOf) {
+    const a = state.assets[ev.assetId] || (state.assets[ev.assetId] = { lots: [], grossCents: 0, redemptions: [] });
+    const cfg = cfgOf(ev.assetId);
+
+    if (ev.type === 'deposit') {
+      a.lots.push({ id: ev.id, date: ev.date, principalCents: ev.amountCents, grossCents: ev.amountCents });
+    } else if (ev.type === 'yield') {
+      if (ev.lotId) {
+        const lot = a.lots.find(l => l.id === ev.lotId);
+        if (!lot) throw new Error(`Lote ${ev.lotId} não existe para o rendimento ${ev.id}`);
+        lot.grossCents += ev.amountCents;
+      } else {
+        const live = a.lots.filter(l => l.grossCents > 0);
+        if (!live.length && ev.amountCents > 0) throw new Error(`Rendimento ${ev.id} sem saldo no ativo ${ev.assetId}`);
+        const parts = allocateProRata(ev.amountCents, live.map(l => l.grossCents));
+        live.forEach((l, i) => { l.grossCents += parts[i]; });
+      }
+    } else if (ev.type === 'withdraw') {
+      const total = a.lots.reduce((s, l) => s + l.grossCents, 0);
+      if (ev.amountCents > total) {
+        throw new Error(`Resgate de ${ev.amountCents} maior que o saldo ${total} (${ev.assetId} em ${ev.date})`);
+      }
+      a.lots.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : 0)); // PEPS (sort estável)
+      let need = ev.amountCents;
+      const slices = [];
+      for (const lot of a.lots) {
+        if (need <= 0) break;
+        if (lot.grossCents <= 0) continue;
+        const take = Math.min(need, lot.grossCents);
+        const principalPart = take === lot.grossCents
+          ? lot.principalCents
+          : Math.round(lot.principalCents * take / lot.grossCents);
+        const gainCents = take - principalPart;
+        const days = daysBetween(lot.date, ev.date);
+        const tax = taxOnGain(gainCents, days, cfg.taxMode);
+        slices.push({ lotId: lot.id, grossCents: take, principalCents: principalPart, gainCents, days, ...tax });
+        lot.grossCents -= take;
+        lot.principalCents -= principalPart;
+        need -= take;
+      }
+      a.lots = a.lots.filter(l => l.grossCents > 0);
+      const iofCents = slices.reduce((s, x) => s + x.iofCents, 0);
+      const irCents = slices.reduce((s, x) => s + x.irCents, 0);
+      a.redemptions.push({
+        eventId: ev.id, date: ev.date, grossCents: ev.amountCents,
+        iofCents, irCents, taxCents: iofCents + irCents,
+        netCents: ev.amountCents - iofCents - irCents, slices
+      });
+    }
+    a.grossCents = a.lots.reduce((s, l) => s + l.grossCents, 0);
+  }
+
+  const TYPE_RANK = { yield: 0, deposit: 1, withdraw: 2 };
+
+  function sortEvents(events) {
+    return events
+      .map((e, i) => ({ e, i }))
+      .sort((x, y) => (x.e.date < y.e.date ? -1 : x.e.date > y.e.date ? 1 : 0)
+        || (TYPE_RANK[x.e.type] - TYPE_RANK[y.e.type]) || (x.i - y.i))
+      .map(x => x.e);
+  }
+
+  // Reconstrói o estado a partir do livro. assetsCfg = { [assetId]: { taxMode, ... } }. opts.asOf limita a data.
+  function replay(events, assetsCfg, opts) {
+    const cfgOf = (id) => (assetsCfg && assetsCfg[id]) || {};
+    const asOf = opts && opts.asOf;
+    const state = { assets: {} };
+    for (const ev of sortEvents(events)) {
+      validateEvent(ev);
+      if (asOf && ev.date > asOf) break;
+      applyEvent(state, ev, cfgOf);
+    }
+    return state;
+  }
+
+  // Valor bruto, impostos e líquido de cada ativo/lote numa data (como se tudo fosse resgatado nesse dia).
+  function valuation(state, assetsCfg, asOfISO) {
+    const out = { assets: {}, grossCents: 0, taxCents: 0, netCents: 0 };
+    for (const id of Object.keys(state.assets)) {
+      const mode = ((assetsCfg && assetsCfg[id]) || {}).taxMode;
+      const lots = state.assets[id].lots.map(l => {
+        const days = daysBetween(l.date, asOfISO);
+        const gainCents = l.grossCents - l.principalCents;
+        const tax = taxOnGain(gainCents, days, mode);
+        return { id: l.id, date: l.date, days, principalCents: l.principalCents, grossCents: l.grossCents,
+          gainCents, ...tax, netCents: l.grossCents - tax.taxCents };
+      });
+      const sum = (k) => lots.reduce((s, l) => s + l[k], 0);
+      out.assets[id] = { lots, grossCents: sum('grossCents'), taxCents: sum('taxCents'), netCents: sum('netCents') };
+      out.grossCents += out.assets[id].grossCents;
+      out.taxCents += out.assets[id].taxCents;
+      out.netCents += out.assets[id].netCents;
+    }
+    return out;
+  }
+
+  // Rendimento bruto do dia, em centavos, para o ativo inteiro (teto tipo PicPay incluso).
+  function dailyYieldCents(cfg, balanceCents, cdiAnnualPct) {
+    const r = assetDailyGainAndRates({
+      balance: balanceCents / 100, rateType: cfg.rateType, rateValue: cfg.rateValue,
+      capAmount: cfg.capAmount, excessRateValue: cfg.excessRateValue, irRate: 0
+    }, cdiAnnualPct, false);
+    return Math.round(r.dailyGain * 100);
+  }
+
+  // Gera os eventos de rendimento dos dias úteis pendentes (D > último rendimento e D < untilISO).
+  // Cada evento grava a taxa usada naquele dia; eventos antigos nunca são recalculados.
+  // opts: { untilISO, cdiAnnualPct (ou cdiOf(dateISO)) }
+  function accrueLedger(events, assetsCfg, opts) {
+    const cfgOf = (id) => (assetsCfg && assetsCfg[id]) || {};
+    const state = replay(events, assetsCfg);
+    const out = events.slice();
+    const existing = new Set(events.map(e => e.id));
+    const ids = Object.keys(state.assets).filter(id => state.assets[id].grossCents > 0);
+
+    const lastDate = {};
+    for (const id of ids) {
+      let last = null;
+      for (const e of events) {
+        if (e.assetId !== id) continue;
+        if (!last || e.date > last) last = e.date;
+      }
+      lastDate[id] = last;
+    }
+
+    const dayList = new Set();
+    for (const id of ids) {
+      for (const d of pendingBusinessDays(lastDate[id], opts.untilISO)) dayList.add(d);
+    }
+    for (const day of Array.from(dayList).sort()) {
+      for (const id of ids) {
+        if (day <= lastDate[id]) continue;
+        const evId = `y-${id}-${day}`;
+        if (existing.has(evId)) continue;
+        const cfg = cfgOf(id);
+        const cdi = typeof opts.cdiOf === 'function' ? opts.cdiOf(day) : opts.cdiAnnualPct;
+        const amountCents = dailyYieldCents(cfg, state.assets[id].grossCents, cdi);
+        if (amountCents <= 0) continue;
+        const ev = {
+          id: evId, assetId: id, date: day, type: 'yield', amountCents, source: 'accrual',
+          rate: {
+            cdiAnnualPct: cdi, rateType: cfg.rateType || 'cdi', rateValue: cfg.rateValue,
+            capCents: cfg.capAmount ? toCents(cfg.capAmount) : 0, excessRateValue: cfg.excessRateValue
+          }
+        };
+        applyEvent(state, ev, cfgOf);
+        out.push(ev);
+        existing.add(evId);
+      }
+    }
+    return out;
+  }
+
+  // Aporte líquido mensal (aportes − resgates) por mês de calendário na janela de até 6 meses (mês atual incluso).
+  // Usa o MENOR entre média e mediana, nunca abaixo de zero: um resgate grande seguido do reaporte do mesmo
+  // dinheiro não infla a projeção, e a projeção automática nunca fica negativa.
+  function monthlyNetContribution(events, todayISO, opts) {
+    const windowMonths = (opts && opts.windowMonths) || 6;
+    const minMonths = (opts && opts.minMonths) || 2;
+    const curMi = monthIndex(todayISO);
+    const nets = {};
+    let firstMi = null;
+    for (const e of events) {
+      if (e.type !== 'deposit' && e.type !== 'withdraw') continue;
+      const mi = monthIndex(e.date);
+      if (mi === null || mi > curMi) continue;
+      nets[mi] = (nets[mi] || 0) + (e.type === 'deposit' ? e.amountCents : -e.amountCents);
+      if (e.type === 'deposit' && (firstMi === null || mi < firstMi)) firstMi = mi;
+    }
+    if (firstMi === null) return { source: 'none', monthsCovered: 0, monthlyNetCents: 0, meanCents: 0, medianCents: 0, series: [] };
+
+    const monthsCovered = Math.max(1, Math.min(windowMonths, curMi - firstMi + 1));
+    const series = [];
+    for (let k = 0; k < monthsCovered; k++) series.push(nets[curMi - k] || 0);
+    const meanCents = Math.floor(series.reduce((s, v) => s + v, 0) / monthsCovered);
+    const sorted = series.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    const medianCents = sorted.length % 2 ? sorted[mid] : Math.floor((sorted[mid - 1] + sorted[mid]) / 2);
+    const base = { monthsCovered, meanCents, medianCents, series };
+    if (monthsCovered < minMonths) return { ...base, source: 'short', monthlyNetCents: 0 };
+    return { ...base, source: 'history', monthlyNetCents: Math.max(0, Math.min(meanCents, medianCents)) };
+  }
+
+  // Prazo até a meta, em dias úteis, simulando dia a dia. Aporte mensal entra no 1º dia útil de cada mês
+  // posterior ao atual. Chamado de novo a cada +1 d.u., o prazo acompanha o saldo atualizado.
+  // p: { balanceCents, goalCents, monthlyNetCents, effectiveDailyRate, todayISO, maxYears }
+  function estimateGoalETA(p) {
+    const goal = p.goalCents, rate = p.effectiveDailyRate || 0, monthly = p.monthlyNetCents || 0;
+    let bal = p.balanceCents;
+    if (bal >= goal) return { reached: true, businessDays: 0, calendarDays: 0, dateISO: p.todayISO };
+    if (rate <= 0 && monthly <= 0) return { reached: false };
+
+    const maxDays = Math.round((p.maxYears || 50) * 366);
+    const startMi = monthIndex(p.todayISO);
+    let lastMi = startMi;
+    let bd = 0;
+    let day = p.todayISO;
+    for (let i = 1; i <= maxDays; i++) {
+      day = addDaysISO(p.todayISO, i);
+      if (!isBusinessDay(day)) continue;
+      bd++;
+      bal += Math.round(bal * rate);
+      const mi = monthIndex(day);
+      if (mi !== lastMi) {
+        lastMi = mi;
+        bal += monthly;
+      }
+      if (bal >= goal) return { reached: true, businessDays: bd, calendarDays: i, dateISO: day };
+    }
+    return { reached: false };
+  }
+
+  // Lote de abertura para migrar um saldo antigo: principal = saldo, então nenhum ganho acumulado é inventado.
+  // A data define a faixa de IR dos ganhos futuros; a mais recente é a mais conservadora.
+  function openingEvent(assetId, balanceCents, dateISO) {
+    return validateEvent({
+      id: `open-${assetId}`, assetId, date: dateISO, type: 'deposit',
+      amountCents: balanceCents, kind: 'opening', source: 'migration'
+    });
+  }
+
   return {
     parseISO, addDaysISO, easterSunday, holidaysOf, isBusinessDay,
     pendingBusinessDays, nextBusinessDay,
     assetDailyGainAndRates, accrueBusinessDays,
-    contributionTrend, round2
+    contributionTrend, round2,
+    // motor v2
+    toCents, fromCents, iofPct, irPerMille, daysBetween, taxOnGain, allocateProRata,
+    appendEvent, sortEvents, replay, valuation, dailyYieldCents, accrueLedger,
+    monthlyNetContribution, estimateGoalETA, openingEvent
   };
 });
