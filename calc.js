@@ -158,18 +158,16 @@
     return round2(total);
   }
 
-  // ---------- Tendência de aportes (média líquida real sem inflação) ----------
-  const WINDOW_MONTHS = 6;
+  // ---------- Tendência de aportes (média líquida real, janela de 12 meses) ----------
+  const WINDOW_MONTHS = 12;
 
   function monthIndex(iso) {
     const p = parseISO(iso);
     return p ? p.y * 12 + (p.m - 1) : null;
   }
 
-  // Calcula a média mensal líquida (+aportes - resgates) na janela de até 6 meses (mês atual incluso).
-  // Evita inflação de dois jeitos:
-  // 1) Resgate + reaporte no mesmo período se compensam no saldo líquido mensal (piso 0).
-  // 2) Com menos de 2 meses de histórico, não chuta hábito de aporte mensal; usa plano se houver.
+  // Calcula a média mensal líquida (+aportes - resgates) na janela de até 12 meses (mês atual incluso).
+  // Mantém aportes reais sem corte para baixo e desconta resgates dentro da mesma janela (piso 0).
   function contributionTrend(transactions, planSum, todayISO) {
     const txs = Array.isArray(transactions) ? transactions : [];
     const curMi = monthIndex(todayISO);
@@ -445,9 +443,9 @@
     return out;
   }
 
-  // Média mensal líquida sem inflação (janela até 6 meses, piso 0, sem cortar à toa com min(média, mediana)).
+  // Média mensal líquida na janela de até 12 meses (piso 0).
   function monthlyNetContribution(events, todayISO, opts) {
-    const windowMonths = (opts && opts.windowMonths) || 6;
+    const windowMonths = (opts && opts.windowMonths) || 12;
     const minMonths = (opts && opts.minMonths) || 2;
     const curMi = monthIndex(todayISO);
     const nets = {};
