@@ -804,8 +804,8 @@
             <span class="flex items-center gap-1.5"><i class="w-3.5 h-[2px] bg-emerald-300 inline-block rounded" aria-hidden="true"></i> Tendência</span>
             <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-ink-muted inline-block" aria-hidden="true"></i> Investido</span>
             <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-white/70 inline-block" aria-hidden="true"></i> Meta</span>
-            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-emerald-500/60 inline-block rounded-sm" aria-hidden="true"></i> Aportes</span>
-            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-white/25 inline-block rounded-sm" aria-hidden="true"></i> Retiradas</span>
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-emerald-500/60 inline-block rounded-sm" aria-hidden="true"></i> Líquido (+)</span>
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-rose-400/75 inline-block rounded-sm" aria-hidden="true"></i> Líquido (−)</span>
           </div>
 
           <div class="flex flex-col gap-2">
@@ -1619,6 +1619,32 @@
       return { ...t, sourceLabel };
     }
 
+    // Constrói a série mensal real dos últimos 12 meses (aportes - resgates por mês, em R$)
+    function buildReal12mSeries(todayISO) {
+      const events = state.transactions.map(tx => ({
+        type: tx.type === 'withdraw' ? 'withdraw' : 'deposit',
+        date: tx.date,
+        amountCents: PatrimonioCalc.toCents(tx.amount || 0)
+      }));
+      const res = PatrimonioCalc.monthlyNetContribution(events, todayISO, { windowMonths: 12, minMonths: 1 });
+      if (!res || !Array.isArray(res.series) || !res.series.length) return [];
+
+      // res.series vem do mês atual (índice 0) para trás; invertemos para ordem cronológica
+      const chronoCents = res.series.slice().reverse();
+      const baseDate = PatrimonioCalc.parseISO(todayISO) || { y: 2026, m: 12, d: 1 };
+      const startIndex = baseDate.y * 12 + (baseDate.m - 1) - (chronoCents.length - 1);
+
+      return chronoCents.map((cents, idx) => {
+        const absIdx = startIndex + idx;
+        const y = Math.floor(absIdx / 12);
+        const m = (absIdx % 12) + 1;
+        return {
+          label: `${String(m).padStart(2, '0')}/${String(y).slice(-2)}`,
+          netValue: PatrimonioCalc.fromCents(cents)
+        };
+      });
+    }
+
     function renderAll() {
       renderHeaderAndTabs();
       renderSummary();
@@ -2076,19 +2102,18 @@
       const labels = ['Hoje'];
       const totalSeries = [investedLine];
       const investedSeries = [investedLine];
-      const depositBars = [0];
-      const withdrawBars = [0];
+      const real12m = buildReal12mSeries(localISODate());
+      const barSeries = [0];
+      const barIsReal = [false];
       const snaps = {};
 
       const target = pickPrimaryTargetAsset(simAssets);
       const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
 
       const effectiveMonthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
-      const monthlyWithdrawFlow = 0;
 
       for (let m = 1; m <= maxM; m++) {
-        let monthDeposit = effectiveMonthlyFlow;
-        let monthWithdraw = monthlyWithdrawFlow;
+        let monthFlow = effectiveMonthlyFlow;
 
         simAssets.forEach(a => {
           const r = getAssetDailyGainAndRates(a);
@@ -2102,7 +2127,7 @@
           if (fixedTarget && a.id === fixedTarget.id && state.simFgtsMonthly > 0) {
             a.balance += state.simFgtsMonthly;
             investedLine += state.simFgtsMonthly;
-            monthDeposit += state.simFgtsMonthly;
+            monthFlow += state.simFgtsMonthly;
           }
         });
 
@@ -2110,8 +2135,16 @@
         labels.push(m % 12 === 0 ? `${m / 12}a` : `M${m}`);
         totalSeries.push(sum);
         investedSeries.push(investedLine);
-        depositBars.push(monthDeposit);
-        withdrawBars.push(monthWithdraw);
+
+        // Nos primeiros meses disponíveis da janela de 12m, usa o líquido real (aportes - resgates, podendo ser negativo)
+        const realIdx = m - 1;
+        if (realIdx < real12m.length) {
+          barSeries.push(real12m[realIdx].netValue);
+          barIsReal.push(true);
+        } else {
+          barSeries.push(monthFlow);
+          barIsReal.push(false);
+        }
 
         if ([6, 12, 36, 60].includes(m)) {
           snaps[m] = { total: sum, invested: investedLine };
@@ -2121,8 +2154,8 @@
       const hLabels = labels.slice(0, horizonMonths + 1);
       const hTotal = totalSeries.slice(0, horizonMonths + 1);
       const hInvested = investedSeries.slice(0, horizonMonths + 1);
-      const hDeposits = depositBars.slice(0, horizonMonths + 1);
-      const hWithdraws = withdrawBars.slice(0, horizonMonths + 1);
+      const hBars = barSeries.slice(0, horizonMonths + 1);
+      const hBarReal = barIsReal.slice(0, horizonMonths + 1);
 
       const finalVal = hTotal[hTotal.length - 1];
       const finalInv = hInvested[hInvested.length - 1];
@@ -2131,7 +2164,7 @@
       document.getElementById('proj-total-val').textContent = formatBRL(finalVal);
       document.getElementById('proj-interest-val').textContent = `Juros: +${formatBRL(Math.max(0, finalVal - finalInv))}`;
 
-      drawCombinedChart(hLabels, hTotal, hInvested, hDeposits, hWithdraws, goal);
+      drawCombinedChart(hLabels, hTotal, hInvested, hBars, hBarReal, goal);
 
       const rows = [
         { m: 6, label: '6 Meses' },
@@ -2152,7 +2185,7 @@
       }).join('');
     }
 
-    function drawCombinedChart(labels, totalSeries, investedSeries, depositBars, withdrawBars, goalTarget) {
+    function drawCombinedChart(labels, totalSeries, investedSeries, barValues, barIsReal, goalTarget) {
       const svgEl = document.getElementById('growth-svg');
       const W = Math.max(300, Math.round(svgEl.clientWidth || 800));
       const H = Math.max(200, Math.round(svgEl.clientHeight || 250));
@@ -2162,14 +2195,19 @@
       const padL = 58, padR = 16, padT = 16, padB = 30;
       const pW = W - padL - padR;
       const pH = H - padT - padB;
-      const baseY = padT + pH;
+
+      const hasNegativeBar = barValues.some(v => v < 0);
+      const barZoneH = pH * 0.28;
+      const zeroLineY = hasNegativeBar ? (padT + pH - barZoneH * 0.55) : (padT + pH);
+      const lineAreaBottomY = hasNegativeBar ? (zeroLineY - barZoneH * 0.45) : (padT + pH);
+      const lineAreaH = Math.max(40, lineAreaBottomY - padT);
 
       const hitEl = document.getElementById('chart-hit');
       hitEl.setAttribute('width', pW);
       hitEl.setAttribute('height', pH);
       const hoverLineEl = document.getElementById('hover-line');
       hoverLineEl.setAttribute('y1', padT);
-      hoverLineEl.setAttribute('y2', baseY);
+      hoverLineEl.setAttribute('y2', padT + pH);
       document.getElementById('goal-line').setAttribute('x2', W - padR);
       document.getElementById('goal-line-label').setAttribute('x', W - padR - 2);
 
@@ -2177,12 +2215,12 @@
       const maxV = Math.max(...totalSeries, 100) * 1.04;
       const span = Math.max(1, maxV - minV);
 
-      const maxFlow = Math.max(...depositBars, ...withdrawBars, 1);
-      const maxBarHeight = pH * 0.24;
+      const maxAbsFlow = Math.max(...barValues.map(v => Math.abs(v)), 1);
+      const maxBarHalfH = hasNegativeBar ? (barZoneH * 0.48) : barZoneH;
 
       const n = totalSeries.length;
       const getX = i => padL + (i / Math.max(1, n - 1)) * pW;
-      const getY = v => padT + pH - ((v - minV) / span) * pH;
+      const getY = v => padT + lineAreaH - ((v - minV) / span) * lineAreaH;
 
       let grid = '';
       for (let i = 0; i <= 3; i++) {
@@ -2191,6 +2229,10 @@
         const txt = val >= 1000 ? `R$${(val / 1000).toFixed(0)}k` : `R$${val.toFixed(0)}`;
         grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,${i === 0 ? 0.1 : 0.05})" />
                  <text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="#8a9599" font-size="11" style="font-variant-numeric: tabular-nums">${txt}</text>`;
+      }
+
+      if (hasNegativeBar) {
+        grid += `<line x1="${padL}" y1="${zeroLineY.toFixed(1)}" x2="${W - padR}" y2="${zeroLineY.toFixed(1)}" stroke="rgba(255,255,255,0.16)" stroke-dasharray="2 2" />`;
       }
 
       const tickCount = Math.min(6, labels.length);
@@ -2221,19 +2263,21 @@
       }
 
       const stepW = pW / Math.max(1, n);
-      const barW = Math.max(2, Math.min(10, stepW * 0.55));
+      const barW = Math.max(2.5, Math.min(11, stepW * 0.56));
       let barsSvg = '';
 
       for (let i = 1; i < n; i++) {
+        const val = barValues[i] || 0;
+        if (Math.abs(val) < 0.01) continue;
         const cx = getX(i);
-        const depH = (depositBars[i] / maxFlow) * maxBarHeight;
-        const wdrH = (withdrawBars[i] / maxFlow) * maxBarHeight;
+        const h = Math.max(1.5, (Math.abs(val) / maxAbsFlow) * maxBarHalfH);
 
-        if (depH > 0.5) {
-          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - depH).toFixed(1)}" width="${barW.toFixed(1)}" height="${depH.toFixed(1)}" rx="1.5" fill="#10b981" fill-opacity="0.4" />`;
-        }
-        if (wdrH > 0.5) {
-          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - wdrH).toFixed(1)}" width="${barW.toFixed(1)}" height="${wdrH.toFixed(1)}" rx="1.5" fill="#ffffff" fill-opacity="0.22" />`;
+        if (val < 0) {
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${zeroLineY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#fb7185" fill-opacity="0.82" />`;
+        } else {
+          const fill = barIsReal[i] ? '#34d399' : '#10b981';
+          const opacity = barIsReal[i] ? '0.65' : '0.32';
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(zeroLineY - h).toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${fill}" fill-opacity="${opacity}" />`;
         }
       }
       document.getElementById('chart-bars').innerHTML = barsSvg;
@@ -2249,7 +2293,7 @@
       totalEl.classList.add('line-animated');
 
       document.getElementById('chart-invested').setAttribute('d', `M ${iPts.join(' L ')}`);
-      document.getElementById('chart-area').setAttribute('d', `${dTotal} L ${getX(n - 1).toFixed(1)},${baseY} L ${padL},${baseY} Z`);
+      document.getElementById('chart-area').setAttribute('d', `${dTotal} L ${getX(n - 1).toFixed(1)},${lineAreaBottomY.toFixed(1)} L ${padL},${lineAreaBottomY.toFixed(1)} Z`);
 
       currentSimData = totalSeries.map((v, i) => ({
         x: getX(i),
@@ -2257,8 +2301,8 @@
         label: labels[i],
         total: v,
         invested: investedSeries[i],
-        deposit: depositBars[i] || 0,
-        withdraw: withdrawBars[i] || 0
+        netFlow: barValues[i] || 0,
+        isRealFlow: Boolean(barIsReal[i])
       }));
     }
 
@@ -2749,9 +2793,12 @@
       dot.setAttribute('cy', best.y);
       dot.classList.remove('hidden');
 
-      const flowNote = best.withdraw > 0
-        ? ` • Retirada ${formatBRL(best.withdraw)}`
-        : (best.deposit > 0 ? ` • Aporte ${formatBRL(best.deposit)}` : '');
+      let flowNote = '';
+      if (Math.abs(best.netFlow) > 0.005) {
+        const tag = best.isRealFlow ? 'Líq. real' : 'Fluxo proj.';
+        const sign = best.netFlow > 0 ? '+' : '−';
+        flowNote = ` • ${tag} ${sign}${formatBRL(Math.abs(best.netFlow))}`;
+      }
 
       document.getElementById('chart-readout').innerHTML =
         `<strong class="text-white">${best.label}</strong> • Tendência <span class="sensitive-val text-emerald-300 font-semibold">${formatBRL(best.total)}</span> • Investido <span class="sensitive-val text-ink-soft">${formatBRL(best.invested)}</span><span class="sensitive-val">${flowNote}</span>`;
