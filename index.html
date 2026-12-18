@@ -1663,6 +1663,7 @@
         date: dateISO,
         type: type === 'withdraw' ? 'withdraw' : 'deposit',
         amountCents,
+        createdAt: Date.now(),
         taxMode: getAssetTaxMode(asset),
         source: 'manual'
       };
