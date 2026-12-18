@@ -1708,8 +1708,12 @@
       currentUid = uid;
       historyFilter = 'all';
 
+      const previousLastAccrual = state.lastAccrual;
+      const previousEventCount = (state.ledgerEvents || []).length;
       const migrated = initializeLedgerForLegacyState();
       rebuildLedgerThroughToday();
+      const accruedOnUnlock = state.autoAccrual !== false && state.lastAccrual !== previousLastAccrual;
+      const ledgerChangedOnUnlock = (state.ledgerEvents || []).length !== previousEventCount;
       renderAll();
 
       if (window._fb.unsub) window._fb.unsub();
@@ -1718,11 +1722,12 @@
         const remote = snap.data() || {};
         const remoteRevision = Math.max(0, Math.floor(finiteOr(remote.revision, 0)));
         const remoteUpdatedAt = Math.max(0, finiteOr(remote.updatedAt, 0));
-        if (remoteRevision === lastPersistedRevision && remoteUpdatedAt === lastPersistedUpdatedAt) return;
+        if (remoteRevision < lastPersistedRevision
+          || (remoteRevision === lastPersistedRevision && remoteUpdatedAt <= lastPersistedUpdatedAt)) return;
 
-        if (hasUnpersistedChanges || saveSequence > 0 && remoteRevision < lastPersistedRevision) {
+        if (hasUnpersistedChanges) {
           remoteConflict = true;
-          showToast('Outra sessão alterou a carteira. Suas alterações locais foram preservadas; sincronize antes de continuar.');
+          showToast('Outra sessão alterou a carteira. Suas alterações locais foram preservadas; recarregue para sincronizar.');
           return;
         }
 
@@ -1732,7 +1737,11 @@
         rebuildLedgerThroughToday();
         renderAll();
       });
-      if (migrated) saveToCloud('Carteira migrada para o novo histórico financeiro');
+      if (migrated || accruedOnUnlock || ledgerChangedOnUnlock) {
+        saveToCloud(migrated
+          ? 'Carteira migrada para o novo histórico financeiro'
+          : 'Rendimentos atualizados');
+      }
 
       document.body.classList.remove('app-locked');
       document.getElementById('app-shell').inert = false;
