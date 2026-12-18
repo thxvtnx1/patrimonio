@@ -113,6 +113,18 @@ test('3 meses de aportes → média mensal', () => {
   assert.equal(t.source, 'history');
 });
 
+test('Mediana de aportes evita projeção inflada por resgate e reaporte pontual', () => {
+  const txs = [
+    D('2026-06-10', 100000),
+    D('2026-06-11', 450000, 'withdraw'),
+    D('2026-07-10', 500000)
+  ];
+  const t = C.contributionTrend(txs, 0, '2026-12-15');
+  assert.equal(t.monthsCovered, 6);
+  assert.ok(t.avgMonthlyNet > 0);
+  assert.equal(t.medianMonthlyNet, 0);
+});
+
 test('Janela de 6 meses ignora aporte antigo', () => {
   const t = C.contributionTrend([D('2026-01-10', 6000), D('2026-12-05', 500)], 0, '2026-12-15');
   assert.equal(t.monthsCovered, 6);
@@ -349,6 +361,16 @@ test('v2: lote de abertura não inventa ganho', () => {
   assert.equal(C.valuation(C.replay([ev], {}), {}, '2026-12-20').taxCents, 0);
 });
 
+
+test('v2: ordem dos movimentos no mesmo dia respeita createdAt', () => {
+  const cfg = { x: { taxMode: 'exempt' } };
+  const ev = [
+    dep('opening', 'x', '2026-12-01', 1000),
+    { id: 'w-before', assetId: 'x', date: '2026-12-02', type: 'withdraw', amountCents: 1200, createdAt: 1000 },
+    { id: 'd-after', assetId: 'x', date: '2026-12-02', type: 'deposit', amountCents: 500, createdAt: 2000 }
+  ];
+  assert.throws(() => C.replay(ev, cfg), /maior que o saldo/);
+});
 
 test('v2: estorno imutável remove o evento original e recalcula o livro', () => {
   const base = [
