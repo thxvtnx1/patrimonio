@@ -54,10 +54,11 @@ test('100% do CDI bruto', () => {
   near(r.dailyGain, 1000 * (Math.pow(1.1465, 1 / 252) - 1));
 });
 
-test('Líquido aplica (1 - IR)', () => {
-  const g = C.assetDailyGainAndRates({ balance: 1000, rateType: 'cdi', rateValue: 100, irRate: 0.2 }, 14.65, false).dailyGain;
-  const n = C.assetDailyGainAndRates({ balance: 1000, rateType: 'cdi', rateValue: 100, irRate: 0.2 }, 14.65, true).dailyGain;
-  near(n, g * 0.8);
+test('Rendimento diário permanece bruto; IR não é descontado diariamente', () => {
+  const asset = { balance: 1000, rateType: 'cdi', rateValue: 100, irRate: 0.2 };
+  const gross = C.assetDailyGainAndRates(asset, 14.65).dailyGain;
+  const legacyNetFlag = C.assetDailyGainAndRates(asset, 14.65, true).dailyGain;
+  near(legacyNetFlag, gross);
 });
 
 test('Teto: até o teto a 121%, excedente a 100%', () => {
@@ -301,6 +302,7 @@ test('v2: aporte líquido — resgate grande seguido de reaporte não infla a m�
   const t = C.monthlyNetContribution(ev, '2026-12-15');
   assert.equal(t.monthlyNetCents, 0);
   assert.ok(t.meanCents > 0 && t.medianCents === 0);
+  assert.equal(t.monthlyNetCents, 0);
 });
 
 test('v2: aporte líquido — rotina estável vira a própria média', () => {
@@ -319,6 +321,7 @@ test('v2: aporte líquido — histórico curto e sem aportes', () => {
   assert.equal(C.monthlyNetContribution([mes(2026, 12, 'deposit', 800000)], '2026-12-15').source, 'short');
   assert.equal(C.monthlyNetContribution([mes(2026, 12, 'deposit', 800000)], '2026-12-15').monthlyNetCents, 0);
   assert.equal(C.monthlyNetContribution([], '2026-12-15').source, 'none');
+  assert.equal(C.monthlyNetContribution([], '2026-12-15').medianCents, 0);
 });
 
 test('v2: prazo da meta — só rendimento', () => {
