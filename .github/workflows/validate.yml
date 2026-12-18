@@ -1,0 +1,24 @@
+name: Validate financial calculations
+
+on:
+  push:
+    branches:
+      - fix/financial-ledger-reliability
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  calculations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check
+        run: node --check calc.js
+      - name: Run calculation tests
+        run: node calc.test.js
