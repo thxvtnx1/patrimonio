@@ -1896,7 +1896,12 @@
 
     function computeHistoricalContributionTrend() {
       const planSum = state.assets.reduce((s, a) => s + (a.monthlyPlan || 0), 0);
-      const t = PatrimonioCalc.contributionTrend(state.transactions, planSum, localISODate());
+      // Movimentações legadas continuam no extrato, mas não entram nas projeções:
+      // seus valores já foram consolidados no saldo inicial durante a migração.
+      const projectionTransactions = state.transactions.filter(t =>
+        t && t.ledgerEventId && t.excludeFromContribution !== true
+      );
+      const t = PatrimonioCalc.contributionTrend(projectionTransactions, planSum, localISODate());
 
       let sourceLabel;
       if (t.source === 'history') {
@@ -2698,7 +2703,8 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
         date: dateStr || localISODate(),
         note: String(note || '').trim(),
         ledgerEventId,
-        reversed: false
+        reversed: false,
+        excludeFromContribution: ['Saldo de abertura', 'Saldo inicial', 'Ajuste de saldo'].includes(String(note || '').trim())
       });
     }
 
