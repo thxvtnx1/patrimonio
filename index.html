@@ -1213,7 +1213,7 @@
 
     function createEmptyWallet(name = 'Minha Carteira', mode = 'clean') {
       return {
-        walletName: name,
+        walletName: String(name || 'Minha Carteira').slice(0, 28),
         cdiAnnual: 14.65,
         netMode: true,
         goalTarget: 50000,
@@ -1463,11 +1463,11 @@
               id: safeId(a.id, `asset-${idx}-${Date.now()}`),
               institution,
               name: String(a.name || 'Investimento').slice(0, 60),
-              balance: finiteOr(a.balance, 0),
+              balance: Math.max(0, finiteOr(a.balance, 0)),
               rateType: rType,
-              rateValue: finiteOr(a.rateValue ?? 100, 100),
-              capAmount: finiteOr(a.capAmount, 0),
-              excessRateValue: finiteOr(a.excessRateValue ?? 100, 100),
+              rateValue: Math.max(0, Math.min(1000, finiteOr(a.rateValue ?? 100, 100))),
+              capAmount: Math.max(0, finiteOr(a.capAmount, 0)),
+              excessRateValue: Math.max(0, Math.min(1000, finiteOr(a.excessRateValue ?? 100, 100))),
               irRate: finiteOr(a.irRate ?? 0.15, 0.15),
               taxMode: ['exempt', 'regressive', 'net_reported'].includes(a.taxMode)
                 ? a.taxMode
@@ -1502,7 +1502,7 @@
         ...base,
         ...remote,
         walletName,
-        cdiAnnual: finiteOr(remote.cdiAnnual, base.cdiAnnual),
+        cdiAnnual: Math.max(0, Math.min(1000, finiteOr(remote.cdiAnnual, base.cdiAnnual))),
         netMode: remote.netMode !== false,
         goalTarget: finiteOr(remote.goalTarget, base.goalTarget),
         horizonYears: [1, 2, 5, 10].includes(Number(remote.horizonYears)) ? Number(remote.horizonYears) : base.horizonYears,
@@ -1823,7 +1823,13 @@
       state.updatedAt = Date.now();
       const saveToken = ++saveSequence;
       const snapshot = JSON.parse(JSON.stringify(state));
+      const snapshotJson = JSON.stringify(snapshot);
+      const snapshotBytes = new TextEncoder().encode(snapshotJson).length;
       hasUnpersistedChanges = true;
+      if (snapshotBytes > 900 * 1024 || (snapshot.ledgerEvents || []).length > 5000) {
+        showToast('A carteira se aproximou do limite de armazenamento do Firestore. Faça um backup e migre o livro de eventos para armazenamento separado antes de continuar.');
+        return Promise.resolve(false);
+      }
       if (toastMsg) showToast(toastMsg);
 
       const operation = saveQueue.then(async () => {
@@ -2900,7 +2906,7 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
         const newAsset = {
           id: `${slug}-${Date.now().toString(36)}`, institution: inst, name, balance: 0,
           rateType: rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
-          rateValue: rate,
+          rateValue: Math.min(1000, rate),
           capAmount: rateType !== 'fixed_annual' && Number.isFinite(cap) && cap > 0 ? cap : 0,
           excessRateValue: Number.isFinite(exc) && exc >= 0 ? exc : 100,
           irRate: taxMode === 'exempt' ? 0 : 0.15, taxMode, monthlyPlan: 0, color
@@ -2947,7 +2953,7 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
         if (name) a.name = name;
         if (color) a.color = color;
         a.rateType = rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi';
-        a.rateValue = rate;
+        a.rateValue = Math.min(1000, rate);
         a.capAmount = a.rateType !== 'fixed_annual' && Number.isFinite(cap) && cap > 0 ? cap : 0;
         a.excessRateValue = Number.isFinite(exc) && exc >= 0 ? exc : 100;
         a.taxMode = taxMode;
