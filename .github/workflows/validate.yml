@@ -18,7 +18,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Syntax check
+      - name: Syntax check calculation engine
         run: node --check calc.js
+      - name: Syntax check inline application scripts
+        run: node scripts/check-inline-scripts.cjs
       - name: Run calculation tests
         run: node calc.test.js
