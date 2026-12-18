@@ -1425,6 +1425,10 @@
           state = createEmptyWallet(init.name, init.mode);
           await window._fb.setDoc(docRef, state);
         }
+        lastPersistedRevision = Math.max(0, Math.floor(finiteOr(state.revision, 0)));
+        lastPersistedUpdatedAt = Math.max(0, finiteOr(state.updatedAt, 0));
+        hasUnpersistedChanges = false;
+        remoteConflict = false;
         pendingWalletInit = null;
         finishUnlock(user.uid, docRef);
       } catch (err) {
@@ -1687,18 +1691,31 @@
       currentUid = uid;
       historyFilter = 'all';
 
-      accrueToToday();
+      const migrated = initializeLedgerForLegacyState();
+      rebuildLedgerThroughToday();
       renderAll();
 
       if (window._fb.unsub) window._fb.unsub();
       window._fb.unsub = window._fb.onSnapshot(docRef, (snap) => {
         if (!snap.exists() || isRemoteSyncing) return;
-        const remote = snap.data();
-        if (remote.updatedAt && remote.updatedAt !== state.updatedAt) {
-          state = mergeStateWithDefaults(remote);
-          renderAll();
+        const remote = snap.data() || {};
+        const remoteRevision = Math.max(0, Math.floor(finiteOr(remote.revision, 0)));
+        const remoteUpdatedAt = Math.max(0, finiteOr(remote.updatedAt, 0));
+        if (remoteRevision === lastPersistedRevision && remoteUpdatedAt === lastPersistedUpdatedAt) return;
+
+        if (hasUnpersistedChanges || saveSequence > 0 && remoteRevision < lastPersistedRevision) {
+          remoteConflict = true;
+          showToast('Outra sessão alterou a carteira. Suas alterações locais foram preservadas; sincronize antes de continuar.');
+          return;
         }
+
+        state = mergeStateWithDefaults(remote);
+        lastPersistedRevision = state.revision;
+        lastPersistedUpdatedAt = state.updatedAt;
+        rebuildLedgerThroughToday();
+        renderAll();
       });
+      if (migrated) saveToCloud('Carteira migrada para o novo histórico financeiro');
 
       document.body.classList.remove('app-locked');
       document.getElementById('app-shell').inert = false;
@@ -1724,6 +1741,9 @@
         window._fb.unsub = null;
       }
       currentUid = null;
+      saveSequence++;
+      hasUnpersistedChanges = false;
+      remoteConflict = false;
       state = createEmptyWallet('Minha Carteira', 'clean');
       renderAll();
 
@@ -1750,40 +1770,92 @@
       const C = PatrimonioCalc;
       const today = localISODate();
       const yesterday = C.addDaysISO(today, -1);
-      if (!C.parseISO(state.lastAccrual)) state.lastAccrual = yesterday;
+      if (!C.parseISO(state.lastAccrual)) state.lastAccrual = state.ledgerBaseDate || yesterday;
       if (state.lastAccrual >= yesterday) return;
 
-      const days = C.pendingBusinessDays(state.lastAccrual, today);
-      let gain = 0;
-      if (days.length && state.assets.length) {
-        gain = C.accrueBusinessDays(state.assets, days.length, state.cdiAnnual, state.netMode);
-      }
-      state.lastAccrual = yesterday;
-      renderAll();
-      const msg = days.length && state.assets.length
-        ? `Rendimento de ${days.length} ${days.length === 1 ? 'dia útil' : 'dias úteis'}: +${formatBRL(gain)}`
-        : null;
-      saveToCloud(msg);
-    }
-
-    async function saveToCloud(toastMsg = null) {
-      if (!currentUid || !window._fb?.db) return;
-      state.updatedAt = Date.now();
-      if (toastMsg) showToast(toastMsg);
-
+      const before = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
       try {
-        isRemoteSyncing = true;
-        const dot = document.getElementById('cloud-dot');
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0 sync-pulse';
-        const docRef = window._fb.doc(window._fb.db, 'wallets', currentUid);
-        await window._fb.setDoc(docRef, state);
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        rebuildLedgerThroughToday();
       } catch (err) {
         console.error(err);
-        showToast('Falha ao sincronizar');
-      } finally {
-        isRemoteSyncing = false;
+        showToast('Não foi possível atualizar os rendimentos. Nenhum saldo foi alterado.');
+        return;
       }
+      const after = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
+      const gain = Math.max(0, after - before);
+      renderAll();
+      saveToCloud(gain > 0 ? `Rendimento bruto acumulado: +${formatBRL(gain)}` : null);
+    }
+
+    function saveToCloud(toastMsg = null) {
+      if (!currentUid || !window._fb?.db) return Promise.resolve(false);
+      if (remoteConflict) {
+        showToast('Há conflito de sincronização. Recarregue a carteira antes de salvar novamente.');
+        return Promise.resolve(false);
+      }
+
+      state.updatedAt = Date.now();
+      const saveToken = ++saveSequence;
+      const snapshot = JSON.parse(JSON.stringify(state));
+      hasUnpersistedChanges = true;
+      if (toastMsg) showToast(toastMsg);
+
+      const operation = saveQueue.then(async () => {
+        if (saveToken !== saveSequence || remoteConflict) return false;
+        const expectedRevision = lastPersistedRevision;
+        const expectedUpdatedAt = lastPersistedUpdatedAt;
+        const docRef = window._fb.doc(window._fb.db, 'wallets', currentUid);
+        const dot = document.getElementById('cloud-dot');
+
+        try {
+          isRemoteSyncing = true;
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0 sync-pulse';
+          let nextRevision = expectedRevision + 1;
+
+          await window._fb.runTransaction(window._fb.db, async (transaction) => {
+            const snap = await transaction.get(docRef);
+            if (!snap.exists()) {
+              if (expectedRevision !== 0 || expectedUpdatedAt !== 0) throw new Error('WALLET_REVISION_CONFLICT');
+              transaction.set(docRef, { ...snapshot, revision: nextRevision });
+              return;
+            }
+
+            const remote = snap.data() || {};
+            const remoteRevision = Math.max(0, Math.floor(finiteOr(remote.revision, 0)));
+            const remoteUpdatedAt = Math.max(0, finiteOr(remote.updatedAt, 0));
+            if (remoteRevision !== expectedRevision || remoteUpdatedAt !== expectedUpdatedAt) {
+              throw new Error('WALLET_REVISION_CONFLICT');
+            }
+            nextRevision = remoteRevision + 1;
+            transaction.set(docRef, { ...snapshot, revision: nextRevision });
+          });
+
+          lastPersistedRevision = nextRevision;
+          lastPersistedUpdatedAt = snapshot.updatedAt;
+          state.revision = nextRevision;
+          if (saveToken === saveSequence) hasUnpersistedChanges = false;
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          return true;
+        } catch (err) {
+          console.error(err);
+          if (String(err && err.message).includes('WALLET_REVISION_CONFLICT')) {
+            remoteConflict = true;
+            showToast('Carteira alterada em outra sessão. Seus dados locais foram preservados; recarregue antes de sincronizar.');
+          } else {
+            showToast('Falha ao sincronizar. Suas alterações continuam nesta sessão.');
+          }
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+          return false;
+        } finally {
+          isRemoteSyncing = false;
+        }
+      });
+
+      saveQueue = operation.catch((err) => {
+        console.error(err);
+        return false;
+      });
+      return operation;
     }
 
     function getAssetDailyGainAndRates(asset) {
