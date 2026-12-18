@@ -160,8 +160,8 @@
     return round2(total);
   }
 
-  // ---------- Tendência de aportes (média líquida real, janela de 12 meses) ----------
-  const WINDOW_MONTHS = 12;
+  // ---------- Tendência de aportes (mediana líquida, janela móvel de 6 meses) ----------
+  const WINDOW_MONTHS = 6;
 
   function monthIndex(iso) {
     const p = parseISO(iso);
@@ -195,12 +195,13 @@
       avgMonthlyDeposit: 0,
       avgMonthlyWithdraw: 0,
       avgMonthlyNet: 0,
+      medianMonthlyNet: 0,
       source: 'none'
     };
 
     if (deposits.length === 0) {
       const pVal = planSum > 0 ? planSum : 0;
-      return { ...base, avgMonthlyDeposit: pVal, avgMonthlyNet: pVal, source: planSum > 0 ? 'plan' : 'none' };
+      return { ...base, avgMonthlyDeposit: pVal, avgMonthlyNet: pVal, medianMonthlyNet: pVal, source: planSum > 0 ? 'plan' : 'none' };
     }
 
     const firstMi = Math.min(...deposits.map(t => t.mi));
@@ -209,20 +210,33 @@
 
     if (monthsCovered < 2) {
       const pVal = planSum > 0 ? planSum : 0;
-      return { ...base, avgMonthlyDeposit: pVal, avgMonthlyNet: pVal, source: planSum > 0 ? 'plan' : 'short' };
+      return { ...base, avgMonthlyDeposit: pVal, avgMonthlyNet: pVal, medianMonthlyNet: pVal, source: planSum > 0 ? 'plan' : 'short' };
     }
 
     const startMi = curMi - monthsCovered + 1;
     const inWindow = (t) => t.mi >= startMi && t.mi <= curMi;
     const depWindow = deposits.filter(inWindow).reduce((s, t) => s + t.amount, 0);
     const wdrWindow = withdraws.filter(inWindow).reduce((s, t) => s + t.amount, 0);
-    const netMonthly = Math.max(0, (depWindow - wdrWindow) / monthsCovered);
+    const monthlySeries = [];
+    for (let mi = startMi; mi <= curMi; mi++) {
+      const depositsInMonth = deposits.filter(t => t.mi === mi).reduce((sum, t) => sum + t.amount, 0);
+      const withdrawalsInMonth = withdraws.filter(t => t.mi === mi).reduce((sum, t) => sum + t.amount, 0);
+      monthlySeries.push(depositsInMonth - withdrawalsInMonth);
+    }
+    const avgNet = Math.max(0, (depWindow - wdrWindow) / monthsCovered);
+    const sortedNet = monthlySeries.slice().sort((a, b) => a - b);
+    const middle = Math.floor(sortedNet.length / 2);
+    const medianNet = sortedNet.length % 2
+      ? sortedNet[middle]
+      : (sortedNet[middle - 1] + sortedNet[middle]) / 2;
+    const medianMonthlyNet = Math.max(0, medianNet);
 
     return {
       ...base,
       avgMonthlyDeposit: depWindow / monthsCovered,
       avgMonthlyWithdraw: wdrWindow / monthsCovered,
-      avgMonthlyNet: netMonthly,
+      avgMonthlyNet: avgNet,
+      medianMonthlyNet,
       source: 'history'
     };
   }
