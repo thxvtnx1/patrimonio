@@ -1934,13 +1934,17 @@
 
     function renderSummary() {
       let totalBal = 0;
+      let totalGrossBal = 0;
       let totalDaily = 0;
       let totalMonthly = 0;
       let totalAnnual = 0;
+      const ledgerValuation = getLedgerValuation();
 
       state.assets.forEach(a => {
         const info = getAssetDailyGainAndRates(a);
-        totalBal += a.balance;
+        const displayedBalance = getAssetDisplayedBalance(a, ledgerValuation);
+        totalBal += displayedBalance;
+        totalGrossBal += a.balance;
         totalDaily += info.dailyGain;
         totalMonthly += a.balance * info.monthlyRate;
         totalAnnual += a.balance * info.annualRate;
@@ -1952,9 +1956,9 @@
         ? 'Esta carteira está limpa. Cadastre os bancos ou investimentos desejados para começar.'
         : 'Adicione um aporte ou movimentação para ativar o ritmo e a projeção.';
 
-      const dPct = totalBal > 0 ? totalDaily / totalBal : 0;
-      const mPct = totalBal > 0 ? totalMonthly / totalBal : 0;
-      const aPct = totalBal > 0 ? totalAnnual / totalBal : 0;
+      const dPct = totalGrossBal > 0 ? totalDaily / totalGrossBal : 0;
+      const mPct = totalGrossBal > 0 ? totalMonthly / totalGrossBal : 0;
+      const aPct = totalGrossBal > 0 ? totalAnnual / totalGrossBal : 0;
 
       document.getElementById('kpi-day').textContent = `+ ${formatBRL(totalDaily)}`;
       document.getElementById('kpi-day-pct').textContent = `${formatPct(dPct, 3)} d.u.`;
@@ -1967,11 +1971,12 @@
       const circ = 2 * Math.PI * radius;
       let offsetAcc = 0;
 
-      const activeSlices = state.assets.filter(a => a.balance > 0).length;
+      const activeSlices = state.assets.filter(a => getAssetDisplayedBalance(a, ledgerValuation) > 0).length;
       const sliceGap = activeSlices > 1 ? 3 : 0;
 
       document.getElementById('donut-slices').innerHTML = state.assets.map(a => {
-        const frac = totalBal > 0 ? a.balance / totalBal : 0;
+        const displayedBalance = getAssetDisplayedBalance(a, ledgerValuation);
+        const frac = totalBal > 0 ? displayedBalance / totalBal : 0;
         const dash = Math.max(0, frac * circ);
         const visibleDash = Math.max(0, dash - sliceGap);
         const gap = circ - visibleDash;
@@ -1982,7 +1987,7 @@
 
         return `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="${tone}" stroke-width="14"
           stroke-dasharray="${visibleDash} ${gap}" stroke-dashoffset="${off}" class="donut-slice"
-          onmouseenter="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')"
+          onmouseenter="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(displayedBalance)}', '${pctStr}', '${tone}')"
           onmouseleave="resetDonut(${totalBal})"
           ontouchstart="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')" />`;
       }).join('');
@@ -1999,7 +2004,8 @@
         `;
       } else {
         legendEl.innerHTML = state.assets.map(a => {
-          const frac = totalBal > 0 ? a.balance / totalBal : 0;
+          const displayedBalance = getAssetDisplayedBalance(a, ledgerValuation);
+          const frac = totalBal > 0 ? displayedBalance / totalBal : 0;
           const pct = (frac * 100).toFixed(1).replace('.', ',');
           const tone = toneOf(a);
           return `
