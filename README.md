@@ -40,7 +40,7 @@ Cada carteira fica em `wallets/{uid}`. As regras do Firestore autorizam o usuár
 
 A configuração Firebase presente no cliente (incluindo `apiKey`) é identificador público do projeto, não uma senha. A proteção efetiva depende das regras do Firestore, dos domínios autorizados no Firebase Authentication e das restrições de API no Google Cloud.
 
-As gravações agora usam transações do Firestore e uma revisão incremental. Se outra sessão modificar a carteira desde a última leitura, a gravação é recusada em vez de substituir silenciosamente os dados remotos. O usuário deve recarregar a carteira para resolver o conflito.
+As gravações agora usam transações do Firestore e uma revisão incremental. Se outra sessão modificar a carteira desde a última leitura, a gravação é recusada em vez de substituir silenciosamente os dados remotos. As regras também exigem que toda atualização incremente a revisão em uma unidade. O usuário deve recarregar a carteira para resolver o conflito.
 
 ## Motor financeiro
 
