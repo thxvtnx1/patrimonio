@@ -372,6 +372,19 @@ test('v2: ordem dos movimentos no mesmo dia respeita createdAt', () => {
   assert.throws(() => C.replay(ev, cfg), /maior que o saldo/);
 });
 
+test('V2: saldo de abertura e ajustes contábeis não contam como aportes recorrentes', () => {
+  const events = [
+    { ...dep('opening', 'x', '2026-06-01', 500000), kind: 'opening', source: 'migration' },
+    { ...dep('adjust', 'x', '2026-07-02', 25000), excludeFromContribution: true },
+    dep('real-deposit', 'x', '2026-08-05', 10000),
+    wdr('real-withdraw', 'x', '2026-08-20', 2000)
+  ];
+  const trend = C.monthlyNetContribution(events, '2026-08-31', { windowMonths: 3, minMonths: 2 });
+  assert.equal(trend.monthsCovered, 1);
+  assert.equal(trend.source, 'short');
+  assert.equal(trend.monthlyNetCents, 0);
+});
+
 test('v2: estorno imutável remove o evento original e recalcula o livro', () => {
   const base = [
     dep('base', 'x', '2026-01-02', 100000),
