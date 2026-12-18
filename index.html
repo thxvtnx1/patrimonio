@@ -1868,9 +1868,9 @@
 
       let sourceLabel;
       if (t.source === 'history') {
-        sourceLabel = `Média líquida (${t.monthsCovered}m): ${formatBRL(t.avgMonthlyNet)}/mês • Bruto: ${formatBRL(t.avgMonthlyDeposit)}/mês`;
+        sourceLabel = `Mediana líquida (${t.monthsCovered}m): ${formatBRL(t.medianMonthlyNet)}/mês • Bruto médio: ${formatBRL(t.avgMonthlyDeposit)}/mês`;
       } else if (t.source === 'plan') {
-        sourceLabel = `Histórico curto • usando o plano mensal: ${formatBRL(t.avgMonthlyNet)}/mês`;
+        sourceLabel = `Histórico curto • usando o plano mensal: ${formatBRL(t.medianMonthlyNet)}/mês`;
       } else if (t.source === 'short') {
         sourceLabel = 'Histórico curto (menos de 2 meses) • defina o plano mensal para projetar';
       } else {
@@ -2072,7 +2072,7 @@
       document.getElementById('comp-principal-bar').style.width = `${pPct}%`;
       document.getElementById('comp-yield-bar').style.width = `${yPct}%`;
 
-      document.getElementById('rhythm-avg-month').textContent = formatBRL(trend.avgMonthlyNet);
+      document.getElementById('rhythm-avg-month').textContent = formatBRL(trend.medianMonthlyNet);
       document.getElementById('rhythm-max-deposit').textContent = formatBRL(trend.maxDeposit);
       document.getElementById('rhythm-tx-count').textContent = String(trend.depositCount);
 
@@ -2089,8 +2089,8 @@
       const narr = document.getElementById('rhythm-narrative');
       if (totalBal <= 0) {
         narr.textContent = 'Cadastre seus bancos/investimentos ou aportes para ver a composição entre base e juros.';
-      } else if (estMonthlyYield > 0 && trend.avgMonthlyNet > 0) {
-        const ratio = ((estMonthlyYield / trend.avgMonthlyNet) * 100).toFixed(0);
+      } else if (estMonthlyYield > 0 && trend.medianMonthlyNet > 0) {
+        const ratio = ((estMonthlyYield / trend.medianMonthlyNet) * 100).toFixed(0);
         narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua média líquida mensal.`;
       } else {
         narr.textContent = `Composição atual da carteira sob a ótica de ${state.netMode ? 'rendimento líquido' : 'rendimento bruto'}.`;
@@ -2109,7 +2109,7 @@
       if (state.assets.length === 0) return null;
 
       const trend = computeHistoricalContributionTrend();
-      const monthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
+      const monthlyFlow = Math.max(0, trend.medianMonthlyNet + state.simMonthlyExtra);
       const extraFixedFlow = state.simFgtsMonthly || 0;
 
       let simAssets = state.assets.map(a => ({ ...a }));
