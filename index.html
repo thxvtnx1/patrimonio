@@ -728,7 +728,7 @@
             </div>
             <div class="col-span-1 sm:col-span-3">
               <label for="tx-type" class="sr-only">Tipo</label>
-              <select id="tx-type" class="field px-3.5 py-3 rounded-xl text-[13px] font-medium">
+              <select id="tx-type" onchange="syncQuickMovementLabel()" class="field px-3.5 py-3 rounded-xl text-[13px] font-medium">
                 <option value="deposit">+ Aporte</option>
                 <option value="withdraw">- Resgate</option>
               </select>
@@ -2727,6 +2727,14 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
       });
     }
 
+    function syncQuickMovementLabel() {
+      const input = document.getElementById('tx-amount');
+      if (!input) return;
+      input.placeholder = document.getElementById('tx-type').value === 'withdraw'
+        ? 'Valor bruto do resgate (R$)'
+        : 'Valor do aporte (R$)';
+    }
+
     function handleQuickMovement(e) {
       e.preventDefault();
       const id = document.getElementById('tx-asset').value;
@@ -2743,6 +2751,7 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
 
       document.getElementById('tx-amount').value = '';
       document.getElementById('tx-note').value = '';
+      syncQuickMovementLabel();
       renderAll();
       saveToCloud('Lançamento salvo');
     }
