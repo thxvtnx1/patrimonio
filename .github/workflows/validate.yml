@@ -3,10 +3,11 @@ name: Validate financial calculations
 on:
   push:
     branches:
-      - fix/financial-ledger-reliability
+      - main
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 jobs:
   calculations:
