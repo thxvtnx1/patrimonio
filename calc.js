@@ -553,7 +553,7 @@
     }
     const nets = Object.create(null);
     let firstMi = null;
-    for (const ev of events) {
+    for (const ev of activeLedgerEvents(events)) {
       if (!ev || (ev.type !== 'deposit' && ev.type !== 'withdraw')) continue;
       const mi = monthIndex(ev.date);
       const amount = Number(ev.amountCents);
