@@ -2624,12 +2624,29 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
 
     function advanceOneBusinessDay() {
       const C = PatrimonioCalc;
-      const from = C.parseISO(state.lastAccrual) ? state.lastAccrual : C.addDaysISO(localISODate(), -1);
+      const today = localISODate();
+      const from = C.parseISO(state.lastAccrual) ? state.lastAccrual : C.addDaysISO(today, -1);
       const next = C.nextBusinessDay(from);
-      const gain = C.accrueBusinessDays(state.assets, 1, state.cdiAnnual, state.netMode);
-      state.lastAccrual = next;
-      renderAll();
-      saveToCloud(`+1 dia útil aplicado (+${formatBRL(gain)})`);
+      if (!next || next >= today) {
+        showToast('O rendimento de um dia útil só pode ser lançado após o encerramento desse dia.');
+        return;
+      }
+      try {
+        const before = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
+        const untilISO = C.addDaysISO(next, 1);
+        const cfg = getLedgerConfigs();
+        const events = C.accrueLedger(state.ledgerEvents || [], cfg, { untilISO, cdiAnnualPct: state.cdiAnnual });
+        const replay = C.replay(events, cfg, { asOf: untilISO });
+        state.ledgerEvents = events;
+        state.assets = state.assets.map(asset => ({ ...asset, balance: C.fromCents(replay.assets[asset.id]?.grossCents || 0) }));
+        state.lastAccrual = next;
+        const after = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
+        renderAll();
+        saveToCloud(`Rendimento bruto lançado: +${formatBRL(Math.max(0, after - before))}`);
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Não foi possível avançar o rendimento.');
+      }
     }
 
     function setHorizon(y) {
@@ -2964,11 +2981,19 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
     }
 
     function resetWalletToZero() {
-      state.assets.forEach(a => { a.balance = 0; });
+      const today = localISODate();
+      const baseDate = PatrimonioCalc.addDaysISO(today, -1);
+      state.assets.forEach(asset => { asset.balance = 0; });
       state.transactions = [];
+      state.ledgerEvents = [];
+      state.ledgerVersion = 2;
+      state.ledgerBaseDate = baseDate;
+      state.ledgerMigratedAt = Date.now();
+      state.ledgerMigrationNote = 'Livro reiniciado pelo usuário. Os lançamentos anteriores foram removidos por solicitação.';
+      state.lastAccrual = baseDate;
       closeModal('settings-modal');
       renderAll();
-      saveToCloud('Saldos zerados');
+      saveToCloud('Carteira zerada e histórico reiniciado');
     }
 
     function exportJSON() {
@@ -2991,9 +3016,11 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
           const parsed = JSON.parse(ev.target.result);
           if (parsed && Array.isArray(parsed.assets)) {
             state = mergeStateWithDefaults(parsed);
+            const migrated = initializeLedgerForLegacyState();
+            rebuildLedgerThroughToday();
             closeModal('settings-modal');
             renderAll();
-            saveToCloud('Backup importado');
+            saveToCloud(migrated ? 'Backup importado e migrado para o novo histórico' : 'Backup importado');
           }
         } catch {
           showToast('Arquivo inválido');
