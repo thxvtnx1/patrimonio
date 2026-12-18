@@ -1134,7 +1134,7 @@
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const FIREBASE_CONFIG = {
@@ -1151,7 +1151,7 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    window._fb = { db, auth, doc, getDoc, setDoc, onSnapshot, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, unsub: null };
+    window._fb = { db, auth, doc, getDoc, setDoc, onSnapshot, runTransaction, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, unsub: null };
 
     onAuthStateChanged(auth, (user) => {
       if (window.handleAuthState) window.handleAuthState(user);
@@ -1226,6 +1226,10 @@
         lastAccrual: PatrimonioCalc.addDaysISO(localISODate(), -1),
         autoAccrual: true,
         updatedAt: Date.now(),
+        revision: 0,
+        ledgerVersion: 2,
+        ledgerEvents: [],
+        ledgerBaseDate: PatrimonioCalc.addDaysISO(localISODate(), -1),
         transactions: [],
         assets: mode === 'preset' ? getDefaultPresetAssets() : []
       };
@@ -1241,6 +1245,12 @@
     let valuesHidden = false;
     let currentSimData = null;
     let isRemoteSyncing = false;
+    let lastPersistedRevision = 0;
+    let lastPersistedUpdatedAt = 0;
+    let saveQueue = Promise.resolve();
+    let saveSequence = 0;
+    let hasUnpersistedChanges = false;
+    let remoteConflict = false;
 
     const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
     const formatBRL = (v) => brlFmt.format(v || 0);
@@ -1458,7 +1468,10 @@
               capAmount: finiteOr(a.capAmount, 0),
               excessRateValue: finiteOr(a.excessRateValue ?? 100, 100),
               irRate: finiteOr(a.irRate ?? 0.15, 0.15),
-              monthlyPlan: finiteOr(a.monthlyPlan, 0),
+              taxMode: ['exempt', 'regressive', 'net_reported'].includes(a.taxMode)
+                ? a.taxMode
+                : (finiteOr(a.irRate ?? 0.15, 0.15) === 0 ? 'exempt' : 'regressive'),
+              monthlyPlan: Math.max(0, finiteOr(a.monthlyPlan, 0)),
               color: SAFE_COLOR.test(String(a.color || '')) ? a.color : inferColorByInstitution(institution)
             };
           })
@@ -1492,11 +1505,182 @@
         simMonthlyExtra: finiteOr(remote.simMonthlyExtra, 0),
         simFgtsMonthly: finiteOr(remote.simFgtsMonthly, 0),
         updatedAt: finiteOr(remote.updatedAt, Date.now()),
+        revision: Math.max(0, Math.floor(finiteOr(remote.revision, 0))),
+        ledgerVersion: Math.max(1, Math.floor(finiteOr(remote.ledgerVersion, 1))),
+        ledgerEvents: Array.isArray(remote.ledgerEvents) ? remote.ledgerEvents : [],
+        ledgerBaseDate: PatrimonioCalc.parseISO(remote.ledgerBaseDate) ? remote.ledgerBaseDate : lastAccrual,
+        ledgerMigratedAt: finiteOr(remote.ledgerMigratedAt, 0),
+        ledgerMigrationNote: String(remote.ledgerMigrationNote || ''),
         autoAccrual: remote.autoAccrual !== false,
         lastAccrual,
         assets,
         transactions
       };
+    }
+
+
+    function getAssetTaxMode(asset) {
+      if (['exempt', 'regressive', 'net_reported'].includes(asset?.taxMode)) return asset.taxMode;
+      return Number(asset?.irRate) === 0 ? 'exempt' : 'regressive';
+    }
+
+    function getLedgerConfigs() {
+      const out = Object.create(null);
+      state.assets.forEach(asset => {
+        out[asset.id] = {
+          rateType: PatrimonioCalc.normalizeRateType(asset.rateType),
+          rateValue: Math.max(0, finiteOr(asset.rateValue, 0)),
+          capAmount: Math.max(0, finiteOr(asset.capAmount, 0)),
+          excessRateValue: Math.max(0, finiteOr(asset.excessRateValue, 100)),
+          taxMode: getAssetTaxMode(asset)
+        };
+      });
+      return out;
+    }
+
+    // Carteiras legadas entram como posição de abertura. O histórico antigo é
+    // preservado para consulta, mas não é recontado como eventos para evitar duplicar saldo.
+    function initializeLedgerForLegacyState() {
+      const hasValidLedger = state.ledgerVersion >= 2
+        && Array.isArray(state.ledgerEvents)
+        && PatrimonioCalc.parseISO(state.ledgerBaseDate);
+      if (hasValidLedger) return false;
+
+      const baseDate = PatrimonioCalc.parseISO(state.lastAccrual)
+        ? state.lastAccrual
+        : PatrimonioCalc.addDaysISO(localISODate(), -1);
+
+      state.assets.forEach(asset => { asset.taxMode = getAssetTaxMode(asset); });
+      state.ledgerEvents = state.assets
+        .filter(asset => Number(asset.balance) > 0)
+        .map(asset => PatrimonioCalc.openingEvent(
+          asset.id,
+          PatrimonioCalc.toCents(asset.balance),
+          baseDate,
+          getAssetTaxMode(asset)
+        ));
+      state.ledgerVersion = 2;
+      state.ledgerBaseDate = baseDate;
+      state.ledgerMigratedAt = Date.now();
+      state.ledgerMigrationNote = 'Saldos existentes convertidos em posições de abertura. Ganhos e datas anteriores à migração não foram presumidos.';
+      state.lastAccrual = baseDate;
+      return true;
+    }
+
+    function getLedgerReplay(asOfISO = localISODate()) {
+      return PatrimonioCalc.replay(state.ledgerEvents || [], getLedgerConfigs(), { asOf: asOfISO });
+    }
+
+    function getLedgerValuation(asOfISO = localISODate()) {
+      const cfg = getLedgerConfigs();
+      const replay = PatrimonioCalc.replay(state.ledgerEvents || [], cfg, { asOf: asOfISO });
+      return PatrimonioCalc.valuation(replay, cfg, asOfISO);
+    }
+
+    function getAssetDisplayedBalance(asset, valuation = null) {
+      const v = valuation || getLedgerValuation();
+      const item = v.assets[asset.id];
+      if (!item) return 0;
+      const cents = state.netMode ? item.netCents : item.grossCents;
+      return PatrimonioCalc.fromCents(cents);
+    }
+
+    function refreshBalancesFromLedger(asOfISO = localISODate()) {
+      const replay = getLedgerReplay(asOfISO);
+      state.assets = state.assets.map(asset => ({
+        ...asset,
+        taxMode: getAssetTaxMode(asset),
+        balance: PatrimonioCalc.fromCents(replay.assets[asset.id]?.grossCents || 0)
+      }));
+      return replay;
+    }
+
+    function rebuildLedgerThroughToday() {
+      const C = PatrimonioCalc;
+      const today = localISODate();
+      const cfg = getLedgerConfigs();
+      const nextEvents = state.autoAccrual === false
+        ? state.ledgerEvents.slice()
+        : C.accrueLedger(state.ledgerEvents || [], cfg, {
+            untilISO: today,
+            cdiAnnualPct: state.cdiAnnual
+          });
+      const replay = C.replay(nextEvents, cfg, { asOf: today });
+      state.ledgerEvents = nextEvents;
+      state.assets = state.assets.map(asset => ({
+        ...asset,
+        taxMode: getAssetTaxMode(asset),
+        balance: C.fromCents(replay.assets[asset.id]?.grossCents || 0)
+      }));
+      state.lastAccrual = C.addDaysISO(today, -1);
+      return replay;
+    }
+
+    function createLedgerMovement(assetId, type, amount, dateISO, note) {
+      const C = PatrimonioCalc;
+      const asset = state.assets.find(item => item.id === assetId);
+      if (!asset) {
+        showToast('Ativo não encontrado.');
+        return false;
+      }
+      const amountCents = C.toCents(amount);
+      const today = localISODate();
+      if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
+        showToast('Informe um valor válido maior que zero.');
+        return false;
+      }
+      if (!C.parseISO(dateISO) || dateISO > today) {
+        showToast('Informe uma data válida, até hoje.');
+        return false;
+      }
+      if (state.ledgerBaseDate && dateISO < state.ledgerBaseDate) {
+        showToast('A data é anterior à migração do livro. Use um ajuste na data atual.');
+        return false;
+      }
+
+      const cfg = getLedgerConfigs();
+      let current;
+      try {
+        current = C.replay(state.ledgerEvents || [], cfg, { asOf: today });
+      } catch (err) {
+        console.error(err);
+        showToast('O histórico financeiro está inconsistente. Nenhuma alteração foi salva.');
+        return false;
+      }
+      const available = current.assets[assetId]?.grossCents || 0;
+      if (type === 'withdraw' && amountCents > available) {
+        showToast('Resgate maior que o saldo disponível.');
+        return false;
+      }
+
+      const event = {
+        id: 'evt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
+        assetId,
+        date: dateISO,
+        type: type === 'withdraw' ? 'withdraw' : 'deposit',
+        amountCents,
+        taxMode: getAssetTaxMode(asset),
+        source: 'manual'
+      };
+      try {
+        const candidate = C.appendEvent(state.ledgerEvents || [], event);
+        const nextEvents = state.autoAccrual === false
+          ? candidate
+          : C.accrueLedger(candidate, cfg, { untilISO: today, cdiAnnualPct: state.cdiAnnual });
+        const nextReplay = C.replay(nextEvents, cfg, { asOf: today });
+        state.ledgerEvents = nextEvents;
+        state.assets = state.assets.map(item => ({
+          ...item,
+          balance: C.fromCents(nextReplay.assets[item.id]?.grossCents || 0)
+        }));
+        state.lastAccrual = C.addDaysISO(today, -1);
+        recordTx(asset, event.type, C.fromCents(amountCents), dateISO, note || '', event.id);
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Não foi possível registrar a movimentação.');
+        return false;
+      }
     }
 
     function finishUnlock(uid, docRef) {
