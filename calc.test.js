@@ -448,7 +448,7 @@ test('v2: movimento que referencia evento de outro ativo não pode estornar', ()
     dep('a', 'x', '2026-01-02', 1000),
     { id: 'bad-reversal', assetId: 'y', date: '2026-01-03', type: 'reversal', amountCents: 0, reversesEventId: 'a' }
   ];
-  assert.throws(() => C.replay(ev, {}), /inexistente ou incompatível/);
+  assert.throws(() => C.replay(ev, {}), /inexistente, incompatível ou posterior à sua data/);
 });
 
 console.log(`\n${passed} testes passaram.`);
