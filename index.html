@@ -1486,7 +1486,7 @@
             color: SAFE_COLOR.test(String(t.color || '')) ? t.color : '#34d399',
             type: t.type === 'withdraw' ? 'withdraw' : 'deposit',
             amount: Math.max(0, finiteOr(t.amount, 0)),
-            date: /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) ? t.date : localISODate(),
+            date: PatrimonioCalc.parseISO(t.date) ? t.date : localISODate(),
             note: String(t.note || '').slice(0, 200),
             ledgerEventId: typeof t.ledgerEventId === 'string' ? t.ledgerEventId : null,
             reversed: t.reversed === true,
@@ -3029,18 +3029,22 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
+        const previousState = state;
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed && Array.isArray(parsed.assets)) {
-            state = mergeStateWithDefaults(parsed);
-            const migrated = initializeLedgerForLegacyState();
-            rebuildLedgerThroughToday();
-            closeModal('settings-modal');
-            renderAll();
-            saveToCloud(migrated ? 'Backup importado e migrado para o novo histórico' : 'Backup importado');
-          }
-        } catch {
-          showToast('Arquivo inválido');
+          if (!parsed || !Array.isArray(parsed.assets)) throw new Error('Estrutura de backup inválida.');
+          state = mergeStateWithDefaults(parsed);
+          const migrated = initializeLedgerForLegacyState();
+          rebuildLedgerThroughToday();
+          closeModal('settings-modal');
+          renderAll();
+          saveToCloud(migrated ? 'Backup importado e migrado para o novo histórico' : 'Backup importado');
+        } catch (err) {
+          state = previousState;
+          console.error(err);
+          showToast(err.message || 'Arquivo inválido. A carteira atual foi preservada.');
+        } finally {
+          e.target.value = '';
         }
       };
       reader.readAsText(file);
