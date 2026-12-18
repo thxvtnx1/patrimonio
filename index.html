@@ -1616,7 +1616,7 @@
         taxMode: getAssetTaxMode(asset),
         balance: C.fromCents(replay.assets[asset.id]?.grossCents || 0)
       }));
-      state.lastAccrual = C.addDaysISO(today, -1);
+      if (state.autoAccrual !== false) state.lastAccrual = C.addDaysISO(today, -1);
       return replay;
     }
 
@@ -1678,7 +1678,7 @@
           ...item,
           balance: C.fromCents(nextReplay.assets[item.id]?.grossCents || 0)
         }));
-        state.lastAccrual = C.addDaysISO(today, -1);
+        if (state.autoAccrual !== false) state.lastAccrual = C.addDaysISO(today, -1);
         recordTx(asset, event.type, C.fromCents(amountCents), dateISO, note || '', event.id);
         return true;
       } catch (err) {
@@ -2756,7 +2756,7 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
           ...asset,
           balance: C.fromCents(replay.assets[asset.id]?.grossCents || 0)
         }));
-        state.lastAccrual = C.addDaysISO(today, -1);
+        if (state.autoAccrual !== false) state.lastAccrual = C.addDaysISO(today, -1);
         tx.reversed = true;
         tx.reversalEventId = reversal.id;
         renderAll();
