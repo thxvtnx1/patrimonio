@@ -349,4 +349,51 @@ test('v2: lote de abertura não inventa ganho', () => {
   assert.equal(C.valuation(C.replay([ev], {}), {}, '2026-12-20').taxCents, 0);
 });
 
+
+test('v2: estorno imutável remove o evento original e recalcula o livro', () => {
+  const base = [
+    dep('base', 'x', '2026-01-02', 100000),
+    yld('yield-manual', 'x', '2026-01-05', 10000),
+    dep('aporte-extra', 'x', '2026-01-06', 50000),
+    { id: 'reversal-1', assetId: 'x', date: '2026-01-10', type: 'reversal', amountCents: 0, reversesEventId: 'aporte-extra' }
+  ];
+  const state = C.replay(base, {});
+  assert.equal(state.assets.x.grossCents, 110000);
+  assert.equal(base.length, 4);
+  assert.throws(() => C.replay([...base, { ...base[3], id: 'reversal-2' }], {}), /já foi estornado/);
+});
+
+test('v2: aporte retroativo recompõe juros e preserva taxa histórica por dia', () => {
+  const cfg = { x: { rateType: 'cdi', rateValue: 100, taxMode: 'regressive' } };
+  const initial = [dep('open', 'x', '2026-12-01', 10000000)];
+  const first = C.accrueLedger(initial, cfg, { untilISO: '2026-12-08', cdiAnnualPct: 10 });
+  const withBackdatedDeposit = [...first, dep('backdated', 'x', '2026-12-03', 5000000)];
+  const rebuilt = C.accrueLedger(withBackdatedDeposit, cfg, { untilISO: '2026-12-08', cdiAnnualPct: 15 });
+  const generated = rebuilt.filter(e => e.type === 'yield' && e.source === 'accrual');
+  assert.ok(generated.length > 0);
+  assert.ok(generated.filter(e => e.date <= '2026-12-07').every(e => e.rate.cdiAnnualPct === 10));
+  const beforeDeposit = generated.filter(e => e.date < '2026-12-03');
+  assert.equal(beforeDeposit.length, 1);
+  const dayAfterDeposit = generated.find(e => e.date === '2026-12-04');
+  assert.ok(dayAfterDeposit.amountCents > 0);
+});
+
+test('v2: tratamento tributário fica vinculado ao lote de origem', () => {
+  const ev = [
+    { ...dep('exempt-lot', 'x', '2026-01-02', 100000), taxMode: 'exempt' },
+    yld('gain', 'x', '2026-05-02', 10000),
+    wdr('redeem', 'x', '2026-06-02', 110000)
+  ];
+  const result = C.replay(ev, { x: { taxMode: 'regressive' } }).assets.x.redemptions[0];
+  assert.equal(result.taxCents, 0);
+});
+
+test('v2: movimento que referencia evento de outro ativo não pode estornar', () => {
+  const ev = [
+    dep('a', 'x', '2026-01-02', 1000),
+    { id: 'bad-reversal', assetId: 'y', date: '2026-01-03', type: 'reversal', amountCents: 0, reversesEventId: 'a' }
+  ];
+  assert.throws(() => C.replay(ev, {}), /inexistente ou incompatível/);
+});
+
 console.log(`\n${passed} testes passaram.`);
