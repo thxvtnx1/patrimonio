@@ -1,10 +1,34 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function ownsWallet(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validWalletDocument() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['walletName', 'assets', 'transactions', 'updatedAt'])
+        && data.walletName is string
+        && data.walletName.size() <= 28
+        && data.assets is list
+        && data.assets.size() <= 100
+        && data.transactions is list
+        && data.transactions.size() <= 10000
+        && data.updatedAt is number
+        && data.updatedAt >= 0
+        && (!('cdiAnnual' in data) || (data.cdiAnnual is number && data.cdiAnnual >= 0))
+        && (!('revision' in data) || (data.revision is int && data.revision >= 0))
+        && (!('ledgerVersion' in data) || (data.ledgerVersion is int && data.ledgerVersion >= 1))
+        && (!('ledgerEvents' in data) || (data.ledgerEvents is list && data.ledgerEvents.size() <= 5000));
+    }
+
     // Cada conta só lê e grava a própria carteira (wallets/{uid}).
     match /wallets/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read: if ownsWallet(uid);
+      allow create, update: if ownsWallet(uid) && validWalletDocument();
+      allow delete: if false;
     }
+
     // Todo o resto fica negado (inclui a coleção antiga patrimonio_sync).
   }
 }
