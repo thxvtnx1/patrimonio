@@ -615,21 +615,21 @@
 
         <div class="rounded-[24px] glass-panel grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
           <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
-            <span class="eyebrow">Por dia útil</span>
+            <span class="eyebrow">Rendimento bruto / dia útil</span>
             <div class="flex flex-col items-end sm:items-start">
               <div id="kpi-day" class="sensitive-val text-base sm:text-xl font-semibold text-emerald-300 tabular-nums tracking-tight">+ R$ 0,00</div>
               <div id="kpi-day-pct" class="text-[11px] text-ink-muted tabular-nums">0,000% d.u.</div>
             </div>
           </div>
           <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
-            <span class="eyebrow">Por mês</span>
+            <span class="eyebrow">Rendimento bruto / mês</span>
             <div class="flex flex-col items-end sm:items-start">
               <div id="kpi-month" class="sensitive-val text-base sm:text-xl font-semibold text-white tabular-nums tracking-tight">+ R$ 0,00</div>
               <div id="kpi-month-pct" class="text-[11px] text-ink-muted tabular-nums">0,00% a.m. (21 d.u.)</div>
             </div>
           </div>
           <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
-            <span class="eyebrow">Por ano</span>
+            <span class="eyebrow">Rendimento bruto / ano</span>
             <div class="flex flex-col items-end sm:items-start">
               <div id="kpi-year" class="sensitive-val text-base sm:text-xl font-semibold text-white tabular-nums tracking-tight">+ R$ 0,00</div>
               <div id="kpi-year-pct" class="text-[11px] text-ink-muted tabular-nums">0,00% a.a. (252 d.u.)</div>
@@ -641,7 +641,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="flex flex-col gap-1 min-w-0 flex-1">
               <h2 class="text-[15px] font-semibold text-white tracking-tight">Raio-X do Ritmo</h2>
-              <p id="rhythm-narrative" class="text-xs text-ink-muted leading-relaxed text-pretty">Acompanhe a proporção entre o que saiu do bolso e o que os juros construíram.</p>
+              <p id="rhythm-narrative" class="text-xs text-ink-muted leading-relaxed text-pretty">A composição considera o principal ainda registrado nos lotes e o ganho estimado desde a abertura do histórico.</p>
             </div>
             <span id="rhythm-eta-pill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-300/15 text-emerald-200 tabular-nums whitespace-nowrap">
               Horizonte em cálculo
@@ -656,12 +656,12 @@
             <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] tabular-nums">
               <span class="flex items-center gap-1.5 text-ink-muted">
                 <i class="w-2 h-2 rounded-full bg-emerald-800 inline-block" aria-hidden="true"></i>
-                Base líquida <strong id="comp-principal-val" class="sensitive-val text-white font-semibold">R$ 0,00</strong>
+                Principal (base atual) <strong id="comp-principal-val" class="sensitive-val text-white font-semibold">R$ 0,00</strong>
                 <span>(<span id="comp-principal-pct">0%</span>)</span>
               </span>
               <span class="flex items-center gap-1.5 text-ink-muted">
                 <i class="w-2 h-2 rounded-full bg-emerald-300 inline-block" aria-hidden="true"></i>
-                Juros <strong id="comp-yield-val" class="sensitive-val text-emerald-300 font-semibold">+R$ 0,00</strong>
+                Ganho estimado <strong id="comp-yield-val" class="sensitive-val text-emerald-300 font-semibold">+R$ 0,00</strong>
                 <span>(<span id="comp-yield-pct">0%</span>)</span>
               </span>
             </div>
@@ -669,7 +669,7 @@
 
           <div class="grid grid-cols-3 gap-2">
             <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
-              <span class="text-[10px] sm:text-[11px] text-ink-muted">Média líq. / mês</span>
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Mediana líquida / mês</span>
               <strong id="rhythm-avg-month" class="sensitive-val text-xs sm:text-sm font-semibold text-white tabular-nums truncate">R$ 0,00</strong>
             </div>
             <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
@@ -781,7 +781,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3 px-1">
           <div class="flex flex-col gap-1 min-w-0">
             <h2 class="text-2xl font-semibold tracking-tight text-white">Projeção</h2>
-            <p id="trend-source-caption" class="text-[13px] text-ink-muted">Média líquida de aportes: R$ 0,00/mês</p>
+            <p id="trend-source-caption" class="text-[13px] text-ink-muted">Mediana líquida de aportes: R$ 0,00/mês</p>
           </div>
           <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Horizonte">
             <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
@@ -792,6 +792,7 @@
         </div>
 
         <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-5">
+          <p class="text-[11px] text-amber-200/80">Cenário indicativo calculado sobre o saldo bruto. Impostos e IOF futuros não são descontados da projeção.</p>
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="flex flex-col gap-0.5">
               <span id="proj-years-label" class="eyebrow">Em 5 anos</span>
@@ -1018,7 +1019,7 @@
         <div id="am-move-group" class="flex flex-col gap-2">
           <label id="am-move-label" for="am-amount" class="eyebrow">Valor (R$)</label>
           <input id="am-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" class="field px-4 py-3.5 rounded-2xl text-2xl font-semibold tracking-tight tabular-nums" />
-          <p class="text-[11px] text-ink-muted">Saldo atual <strong id="am-cur-bal" class="text-white font-semibold tabular-nums">R$ 0,00</strong></p>
+          <p class="text-[11px] text-ink-muted">Saldo bruto atual <strong id="am-cur-bal" class="text-white font-semibold tabular-nums">R$ 0,00</strong></p>
         </div>
 
         <div id="am-edit-group" class="hidden flex flex-col gap-3.5">
@@ -1046,7 +1047,7 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div class="flex flex-col gap-1.5">
-              <label for="am-edit-bal" class="eyebrow">Saldo atual (R$)</label>
+              <label for="am-edit-bal" class="eyebrow">Ajustar saldo bruto (R$)</label>
               <input id="am-edit-bal" type="number" inputmode="decimal" step="0.01" min="0" class="field px-3 py-2.5 rounded-xl text-sm font-semibold tabular-nums" />
             </div>
             <div class="flex flex-col gap-1.5">
@@ -1064,10 +1065,11 @@
               <input id="am-edit-rate" type="number" inputmode="decimal" step="0.1" min="0" class="field px-3 py-2.5 rounded-xl text-sm font-semibold tabular-nums" />
             </div>
             <div class="flex flex-col gap-1.5">
-              <label for="am-edit-ir" class="eyebrow">Alíquota de IR</label>
+              <label for="am-edit-ir" class="eyebrow">Regime tributário estimado</label>
               <select id="am-edit-ir" class="field px-3 py-2.5 rounded-xl text-[13px]">
                 <option value="regressive">Tributação regressiva (IOF + IR)</option>
                 <option value="exempt">Isento de IR/IOF</option>
+                <option value="net_reported">Saldo já líquido informado</option>
               </select>
             </div>
           </div>
@@ -1930,13 +1932,13 @@
 
       const taxBtn = document.getElementById('settings-tax-btn');
       if (state.netMode) {
-        taxBtn.textContent = 'Líquido (c/ IR)';
+        taxBtn.textContent = 'Líquido estimado';
         taxBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-400 text-emerald-950 transition-colors whitespace-nowrap';
-        document.getElementById('tax-badge-text').textContent = 'Patrimônio líquido de IR';
+        document.getElementById('tax-badge-text').textContent = 'Patrimônio líquido estimado (IR + IOF)';
       } else {
         taxBtn.textContent = 'Bruto';
         taxBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-white transition-colors whitespace-nowrap';
-        document.getElementById('tax-badge-text').textContent = 'Patrimônio bruto (sem IR)';
+        document.getElementById('tax-badge-text').textContent = 'Patrimônio bruto (antes de tributos)';
       }
 
       document.getElementById('cdi-badge-text').textContent = `CDI ${String(state.cdiAnnual).replace('.', ',')}% a.a.`;
@@ -2903,7 +2905,8 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
         const rate = Number(document.getElementById('am-edit-rate').value);
         const cap = Number(document.getElementById('am-edit-cap').value);
         const exc = Number(document.getElementById('am-edit-excess').value);
-        const taxMode = document.getElementById('am-edit-ir').value === 'exempt' ? 'exempt' : 'regressive';
+        const selectedTaxMode = document.getElementById('am-edit-ir').value;
+        const taxMode = ['exempt', 'regressive', 'net_reported'].includes(selectedTaxMode) ? selectedTaxMode : 'regressive';
         const color = document.getElementById('am-edit-color').value || inferColorByInstitution(inst);
         if (!Number.isFinite(bal) || bal < 0 || !Number.isFinite(rate) || rate < 0) {
           showToast('Confira o saldo e a taxa informados.');
