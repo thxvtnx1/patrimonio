@@ -988,7 +988,7 @@
       </div>
 
       <button type="button" onclick="resetWalletToZero()" class="w-full py-3 rounded-2xl text-[13px] text-rose-300/90 hover:bg-rose-400/[0.06] font-medium transition-colors">
-        Zerar saldos desta carteira
+        Zerar carteira e apagar histórico financeiro
       </button>
     </div>
   </div>
@@ -1086,7 +1086,7 @@
           </div>
 
           <button id="am-delete-btn" type="button" onclick="deleteCurrentAsset()" class="hidden w-full py-2.5 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-400/10 transition-colors">
-            Remover este ativo da carteira
+            Encerrar e remover este ativo da carteira
           </button>
         </div>
 
@@ -1494,8 +1494,8 @@
             reversed: t.reversed === true,
             reversalEventId: typeof t.reversalEventId === 'string' ? t.reversalEventId : null,
             excludeFromContribution: t.excludeFromContribution === true,
-            netAmount: Number.isFinite(Number(t.netAmount)) ? Math.max(0, Number(t.netAmount)) : null,
-            taxAmount: Number.isFinite(Number(t.taxAmount)) ? Math.max(0, Number(t.taxAmount)) : null
+            netAmount: t.netAmount != null && Number.isFinite(Number(t.netAmount)) ? Math.max(0, Number(t.netAmount)) : null,
+            taxAmount: t.taxAmount != null && Number.isFinite(Number(t.taxAmount)) ? Math.max(0, Number(t.taxAmount)) : null
           }))
         : [];
 
@@ -2228,7 +2228,9 @@
           const rateBadge = a.rateType === 'cdi' ? `${a.rateValue}% CDI` : `${a.rateValue}% a.a.`;
           const subInfo = (a.capAmount && a.capAmount > 0)
             ? `Teto ${formatBRL(a.capAmount)}`
-            : (getAssetTaxMode(a) === 'exempt' ? 'Isento' : 'IR regressivo + IOF em resgates');
+            : (getAssetTaxMode(a) === 'exempt' ? 'Isento'
+              : getAssetTaxMode(a) === 'net_reported' ? 'Saldo informado líquido'
+              : 'IR regressivo + IOF em resgates');
 
           const tone = toneOf(a);
 
@@ -2359,7 +2361,7 @@
                   ${tx.note ? `<span class="text-ink-muted truncate">• ${escapeHtml(tx.note)}</span>` : ''}
                 </div>
                 <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}${tx.reversed ? ' · Estornado' : ''}</div>
-                ${!isDep && Number.isFinite(Number(tx.netAmount)) ? `<div class="text-[10px] text-ink-muted tabular-nums">Líquido estimado: ${formatBRL(tx.netAmount)} · Tributos: ${formatBRL(tx.taxAmount || 0)}</div>` : ''}
+                ${!isDep && tx.netAmount != null && Number.isFinite(Number(tx.netAmount)) ? `<div class="text-[10px] text-ink-muted tabular-nums">Líquido estimado: ${formatBRL(tx.netAmount)} · Tributos: ${formatBRL(tx.taxAmount || 0)}</div>` : ''}
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
