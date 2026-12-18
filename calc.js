@@ -394,8 +394,8 @@
     for (const ev of events) {
       if (ev.type !== 'reversal') continue;
       const target = byId.get(ev.reversesEventId);
-      if (!target || target.type === 'reversal' || target.assetId !== ev.assetId) {
-        throw new Error(`Estorno ${ev.id} aponta para um evento inexistente ou incompatível`);
+      if (!target || !['deposit', 'withdraw'].includes(target.type) || target.assetId !== ev.assetId || ev.date < target.date) {
+        throw new Error(`Estorno ${ev.id} aponta para um evento inexistente, incompatível ou posterior à sua data`);
       }
       if (reversedIds.has(target.id)) throw new Error(`Evento ${target.id} já foi estornado`);
       reversedIds.add(target.id);
