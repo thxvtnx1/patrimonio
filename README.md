@@ -16,14 +16,13 @@ O projeto é estático e carrega os módulos Firebase por CDN. Abra a pasta por 
 
 Com a extensão Live Server do VS Code, clique com o botão direito em `index.html` e escolha **Open with Live Server**.
 
-Para validar a lógica financeira:
+Para validar a lógica financeira e os scripts embutidos no HTML:
 
 ```bash
-node --check calc.js
-node calc.test.js
+npm run validate
 ```
 
-O workflow do GitHub Actions executa essas verificações em alterações nesta branch e em Pull Requests para `main`.
+O projeto não exige dependências npm para esses testes. O workflow do GitHub Actions executa as mesmas verificações em Pull Requests para `main`.
 
 ## Publicar as regras do Firestore
 
