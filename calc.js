@@ -281,7 +281,7 @@
     return out.map(v => v * sign);
   }
 
-  const EVENT_TYPES = ['deposit', 'withdraw', 'yield'];
+  const EVENT_TYPES = ['deposit', 'withdraw', 'yield', 'reversal'];
 
   function validateEvent(ev) {
     if (!ev || typeof ev !== 'object' || Array.isArray(ev)) throw new Error('Evento inválido');
@@ -291,6 +291,9 @@
     }
     if (!parseISO(ev.date)) throw new Error(`Data inválida no evento ${ev.id}`);
     if (!Number.isSafeInteger(ev.amountCents) || ev.amountCents < 0) throw new Error(`Valor em centavos inválido no evento ${ev.id}`);
+    if (ev.type === 'reversal' && (typeof ev.reversesEventId !== 'string' || !ev.reversesEventId.trim() || ev.amountCents !== 0)) {
+      throw new Error(`Estorno inválido no evento ${ev.id}`);
+    }
     return ev;
   }
 
@@ -308,7 +311,10 @@
     const cfg = cfgOf(ev.assetId);
 
     if (ev.type === 'deposit') {
-      a.lots.push({ id: ev.id, date: ev.date, principalCents: ev.amountCents, grossCents: ev.amountCents });
+      a.lots.push({
+        id: ev.id, date: ev.date, principalCents: ev.amountCents, grossCents: ev.amountCents,
+        taxMode: ev.taxMode || cfg.taxMode || 'regressive'
+      });
     } else if (ev.type === 'yield') {
       if (ev.lotId) {
         const lot = a.lots.find(l => l.id === ev.lotId);
@@ -337,7 +343,7 @@
           : Math.min(lot.principalCents, Math.round(lot.principalCents * take / lot.grossCents));
         const gainCents = take - principalPart;
         const days = daysBetween(lot.date, ev.date);
-        const tax = taxOnGain(gainCents, days, cfg.taxMode);
+        const tax = taxOnGain(gainCents, days, lot.taxMode || cfg.taxMode);
         slices.push({ lotId: lot.id, grossCents: take, principalCents: principalPart, gainCents, days, ...tax });
         lot.grossCents -= take;
         lot.principalCents -= principalPart;
@@ -365,16 +371,38 @@
       .map(x => x.e);
   }
 
+  function reversalInfo(events) {
+    const byId = new Map(events.map(ev => [ev.id, ev]));
+    const reversedIds = new Set();
+    for (const ev of events) {
+      if (ev.type !== 'reversal') continue;
+      const target = byId.get(ev.reversesEventId);
+      if (!target || target.type === 'reversal' || target.assetId !== ev.assetId) {
+        throw new Error(`Estorno ${ev.id} aponta para um evento inexistente ou incompatível`);
+      }
+      if (reversedIds.has(target.id)) throw new Error(`Evento ${target.id} já foi estornado`);
+      reversedIds.add(target.id);
+    }
+    return reversedIds;
+  }
+
+  function activeLedgerEvents(events) {
+    const reversedIds = reversalInfo(events);
+    return events.filter(ev => ev.type !== 'reversal' && !reversedIds.has(ev.id));
+  }
+
   function replay(events, assetsCfg, opts) {
     if (!Array.isArray(events)) throw new Error('Livro de eventos inválido');
     const cfgOf = (id) => (assetsCfg && assetsCfg[id]) || {};
     const asOf = opts && opts.asOf;
-    const state = { assets: Object.create(null) };
     const seen = new Set();
-    for (const ev of sortEvents(events)) {
+    for (const ev of events) {
       validateEvent(ev);
       if (seen.has(ev.id)) throw new Error(`Evento duplicado: ${ev.id}`);
       seen.add(ev.id);
+    }
+    const state = { assets: Object.create(null) };
+    for (const ev of sortEvents(activeLedgerEvents(events))) {
       if (asOf && ev.date > asOf) break;
       applyEvent(state, ev, cfgOf);
     }
@@ -388,7 +416,7 @@
       const lots = state.assets[id].lots.map(l => {
         const days = daysBetween(l.date, asOfISO);
         const gainCents = l.grossCents - l.principalCents;
-        const tax = taxOnGain(gainCents, days, mode);
+        const tax = taxOnGain(gainCents, days, l.taxMode || mode);
         return {
           id: l.id, date: l.date, days, principalCents: l.principalCents, grossCents: l.grossCents,
           gainCents, ...tax, netCents: l.grossCents - tax.taxCents
@@ -419,9 +447,17 @@
     const untilISO = opts && opts.untilISO;
     if (!parseISO(untilISO)) throw new Error('Data final inválida para apropriação');
     const cfgOf = (id) => (assetsCfg && assetsCfg[id]) || {};
-    const generatedInput = events.filter(e => e && e.type === 'yield' && e.source === 'accrual');
-    const manualEvents = events.filter(e => !(e && e.type === 'yield' && e.source === 'accrual'));
-    manualEvents.forEach(validateEvent);
+    const seenIds = new Set();
+    events.forEach(ev => {
+      validateEvent(ev);
+      if (seenIds.has(ev.id)) throw new Error(`Evento duplicado: ${ev.id}`);
+      seenIds.add(ev.id);
+    });
+    const reversedIds = reversalInfo(events);
+    const activeEvents = events.filter(ev => ev.type !== 'reversal' && !reversedIds.has(ev.id));
+    const generatedInput = activeEvents.filter(e => e && e.type === 'yield' && e.source === 'accrual');
+    const manualEvents = activeEvents.filter(e => !(e && e.type === 'yield' && e.source === 'accrual'));
+    const auditEvents = events.filter(ev => ev.type === 'reversal' || reversedIds.has(ev.id));
 
     const historicalRates = new Map();
     generatedInput.forEach(ev => {
@@ -432,7 +468,7 @@
     });
 
     const earliest = manualEvents.reduce((min, ev) => !min || ev.date < min ? ev.date : min, null);
-    if (!earliest) return generatedInput.filter(ev => ev.date >= untilISO);
+    if (!earliest) return [...auditEvents, ...generatedInput.filter(ev => ev.date >= untilISO)];
     const latestDay = addDaysISO(untilISO, -1);
     if (daysBetween(earliest, latestDay) > 36600) {
       throw new Error('Período de apropriação excede 100 anos');
@@ -475,7 +511,7 @@
             excessRateValue: Number.isFinite(Number(historicalRate.excessRateValue)) ? Number(historicalRate.excessRateValue) : cfg.excessRateValue
           } : cfg;
           const amountCents = dailyYieldCents(effectiveCfg, state.assets[id].grossCents, Number(cdi) || 0);
-          if (amountCents <= 0) continue;
+          if (amountCents < 0) continue;
           const ev = {
             id: 'y-' + id + '-' + day, assetId: id, date: day, type: 'yield', amountCents, source: 'accrual',
             rate: {
@@ -569,10 +605,10 @@
     return { reached: false };
   }
 
-  function openingEvent(assetId, balanceCents, dateISO) {
+  function openingEvent(assetId, balanceCents, dateISO, taxMode = 'regressive') {
     return validateEvent({
       id: `open-${assetId}`, assetId, date: dateISO, type: 'deposit',
-      amountCents: balanceCents, kind: 'opening', source: 'migration'
+      amountCents: balanceCents, taxMode, kind: 'opening', source: 'migration'
     });
   }
 
@@ -582,7 +618,7 @@
     assetDailyGainAndRates, accrueBusinessDays,
     contributionTrend, round2,
     toCents, fromCents, iofPct, irPerMille, daysBetween, taxOnGain, allocateProRata,
-    appendEvent, sortEvents, replay, valuation, dailyYieldCents, accrueLedger,
+    appendEvent, sortEvents, reversalInfo, activeLedgerEvents, replay, valuation, dailyYieldCents, accrueLedger,
     monthlyNetContribution, estimateGoalETA, openingEvent
   };
 });
