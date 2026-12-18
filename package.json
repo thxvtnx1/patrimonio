@@ -1,0 +1,15 @@
+{
+  "name": "patrimonio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Controle pessoal de carteira financeira",
+  "scripts": {
+    "check:calc": "node --check calc.js",
+    "check:inline": "node scripts/check-inline-scripts.cjs",
+    "test": "node calc.test.js",
+    "validate": "npm run check:calc && npm run check:inline && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
