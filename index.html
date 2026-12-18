@@ -2419,7 +2419,7 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
       const target = pickPrimaryTargetAsset(simAssets);
       const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
 
-      const effectiveMonthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
+      const effectiveMonthlyFlow = Math.max(0, trend.medianMonthlyNet + state.simMonthlyExtra);
       const monthlyWithdrawFlow = 0;
 
       for (let m = 1; m <= maxM; m++) {
