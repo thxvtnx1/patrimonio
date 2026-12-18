@@ -427,7 +427,7 @@
     generatedInput.forEach(ev => {
       validateEvent(ev);
       if (ev.rate && Number.isFinite(Number(ev.rate.cdiAnnualPct))) {
-        historicalRates.set(ev.assetId + '|' + ev.date, Number(ev.rate.cdiAnnualPct));
+        historicalRates.set(ev.assetId + '|' + ev.date, { ...ev.rate });
       }
     });
 
@@ -463,19 +463,27 @@
 
           const cfg = cfgOf(id);
           const rateKey = id + '|' + day;
-          const cdi = historicalRates.has(rateKey)
-            ? historicalRates.get(rateKey)
+          const historicalRate = historicalRates.get(rateKey);
+          const cdi = historicalRate
+            ? historicalRate.cdiAnnualPct
             : (typeof opts.cdiOf === 'function' ? opts.cdiOf(day) : opts.cdiAnnualPct);
-          const amountCents = dailyYieldCents(cfg, state.assets[id].grossCents, Number(cdi) || 0);
+          const effectiveCfg = historicalRate ? {
+            ...cfg,
+            rateType: historicalRate.rateType || cfg.rateType,
+            rateValue: Number.isFinite(Number(historicalRate.rateValue)) ? Number(historicalRate.rateValue) : cfg.rateValue,
+            capAmount: Number.isFinite(Number(historicalRate.capCents)) ? fromCents(Number(historicalRate.capCents)) : cfg.capAmount,
+            excessRateValue: Number.isFinite(Number(historicalRate.excessRateValue)) ? Number(historicalRate.excessRateValue) : cfg.excessRateValue
+          } : cfg;
+          const amountCents = dailyYieldCents(effectiveCfg, state.assets[id].grossCents, Number(cdi) || 0);
           if (amountCents <= 0) continue;
           const ev = {
             id: 'y-' + id + '-' + day, assetId: id, date: day, type: 'yield', amountCents, source: 'accrual',
             rate: {
               cdiAnnualPct: Number(cdi) || 0,
-              rateType: normalizeRateType(cfg.rateType),
-              rateValue: Number(cfg.rateValue) || 0,
-              capCents: cfg.capAmount ? toCents(cfg.capAmount) : 0,
-              excessRateValue: Number(cfg.excessRateValue) || 100
+              rateType: normalizeRateType(effectiveCfg.rateType),
+              rateValue: Number(effectiveCfg.rateValue) || 0,
+              capCents: effectiveCfg.capAmount ? toCents(effectiveCfg.capAmount) : 0,
+              excessRateValue: Number(effectiveCfg.excessRateValue) || 100
             }
           };
           applyEvent(state, ev, cfgOf);
