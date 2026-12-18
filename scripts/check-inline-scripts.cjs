@@ -5,17 +5,17 @@ const { spawnSync } = require('node:child_process');
 
 const htmlPath = path.resolve(process.cwd(), 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
-const scriptTags = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
+const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
 let checked = 0;
 const failures = [];
 
 for (let i = 0; i < scriptTags.length; i++) {
   const [, attributes, source] = scriptTags[i];
-  if (/\\bsrc\\s*=/i.test(attributes) || !source.trim()) continue;
+  if (/\bsrc\s*=/i.test(attributes) || !source.trim()) continue;
 
-  const isModule = /\\btype\\s*=\\s*["']module["']/i.test(attributes);
+  const isModule = /\btype\s*=\s*["']module["']/i.test(attributes);
   const extension = isModule ? 'mjs' : 'js';
-  const tempPath = path.join(os.tmpdir(), `patrimonio-inline-${i}.${extension}`);
+  const tempPath = path.join(os.tmpdir(), \`patrimonio-inline-\${i}.\${extension}\`);
 
   fs.writeFileSync(tempPath, source, 'utf8');
   const result = spawnSync(process.execPath, ['--check', tempPath], { encoding: 'utf8' });
@@ -23,7 +23,7 @@ for (let i = 0; i < scriptTags.length; i++) {
   checked++;
 
   if (result.status !== 0) {
-    failures.push(`Script inline ${i + 1}:\\n${result.stderr || result.stdout}`);
+    failures.push(\`Script inline \${i + 1}:\n\${result.stderr || result.stdout}\`);
   }
 }
 
@@ -33,8 +33,8 @@ if (checked === 0) {
 }
 
 if (failures.length) {
-  console.error(failures.join('\\n'));
+  console.error(failures.join('\n'));
   process.exit(1);
 }
 
-console.log(`Sintaxe válida em ${checked} script(s) inline de index.html.`);
+console.log(\`Sintaxe válida em \${checked} script(s) inline de index.html.\`);
