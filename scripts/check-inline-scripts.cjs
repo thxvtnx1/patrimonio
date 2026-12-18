@@ -15,7 +15,7 @@ for (let i = 0; i < scriptTags.length; i++) {
 
   const isModule = /\btype\s*=\s*["']module["']/i.test(attributes);
   const extension = isModule ? 'mjs' : 'js';
-  const tempPath = path.join(os.tmpdir(), \`patrimonio-inline-\${i}.\${extension}\`);
+  const tempPath = path.join(os.tmpdir(), 'patrimonio-inline-' + i + '.' + extension);
 
   fs.writeFileSync(tempPath, source, 'utf8');
   const result = spawnSync(process.execPath, ['--check', tempPath], { encoding: 'utf8' });
@@ -23,7 +23,7 @@ for (let i = 0; i < scriptTags.length; i++) {
   checked++;
 
   if (result.status !== 0) {
-    failures.push(\`Script inline \${i + 1}:\n\${result.stderr || result.stdout}\`);
+    failures.push('Script inline ' + (i + 1) + ':\n' + (result.stderr || result.stdout));
   }
 }
 
@@ -37,4 +37,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(\`Sintaxe válida em \${checked} script(s) inline de index.html.\`);
+console.log('Sintaxe válida em ' + checked + ' script(s) inline de index.html.');
