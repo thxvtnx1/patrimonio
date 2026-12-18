@@ -376,13 +376,15 @@
     a.grossCents = a.lots.reduce((s, l) => s + l.grossCents, 0);
   }
 
-  const TYPE_RANK = { yield: 0, deposit: 1, withdraw: 2 };
+  const TYPE_RANK = { yield: 0, deposit: 1, withdraw: 1, reversal: 99 };
 
   function sortEvents(events) {
     return events
       .map((e, i) => ({ e, i }))
       .sort((x, y) => (x.e.date < y.e.date ? -1 : x.e.date > y.e.date ? 1 : 0)
-        || ((TYPE_RANK[x.e.type] ?? 99) - (TYPE_RANK[y.e.type] ?? 99)) || (x.i - y.i))
+        || ((TYPE_RANK[x.e.type] ?? 99) - (TYPE_RANK[y.e.type] ?? 99))
+        || ((Number(x.e.createdAt) || 0) - (Number(y.e.createdAt) || 0))
+        || (x.i - y.i))
       .map(x => x.e);
   }
 
