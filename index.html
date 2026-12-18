@@ -2361,7 +2361,7 @@
                   ${tx.note ? `<span class="text-ink-muted truncate">• ${escapeHtml(tx.note)}</span>` : ''}
                 </div>
                 <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}${tx.reversed ? ' · Estornado' : ''}</div>
-                ${!isDep && tx.netAmount != null && Number.isFinite(Number(tx.netAmount)) ? `<div class="text-[10px] text-ink-muted tabular-nums">Líquido estimado: ${formatBRL(tx.netAmount)} · Tributos: ${formatBRL(tx.taxAmount || 0)}</div>` : ''}
+                ${!isDep && !tx.reversed && tx.netAmount != null && Number.isFinite(Number(tx.netAmount)) ? `<div class="text-[10px] text-ink-muted tabular-nums">Líquido estimado: ${formatBRL(tx.netAmount)} · Tributos: ${formatBRL(tx.taxAmount || 0)}</div>` : ''}
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
