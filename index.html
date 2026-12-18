@@ -13,206 +13,7 @@
   <link rel="apple-touch-icon" href="logo.png" />
   <link rel="icon" type="image/png" href="logo.png" />
 
-  <script>
-    (function () {
-      const STYLE_ID = 'patrimonio-crash-style';
-      const OVERLAY_ID = 'patrimonio-crash-overlay';
-
-      function injectStyles() {
-        if (document.getElementById(STYLE_ID)) return;
-        const style = document.createElement('style');
-        style.id = STYLE_ID;
-        style.textContent = `
-          #${OVERLAY_ID} {
-            position: fixed;
-            inset: 0;
-            z-index: 2147483647;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: radial-gradient(120% 60% at 50% -10%, rgba(52, 211, 153, 0.14), rgba(7, 9, 11, 0.96) 65%);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            color: #f3f6f6;
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", Inter, sans-serif;
-            overflow: hidden;
-          }
-          #${OVERLAY_ID} .sad-bg {
-            position: fixed;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: clamp(140px, 34vw, 280px);
-            font-weight: 700;
-            letter-spacing: -0.06em;
-            color: rgba(255, 255, 255, 0.045);
-            user-select: none;
-            pointer-events: none;
-            animation: patrimonioSadFloat 5.5s ease-in-out infinite;
-          }
-          @keyframes patrimonioSadFloat {
-            0%, 100% { transform: translateY(0px) rotate(-2deg); }
-            50% { transform: translateY(-14px) rotate(2deg); }
-          }
-          #${OVERLAY_ID} .card {
-            position: relative;
-            width: 100%;
-            max-width: 440px;
-            background: linear-gradient(180deg, rgba(22, 28, 31, 0.92), rgba(14, 18, 20, 0.94));
-            border: 1px solid rgba(255, 255, 255, 0.09);
-            border-radius: 26px;
-            padding: 24px;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 28px 70px rgba(0, 0, 0, 0.8);
-          }
-          #${OVERLAY_ID} .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 11px;
-            font-weight: 500;
-            color: #8a9599;
-            margin-bottom: 10px;
-          }
-          #${OVERLAY_ID} .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 999px;
-            background: #f59e0b;
-          }
-          #${OVERLAY_ID} h1 {
-            margin: 0 0 6px;
-            font-size: 19px;
-            font-weight: 600;
-            color: #ffffff;
-          }
-          #${OVERLAY_ID} p {
-            margin: 0 0 14px;
-            font-size: 12.5px;
-            line-height: 1.5;
-            color: #9ca8ac;
-          }
-          #${OVERLAY_ID} pre {
-            margin: 0 0 16px;
-            padding: 12px;
-            border-radius: 14px;
-            background: rgba(0, 0, 0, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            color: #fca5a5;
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 11.5px;
-            line-height: 1.45;
-            max-height: 180px;
-            overflow: auto;
-            white-space: pre-wrap;
-            word-break: break-word;
-          }
-          #${OVERLAY_ID} .actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-          }
-          #${OVERLAY_ID} button {
-            flex: 1 1 auto;
-            border: 1px solid rgba(255, 255, 255, 0.11);
-            background: rgba(255, 255, 255, 0.06);
-            color: #f3f6f6;
-            border-radius: 14px;
-            padding: 10px 14px;
-            font-size: 12.5px;
-            font-weight: 500;
-            cursor: pointer;
-          }
-          #${OVERLAY_ID} button.primary {
-            background: linear-gradient(180deg, #3ddca1, #10b981);
-            border-color: #10b981;
-            color: #04140d;
-            font-weight: 600;
-          }
-        `;
-        (document.head || document.documentElement).appendChild(style);
-      }
-
-      function renderFallback(title, detail) {
-        injectStyles();
-        let overlay = document.getElementById(OVERLAY_ID);
-        if (!overlay) {
-          overlay = document.createElement('div');
-          overlay.id = OVERLAY_ID;
-          overlay.innerHTML = `
-            <div class="sad-bg" aria-hidden="true">:(</div>
-            <div class="card" role="alert">
-              <div class="badge"><span class="dot"></span><span>Patrimônio · Modo de contingência</span></div>
-              <h1 id="patrimonio-err-title"></h1>
-              <p>Não deu pra concluir o carregamento agora. Recarregue, limpe o cache ou copie o erro.</p>
-              <pre id="patrimonio-err-detail"></pre>
-              <div class="actions">
-                <button class="primary" id="patrimonio-reload-btn">Recarregar</button>
-                <button id="patrimonio-clear-btn">Limpar cache</button>
-                <button id="patrimonio-copy-btn">Copiar</button>
-              </div>
-            </div>
-          `;
-          (document.body || document.documentElement).appendChild(overlay);
-
-          document.getElementById('patrimonio-reload-btn').addEventListener('click', () => {
-            location.reload();
-          });
-
-          document.getElementById('patrimonio-clear-btn').addEventListener('click', async () => {
-            try {
-              if ('serviceWorker' in navigator) {
-                const regs = await navigator.serviceWorker.getRegistrations();
-                await Promise.all(regs.map((r) => r.unregister()));
-              }
-              if ('caches' in window) {
-                const keys = await caches.keys();
-                await Promise.all(keys.map((k) => caches.delete(k)));
-              }
-            } finally {
-              location.replace(location.pathname + '?v=' + Date.now());
-            }
-          });
-
-          document.getElementById('patrimonio-copy-btn').addEventListener('click', async () => {
-            const text = document.getElementById('patrimonio-err-detail').textContent || '';
-            try {
-              await navigator.clipboard.writeText(text);
-            } catch (_) {}
-          });
-        }
-
-        document.getElementById('patrimonio-err-title').textContent = title || 'Algo saiu do trilho';
-        document.getElementById('patrimonio-err-detail').textContent = detail || 'Erro sem detalhes.';
-      }
-
-      window.addEventListener('error', (event) => {
-        const src = event.filename || '';
-        if (src.includes('kaspersky-labs.com')) return;
-        const msg = event.message || 'Erro de script';
-        const loc = src ? `${src}:${event.lineno || 0}:${event.colno || 0}` : 'origem desconhecida';
-        renderFallback('Falha ao carregar o app', `${msg}\n${loc}`);
-      });
-
-      window.addEventListener('unhandledrejection', (event) => {
-        const reason = event.reason;
-        const detail = reason && (reason.stack || reason.message) ? (reason.stack || reason.message) : String(reason);
-        renderFallback('Falha de conexão ou promessa', detail);
-      });
-
-      window.__patrimonioSafeBoot = async function (fn) {
-        try {
-          return await fn();
-        } catch (err) {
-          renderFallback('Erro na inicialização', (err && (err.stack || err.message)) || String(err));
-          return null;
-        }
-      };
-    })();
-  </script>
-
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=MV1jbWkaRaDRNGIctPJT6kSPSrB7lMmw7tZuToCZ9DxE2mhw7TB_Dc2oziPgjUsUhsji9z21OhHKm6GT1cMSOSrVUD4y_iJz-4Vw0-1xkGD6uC8M50tuqPj9iDgWuPeSV1uQ5XwvtNwRYGZ0gii4tqGpls8eLmyEdxvFrG1a1Pbd7spcvfOlHEHUyTK_peU9xpyg3Vvliwkq10fey-kPB7VhO2WxoN0GNnyFWtOkheTRCFcd_sUtBpen0oSFAB5YaUJCgtO245NjWTEWV5kR2_h3caQLrKm7ICmz7porh4wAV_QG_PGF9zHvLSbfYJ6Y" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBek56UmhZakkwT0dKa05qVmhNakpsTURBd05qWXlaV0l6TURBMlltVXhZakF5WldZeFl6UXdNekl3TVRnME16Z1NDeElIRU1LejB1cjJGaGdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -975,18 +776,24 @@
         </div>
       </section>
 
-      <!-- VIEW 4: PROJEÇÃO & TENDÊNCIA -->
+      <!-- VIEW 4: PROJEÇÃO & PERFORMANCE -->
       <section id="view-projecao" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
         <div class="flex flex-wrap items-end justify-between gap-3 px-1">
           <div class="flex flex-col gap-1 min-w-0">
             <h2 class="text-2xl font-semibold tracking-tight text-white">Projeção</h2>
             <p id="trend-source-caption" class="text-[13px] text-ink-muted">Média líquida de aportes: R$ 0,00/mês</p>
           </div>
-          <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Horizonte">
-            <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
-            <button onclick="setHorizon(2)" data-horizon="2" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">2a</button>
-            <button onclick="setHorizon(5)" data-horizon="5" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">5a</button>
-            <button onclick="setHorizon(10)" data-horizon="10" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">10a</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Modo do gráfico">
+              <button onclick="setChartMode('trend')" data-chart-mode="trend" class="chart-mode-btn px-3 py-1 rounded-full text-xs font-medium transition-all">Tendência</button>
+              <button onclick="setChartMode('performance')" data-chart-mode="performance" class="chart-mode-btn px-3 py-1 rounded-full text-xs font-medium transition-all">Performance</button>
+            </div>
+            <div id="horizon-group" class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Horizonte">
+              <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
+              <button onclick="setHorizon(2)" data-horizon="2" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">2a</button>
+              <button onclick="setHorizon(5)" data-horizon="5" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">5a</button>
+              <button onclick="setHorizon(10)" data-horizon="10" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">10a</button>
+            </div>
           </div>
         </div>
 
@@ -1003,7 +810,7 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink-muted">
+          <div id="legend-trend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink-muted">
             <span class="flex items-center gap-1.5"><i class="w-3.5 h-[2px] bg-emerald-300 inline-block rounded" aria-hidden="true"></i> Tendência</span>
             <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-ink-muted inline-block" aria-hidden="true"></i> Investido</span>
             <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-white/70 inline-block" aria-hidden="true"></i> Meta</span>
@@ -1011,9 +818,17 @@
             <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-white/25 inline-block rounded-sm" aria-hidden="true"></i> Retiradas</span>
           </div>
 
+          <div id="legend-performance" class="hidden flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink-muted">
+            <span class="flex items-center gap-1.5"><i class="w-3.5 h-[2px] bg-emerald-300 inline-block rounded" aria-hidden="true"></i> Saldo / Evolução (até Hoje)</span>
+            <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-sky-300 inline-block" aria-hidden="true"></i> Base líquida (aportes − resgates)</span>
+            <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dotted border-emerald-200 inline-block" aria-hidden="true"></i> Abertura 3m (tendência aportes)</span>
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-emerald-500/60 inline-block rounded-sm" aria-hidden="true"></i> Aportes / mês</span>
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-white/25 inline-block rounded-sm" aria-hidden="true"></i> Resgates / mês</span>
+          </div>
+
           <div class="flex flex-col gap-2">
             <div id="chart-readout" aria-live="polite" class="min-h-[34px] px-3 py-2 rounded-xl bg-white/[0.03] border border-ink-line text-[11px] sm:text-xs text-ink-muted tabular-nums truncate">Passe o cursor ou toque no gráfico</div>
-            <svg id="growth-svg" viewBox="0 0 800 250" class="w-full h-56 sm:h-72 overflow-visible select-none touch-none" role="img" aria-label="Gráfico de projeção do patrimônio">
+            <svg id="growth-svg" viewBox="0 0 800 250" class="w-full h-56 sm:h-72 overflow-visible select-none touch-none" role="img" aria-label="Gráfico de projeção e performance do patrimônio">
               <defs>
                 <linearGradient id="studioArea" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#34d399" stop-opacity="0.22" />
@@ -1024,9 +839,12 @@
               <g id="chart-bars"></g>
               <path id="chart-area" fill="url(#studioArea)" />
               <path id="chart-invested" fill="none" stroke="#5d686c" stroke-width="1.4" stroke-dasharray="4 4" />
+              <line id="today-divider" x1="0" y1="16" x2="0" y2="220" stroke="rgba(110,231,183,0.45)" stroke-width="1" stroke-dasharray="3 3" class="hidden" />
+              <text id="today-divider-label" x="0" y="28" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600" class="hidden">Hoje</text>
               <line id="goal-line" x1="58" y1="0" x2="784" y2="0" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="4 4" class="hidden" />
               <text id="goal-line-label" x="782" y="0" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="10" font-weight="600" class="hidden">Meta</text>
               <path id="chart-total" fill="none" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="line-animated" />
+              <path id="chart-forecast-tail" fill="none" stroke="#a7f3d0" stroke-width="2.2" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round" class="hidden" />
               <line id="hover-line" x1="0" y1="16" x2="0" y2="220" stroke="rgba(255,255,255,0.3)" stroke-width="1" class="hidden" />
               <circle id="hover-dot" cx="0" cy="0" r="5" fill="#a7f3d0" stroke="#07090b" stroke-width="2.5" class="hidden" />
               <rect id="chart-hit" x="58" y="16" width="724" height="204" fill="transparent" class="cursor-crosshair" />
@@ -1199,7 +1017,7 @@
           <h3 id="asset-modal-title" class="text-lg font-semibold tracking-tight text-white">Ativo</h3>
           <p id="asset-modal-sub" class="text-xs text-ink-muted">Detalhes</p>
         </div>
-        <button onclick="closeModal('asset-modal')" aria-label="Fechar" class="w-8 h-8 shrink-0 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-ink-soft hover:text-white transition-colors">
+        <button onclick="closeModal('asset-modal')" aria-label="Fechar" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/10 flex items-center justify-center text-ink-soft hover:text-white transition-colors">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
@@ -1353,11 +1171,7 @@
     window._fb = { db, auth, doc, getDoc, setDoc, onSnapshot, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, unsub: null };
 
     onAuthStateChanged(auth, (user) => {
-      try {
-        if (window.handleAuthState) window.handleAuthState(user);
-      } catch (err) {
-        console.error(err);
-      }
+      if (window.handleAuthState) window.handleAuthState(user);
     });
   </script>
 
@@ -1440,6 +1254,7 @@
     let unlocking = false;
     let state = createEmptyWallet('Minha Carteira', 'clean');
     let activeTab = 'resumo';
+    let chartMode = 'trend'; // 'trend' | 'performance'
     let historyFilter = 'all';
     let valuesHidden = false;
     let currentSimData = null;
@@ -1871,6 +1686,20 @@
         sec.classList.toggle('hidden', sec.id !== `view-${activeTab}`);
       });
 
+      document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+        const isActive = btn.dataset.chartMode === chartMode;
+        btn.className = isActive
+          ? 'chart-mode-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/[0.12] text-white transition-all'
+          : 'chart-mode-btn px-3 py-1 rounded-full text-xs font-medium text-ink-muted hover:text-white transition-all';
+      });
+
+      const isPerf = chartMode === 'performance';
+      document.getElementById('legend-trend').classList.toggle('hidden', isPerf);
+      document.getElementById('legend-trend').classList.toggle('flex', !isPerf);
+      document.getElementById('legend-performance').classList.toggle('hidden', !isPerf);
+      document.getElementById('legend-performance').classList.toggle('flex', isPerf);
+      document.getElementById('horizon-group').classList.toggle('hidden', isPerf);
+
       document.querySelectorAll('.horizon-btn').forEach(btn => {
         const isActive = Number(btn.dataset.horizon) === state.horizonYears;
         btn.className = isActive
@@ -2013,4 +1842,1206 @@
       document.getElementById('comp-principal-bar').style.width = `${pPct}%`;
       document.getElementById('comp-yield-bar').style.width = `${yPct}%`;
 
-      document.
+      document.getElementById('rhythm-avg-month').textContent = formatBRL(trend.avgMonthlyNet);
+      document.getElementById('rhythm-max-deposit').textContent = formatBRL(trend.maxDeposit);
+      document.getElementById('rhythm-tx-count').textContent = String(trend.depositCount);
+
+      const etaMonths = estimateMonthsToGoal(totalBal);
+      const etaPill = document.getElementById('rhythm-eta-pill');
+      if (totalBal >= state.goalTarget) {
+        etaPill.textContent = 'Meta concluída';
+      } else if (etaMonths !== null) {
+        etaPill.textContent = `Meta em ~${formatMonthsLabel(etaMonths)}`;
+      } else {
+        etaPill.textContent = 'Adicione aportes p/ prazo';
+      }
+
+      const narr = document.getElementById('rhythm-narrative');
+      if (totalBal <= 0) {
+        narr.textContent = 'Cadastre seus bancos/investimentos ou aportes para ver a composição entre base e juros.';
+      } else if (estMonthlyYield > 0 && trend.avgMonthlyNet > 0) {
+        const ratio = ((estMonthlyYield / trend.avgMonthlyNet) * 100).toFixed(0);
+        narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua média líquida mensal.`;
+      } else {
+        narr.textContent = `Composição atual da carteira sob a ótica de ${state.netMode ? 'rendimento líquido' : 'rendimento bruto'}.`;
+      }
+    }
+
+    function pickPrimaryTargetAsset(assetsList) {
+      if (!assetsList.length) return null;
+      const cdiSorted = assetsList.filter(a => a.rateType === 'cdi').sort((a, b) => b.rateValue - a.rateValue);
+      return cdiSorted.length ? cdiSorted[0] : assetsList[0];
+    }
+
+    function estimateMonthsToGoal(startBalance) {
+      const goal = state.goalTarget || 50000;
+      if (startBalance >= goal) return 0;
+      if (state.assets.length === 0) return null;
+
+      const trend = computeHistoricalContributionTrend();
+      const monthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
+      const extraFixedFlow = state.simFgtsMonthly || 0;
+
+      let simAssets = state.assets.map(a => ({ ...a }));
+      const target = pickPrimaryTargetAsset(simAssets);
+      const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
+
+      let total = startBalance;
+      if (total <= 0 && monthlyFlow <= 0 && extraFixedFlow <= 0) return null;
+
+      for (let m = 1; m <= 360; m++) {
+        simAssets.forEach(a => {
+          const r = getAssetDailyGainAndRates(a);
+          a.balance = a.balance * (1 + r.monthlyRate);
+          if (target && a.id === target.id && monthlyFlow > 0) a.balance += monthlyFlow;
+          if (fixedTarget && a.id === fixedTarget.id && extraFixedFlow > 0) a.balance += extraFixedFlow;
+        });
+        total = simAssets.reduce((s, a) => s + a.balance, 0);
+        if (total >= goal) return m;
+      }
+      return null;
+    }
+
+    function formatMonthsLabel(months) {
+      if (months <= 0) return '0 meses';
+      if (months < 12) return `${months} ${months === 1 ? 'mês' : 'meses'}`;
+      const yrs = Math.floor(months / 12);
+      const remM = months % 12;
+      if (remM === 0) return `${yrs} ${yrs === 1 ? 'ano' : 'anos'}`;
+      return `${yrs}a ${remM}m`;
+    }
+
+    function focusDonut(name, val, pct, color) {
+      document.getElementById('donut-label').textContent = name;
+      document.getElementById('donut-value').textContent = val;
+      const sub = document.getElementById('donut-sub');
+      sub.textContent = pct;
+      sub.style.color = color;
+    }
+
+    function resetDonut(total) {
+      document.getElementById('donut-label').textContent = 'Total Geral';
+      document.getElementById('donut-value').textContent = formatBRL(total);
+      const sub = document.getElementById('donut-sub');
+      sub.textContent = '100%';
+      sub.style.color = 'var(--accent-text)';
+    }
+
+    function renderAssets() {
+      const grid = document.getElementById('assets-grid');
+      if (state.assets.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-3 rounded-[24px] glass-panel p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex flex-col gap-1">
+              <div class="text-sm font-semibold text-white">Nenhum banco ou investimento ainda</div>
+              <p class="text-xs text-ink-muted">Monte esta carteira livremente com as instituições e taxas que o cliente usar.</p>
+            </div>
+            <button type="button" onclick="openCreateAssetModal()" class="btn-primary px-4 py-2.5 rounded-xl text-xs shrink-0">+ Adicionar primeiro ativo</button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = state.assets.map(a => {
+          const info = getAssetDailyGainAndRates(a);
+          const rateBadge = a.rateType === 'cdi' ? `${a.rateValue}% CDI` : `${a.rateValue}% a.a.`;
+          const subInfo = (a.capAmount && a.capAmount > 0)
+            ? `Teto ${formatBRL(a.capAmount)}`
+            : (a.irRate > 0 ? `IR ${(a.irRate * 100).toFixed(1).replace('.', ',')}%` : 'Isento de IR');
+
+          const tone = toneOf(a);
+
+          return `
+            <article class="rounded-[24px] glass-panel p-5 flex flex-col justify-between gap-5" style="border-top: 2px solid ${tone}">
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${tone}"></span>
+                    <span class="text-[15px] font-semibold text-white tracking-tight truncate">${escapeHtml(a.institution)}</span>
+                  </div>
+                  <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.05] border border-ink-line text-ink-soft tabular-nums whitespace-nowrap">${rateBadge}</span>
+                </div>
+
+                <div class="flex flex-col gap-0.5">
+                  <div class="sensitive-val text-[28px] leading-tight font-semibold text-white tracking-tight tabular-nums">${formatBRL(a.balance)}</div>
+                  <div class="text-[11px] text-ink-muted truncate">${escapeHtml(a.name)} • ${subInfo}</div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-3 border-t border-ink-line">
+                  <span class="text-ink-muted">Rende / dia útil</span>
+                  <span class="sensitive-val font-semibold tabular-nums" style="color:${tone}">+ ${formatBRL(info.dailyGain)}</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="openAssetModal('${a.id}', 'deposit')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-white text-xs font-semibold transition-colors">+ Aporte</button>
+                <button onclick="openAssetModal('${a.id}', 'withdraw')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-ink-soft text-xs font-medium transition-colors">- Resgate</button>
+                <button onclick="openAssetModal('${a.id}', 'edit')" class="py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-ink-soft hover:text-white text-xs font-medium transition-colors">Editar</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      const planGrid = document.getElementById('monthly-plan-grid');
+      if (state.assets.length === 0) {
+        planGrid.innerHTML = `<div class="sm:col-span-3 text-xs text-ink-muted">Adicione um ativo acima para definir aporte mensal.</div>`;
+      } else {
+        planGrid.innerHTML = state.assets.map(a => `
+          <label class="p-3 rounded-2xl glass-sub flex items-center justify-between gap-2 cursor-text">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background:${toneOf(a)}"></span>
+              <span class="text-[13px] font-medium text-white truncate">${escapeHtml(a.institution)}</span>
+            </span>
+            <input
+              type="number"
+              inputmode="decimal"
+              min="0"
+              step="10"
+              value="${a.monthlyPlan || ''}"
+              placeholder="0,00"
+              aria-label="Plano mensal ${escapeAttr(a.institution)}"
+              onchange="updatePlan('${a.id}', this.value)"
+              class="field w-28 px-2.5 py-1.5 rounded-lg text-right text-[13px] font-semibold tabular-nums"
+            />
+          </label>
+        `).join('');
+      }
+    }
+
+    function renderExtrato() {
+      const sel = document.getElementById('tx-asset');
+      const prev = sel.value;
+      if (state.assets.length === 0) {
+        sel.innerHTML = `<option value="">Cadastre um ativo primeiro</option>`;
+      } else {
+        sel.innerHTML = state.assets.map(a => `<option value="${a.id}">${escapeHtml(a.institution)} — ${escapeHtml(a.name)}</option>`).join('');
+        if (prev && state.assets.some(a => a.id === prev)) sel.value = prev;
+      }
+
+      const dateEl = document.getElementById('tx-date');
+      if (!dateEl.value) dateEl.value = localISODate();
+
+      if (historyFilter !== 'all' && !state.assets.some(a => a.id === historyFilter)) {
+        historyFilter = 'all';
+      }
+
+      const filtersEl = document.getElementById('history-filters');
+      filtersEl.innerHTML = [
+        `<button onclick="setHistoryFilter('all')" data-filter="all" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap">Todos</button>`,
+        ...state.assets.map(a =>
+          `<button onclick="setHistoryFilter('${a.id}')" data-filter="${a.id}" class="hist-filter px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full" style="background:${toneOf(a)}"></span>${escapeHtml(a.institution)}</button>`
+        )
+      ].join('');
+
+      document.querySelectorAll('.hist-filter').forEach(btn => {
+        const active = btn.dataset.filter === historyFilter;
+        btn.className = active
+          ? 'hist-filter px-3 py-1 rounded-full text-xs font-semibold bg-white/[0.12] text-white whitespace-nowrap transition-colors flex items-center gap-1.5'
+          : 'hist-filter px-3 py-1 rounded-full text-xs font-medium text-ink-muted hover:text-white whitespace-nowrap transition-colors flex items-center gap-1.5';
+      });
+
+      const filtered = historyFilter === 'all'
+        ? state.transactions
+        : state.transactions.filter(t => t.assetId === historyFilter);
+
+      let totalIn = 0;
+      let totalOut = 0;
+      filtered.forEach(t => {
+        if (t.type === 'deposit') totalIn += t.amount;
+        else totalOut += t.amount;
+      });
+
+      document.getElementById('sum-in').textContent = formatBRL(totalIn);
+      document.getElementById('sum-out').textContent = formatBRL(totalOut);
+      document.getElementById('sum-net').textContent = formatBRL(totalIn - totalOut);
+
+      const list = document.getElementById('history-list');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="py-12 text-center text-xs text-ink-muted">Nenhuma movimentação encontrada.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(tx => {
+        const isDep = tx.type === 'deposit';
+        const brDate = tx.date ? tx.date.split('-').reverse().join('/') : '';
+        const tone = toneOf(tx.assetId);
+        return `
+          <div class="group py-3 flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-[13px] font-semibold ${isDep ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/[0.05] text-ink-soft'}" aria-hidden="true">${isDep ? '+' : '−'}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background:${tone}"></span>
+                  <span class="text-[13px] font-medium text-white truncate">${escapeHtml(tx.institution)}</span>
+                  ${tx.note ? `<span class="text-ink-muted truncate">• ${escapeHtml(tx.note)}</span>` : ''}
+                </div>
+                <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="sensitive-val text-[13px] font-semibold tabular-nums ${isDep ? 'text-emerald-300' : 'text-ink-soft'}">
+                ${isDep ? '+' : '−'} ${formatBRL(tx.amount)}
+              </span>
+              <button onclick="undoTx('${tx.id}')" aria-label="Estornar lançamento" title="Estornar" class="w-7 h-7 rounded-full text-ink-muted hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function monthKeyFromISO(iso) {
+      const s = String(iso || '');
+      return /^\d{4}-\d{2}/.test(s) ? s.slice(0, 7) : localISODate().slice(0, 7);
+    }
+
+    function addMonthsKey(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatMonthShort(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      return `${names[(m - 1 + 12) % 12]}/${String(y).slice(-2)}`;
+    }
+
+    function buildHistoricalPerformanceSeries(startTotal, trend) {
+      const todayYM = localISODate().slice(0, 7);
+      const byMonth = new Map();
+
+      (state.transactions || []).forEach(tx => {
+        const ym = monthKeyFromISO(tx.date);
+        const cur = byMonth.get(ym) || { dep: 0, wdr: 0 };
+        if (tx.type === 'withdraw') cur.wdr += Number(tx.amount || 0);
+        else cur.dep += Number(tx.amount || 0);
+        byMonth.set(ym, cur);
+      });
+
+      const keys = Array.from(byMonth.keys()).sort();
+      let months = [];
+      if (keys.length === 0) {
+        months = [addMonthsKey(todayYM, -2), addMonthsKey(todayYM, -1), todayYM];
+      } else {
+        const first = keys[0];
+        const last = keys[keys.length - 1] > todayYM ? keys[keys.length - 1] : todayYM;
+        let cur = first;
+        let guard = 0;
+        while (cur <= last && guard < 120) {
+          months.push(cur);
+          cur = addMonthsKey(cur, 1);
+          guard++;
+        }
+        if (months.length < 2) {
+          months = [addMonthsKey(todayYM, -1), todayYM];
+        }
+      }
+
+      const totalNetTx = Array.from(byMonth.values()).reduce((s, v) => s + (v.dep - v.wdr), 0);
+      const initialOffset = startTotal - totalNetTx;
+
+      const avgMonthlyRate = state.assets.length > 0
+        ? state.assets.reduce((s, a) => {
+            const w = startTotal > 0 ? a.balance / startTotal : 1 / state.assets.length;
+            const r = getAssetDailyGainAndRates(a);
+            return s + w * r.monthlyRate;
+          }, 0)
+        : 0;
+
+      const labels = [];
+      const totalSeries = [];
+      const investedSeries = [];
+      const depositBars = [];
+      const withdrawBars = [];
+      const forecastFlags = [];
+
+      let baseAcc = initialOffset;
+      let balAcc = initialOffset;
+
+      months.forEach((ym, idx) => {
+        const flow = byMonth.get(ym) || { dep: 0, wdr: 0 };
+        const net = flow.dep - flow.wdr;
+        balAcc = Math.max(0, balAcc * (1 + avgMonthlyRate) + net);
+        baseAcc = Math.max(0, baseAcc + net);
+        if (idx === months.length - 1 && startTotal > 0) {
+          balAcc = startTotal;
+        }
+        labels.push(formatMonthShort(ym));
+        totalSeries.push(balAcc);
+        investedSeries.push(baseAcc);
+        depositBars.push(flow.dep);
+        withdrawBars.push(flow.wdr);
+        forecastFlags.push(false);
+      });
+
+      const todayIndex = labels.length - 1;
+
+      const monthlyForecastFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra) + (state.simFgtsMonthly || 0);
+      let fBal = startTotal;
+      let fBase = investedSeries[todayIndex] || startTotal;
+
+      for (let k = 1; k <= 3; k++) {
+        const ym = addMonthsKey(todayYM, k);
+        fBal = fBal * (1 + avgMonthlyRate) + monthlyForecastFlow;
+        fBase = fBase + monthlyForecastFlow;
+        labels.push(`+${k}m (${formatMonthShort(ym).split('/')[0]})`);
+        totalSeries.push(fBal);
+        investedSeries.push(fBase);
+        depositBars.push(monthlyForecastFlow);
+        withdrawBars.push(0);
+        forecastFlags.push(true);
+      }
+
+      const endHistBal = totalSeries[todayIndex] || 0;
+      const endHistBase = investedSeries[todayIndex] || 0;
+      const diffHist = endHistBal - endHistBase;
+      const retPctHist = endHistBase > 0 ? (diffHist / endHistBase) * 100 : 0;
+
+      return {
+        labels,
+        totalSeries,
+        investedSeries,
+        depositBars,
+        withdrawBars,
+        forecastFlags,
+        todayIndex,
+        endHistBal,
+        endHistBase,
+        diffHist,
+        retPctHist
+      };
+    }
+
+    function renderProjection() {
+      document.getElementById('sim-extra-slider').value = state.simMonthlyExtra;
+      const extraPrefix = state.simMonthlyExtra > 0 ? '+' : '';
+      document.getElementById('sim-extra-label').textContent = `${extraPrefix}${formatBRL(state.simMonthlyExtra)}`;
+      document.getElementById('sim-fgts-input').value = state.simFgtsMonthly || '';
+
+      const goal = state.goalTarget || 50000;
+      document.getElementById('proj-goal-amount').textContent = formatBRL(goal);
+
+      const startTotal = state.assets.reduce((s, a) => s + a.balance, 0);
+      const etaMonths = estimateMonthsToGoal(startTotal);
+      const etaEl = document.getElementById('proj-goal-eta');
+      if (startTotal >= goal) {
+        etaEl.textContent = 'Meta já alcançada';
+        etaEl.className = 'text-emerald-300 font-semibold tabular-nums';
+      } else if (etaMonths !== null) {
+        etaEl.textContent = `Estimativa: ~${formatMonthsLabel(etaMonths)}`;
+        etaEl.className = 'text-white font-semibold tabular-nums';
+      } else {
+        etaEl.textContent = state.assets.length === 0 ? 'Adicione um ativo para simular' : 'Sem aporte mensal para alcançar';
+        etaEl.className = 'text-ink-muted font-medium';
+      }
+
+      const trend = computeHistoricalContributionTrend();
+      document.getElementById('trend-source-caption').textContent = trend.sourceLabel;
+
+      const horizonMonths = state.horizonYears * 12;
+      const maxM = Math.max(horizonMonths, 60);
+
+      let simAssets = state.assets.map(a => ({ ...a }));
+      let investedLine = startTotal;
+      let interestLine = 0;
+
+      const labels = ['Hoje'];
+      const totalSeries = [investedLine];
+      const investedSeries = [investedLine];
+      const interestSeries = [0];
+      const returnPctSeries = [0];
+      const depositBars = [0];
+      const withdrawBars = [0];
+      const snaps = {};
+
+      const target = pickPrimaryTargetAsset(simAssets);
+      const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
+
+      const effectiveMonthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
+      const monthlyWithdrawFlow = 0;
+
+      for (let m = 1; m <= maxM; m++) {
+        let monthDeposit = effectiveMonthlyFlow;
+        let monthWithdraw = monthlyWithdrawFlow;
+        let monthGain = 0;
+
+        simAssets.forEach(a => {
+          const r = getAssetDailyGainAndRates(a);
+          const gain = a.balance * r.monthlyRate;
+          a.balance = a.balance + gain;
+          monthGain += gain;
+
+          if (target && a.id === target.id && effectiveMonthlyFlow > 0) {
+            a.balance += effectiveMonthlyFlow;
+            investedLine += effectiveMonthlyFlow;
+          }
+
+          if (fixedTarget && a.id === fixedTarget.id && state.simFgtsMonthly > 0) {
+            a.balance += state.simFgtsMonthly;
+            investedLine += state.simFgtsMonthly;
+            monthDeposit += state.simFgtsMonthly;
+          }
+        });
+
+        interestLine += monthGain;
+        const sum = simAssets.reduce((s, a) => s + a.balance, 0);
+        labels.push(m % 12 === 0 ? `${m / 12}a` : `M${m}`);
+        totalSeries.push(sum);
+        investedSeries.push(investedLine);
+        interestSeries.push(interestLine);
+        returnPctSeries.push(investedLine > 0 ? (interestLine / investedLine) * 100 : 0);
+        depositBars.push(monthDeposit);
+        withdrawBars.push(monthWithdraw);
+
+        if ([6, 12, 36, 60].includes(m)) {
+          snaps[m] = { total: sum, invested: investedLine };
+        }
+      }
+
+      const hLabels = labels.slice(0, horizonMonths + 1);
+      const hTotal = totalSeries.slice(0, horizonMonths + 1);
+      const hInvested = investedSeries.slice(0, horizonMonths + 1);
+      const hDeposits = depositBars.slice(0, horizonMonths + 1);
+      const hWithdraws = withdrawBars.slice(0, horizonMonths + 1);
+
+      const finalVal = hTotal[hTotal.length - 1];
+      const finalInv = hInvested[hInvested.length - 1];
+      const finalGain = Math.max(0, finalVal - finalInv);
+
+      if (chartMode === 'performance') {
+        const hist = buildHistoricalPerformanceSeries(startTotal, trend);
+        const sign = hist.diffHist >= 0 ? '+' : '';
+        document.getElementById('proj-years-label').textContent = 'Performance até Hoje (+3m)';
+        document.getElementById('proj-total-val').textContent = formatBRL(hist.endHistBal);
+        document.getElementById('proj-interest-val').textContent =
+          `Base líquida: ${formatBRL(hist.endHistBase)} • Ganho/diff: ${sign}${formatBRL(hist.diffHist)} (${sign}${hist.retPctHist.toFixed(1).replace('.', ',')}%)`;
+
+        drawCombinedChart(
+          hist.labels,
+          hist.totalSeries,
+          hist.investedSeries,
+          hist.depositBars,
+          hist.withdrawBars,
+          goal,
+          { isPerformance: true, forecastFlags: hist.forecastFlags, todayIndex: hist.todayIndex }
+        );
+      } else {
+        document.getElementById('proj-years-label').textContent = `Em ${state.horizonYears} ${state.horizonYears === 1 ? 'ano' : 'anos'}`;
+        document.getElementById('proj-total-val').textContent = formatBRL(finalVal);
+        document.getElementById('proj-interest-val').textContent = `Juros: +${formatBRL(finalGain)}`;
+
+        drawCombinedChart(
+          hLabels,
+          hTotal,
+          hInvested,
+          hDeposits,
+          hWithdraws,
+          goal,
+          { isPerformance: false }
+        );
+      }
+
+      const rows = [
+        { m: 6, label: '6 Meses' },
+        { m: 12, label: '1 Ano' },
+        { m: 36, label: '3 Anos' },
+        { m: 60, label: '5 Anos' }
+      ];
+      document.getElementById('milestones-body').innerHTML = rows.map(r => {
+        const s = snaps[r.m] || { total: 0, invested: 0 };
+        return `
+          <tr>
+            <td class="py-3 font-medium text-white">${r.label}</td>
+            <td class="sensitive-val py-3 text-right text-ink-muted">${formatBRL(s.invested)}</td>
+            <td class="sensitive-val py-3 text-right text-emerald-300">+${formatBRL(Math.max(0, s.total - s.invested))}</td>
+            <td class="sensitive-val py-3 text-right font-semibold text-white">${formatBRL(s.total)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function drawCombinedChart(labels, totalSeries, investedSeries, depositBars, withdrawBars, goalTarget, opts = {}) {
+      const isPerf = Boolean(opts.isPerformance);
+      const forecastFlags = opts.forecastFlags || [];
+      const todayIndex = Number.isInteger(opts.todayIndex) ? opts.todayIndex : -1;
+
+      const svgEl = document.getElementById('growth-svg');
+      const W = Math.max(300, Math.round(svgEl.clientWidth || 800));
+      const H = Math.max(200, Math.round(svgEl.clientHeight || 250));
+      chartViewW = W;
+      svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const padL = 58, padR = 16, padT = 16, padB = 30;
+      const pW = W - padL - padR;
+      const pH = H - padT - padB;
+      const baseY = padT + pH;
+
+      const hitEl = document.getElementById('chart-hit');
+      hitEl.setAttribute('width', pW);
+      hitEl.setAttribute('height', pH);
+      const hoverLineEl = document.getElementById('hover-line');
+      hoverLineEl.setAttribute('y1', padT);
+      hoverLineEl.setAttribute('y2', baseY);
+      document.getElementById('goal-line').setAttribute('x2', W - padR);
+      document.getElementById('goal-line-label').setAttribute('x', W - padR - 2);
+
+      const allVals = [...totalSeries, ...investedSeries];
+      const minV = Math.min(...allVals, 0) * 0.96;
+      const maxV = Math.max(...allVals, 100) * 1.06;
+      const span = Math.max(1, maxV - minV);
+      const maxFlow = Math.max(...depositBars, ...withdrawBars, 1);
+      const maxBarHeight = pH * 0.22;
+
+      const n = totalSeries.length;
+      const getX = i => padL + (i / Math.max(1, n - 1)) * pW;
+      const getY = v => padT + pH - ((v - minV) / span) * pH;
+
+      let grid = '';
+      for (let i = 0; i <= 3; i++) {
+        const val = minV + (span * i) / 3;
+        const y = getY(val);
+        const txt = val >= 1000 ? `R$${(val / 1000).toFixed(0)}k` : `R$${val.toFixed(0)}`;
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,${i === 0 ? 0.1 : 0.05})" />
+                 <text x="${padL - 10}" y="${y + 4}" text-anchor="end" fill="#8a9599" font-size="11" style="font-variant-numeric: tabular-nums">${txt}</text>`;
+      }
+
+      const tickCount = Math.min(6, labels.length);
+      const tickIdx = new Set();
+      for (let t = 0; t < tickCount; t++) {
+        tickIdx.add(Math.round((t / Math.max(1, tickCount - 1)) * (labels.length - 1)));
+      }
+      if (isPerf && todayIndex >= 0) tickIdx.add(todayIndex);
+
+      tickIdx.forEach(i => {
+        const x = Math.round(getX(i));
+        const anchor = i === 0 ? 'start' : (i === labels.length - 1 ? 'end' : 'middle');
+        grid += `<text x="${x}" y="${H - 8}" text-anchor="${anchor}" fill="${forecastFlags[i] ? '#a7f3d0' : '#8a9599'}" font-size="11" style="font-variant-numeric: tabular-nums">${labels[i]}</text>`;
+      });
+      document.getElementById('chart-grid').innerHTML = grid;
+
+      const todayDiv = document.getElementById('today-divider');
+      const todayLbl = document.getElementById('today-divider-label');
+      if (isPerf && todayIndex >= 0 && todayIndex < n - 1) {
+        const tx = getX(todayIndex);
+        todayDiv.setAttribute('x1', tx.toFixed(1));
+        todayDiv.setAttribute('x2', tx.toFixed(1));
+        todayDiv.setAttribute('y1', padT);
+        todayDiv.setAttribute('y2', baseY);
+        todayDiv.classList.remove('hidden');
+        todayLbl.setAttribute('x', tx.toFixed(1));
+        todayLbl.setAttribute('y', (padT + 10).toFixed(1));
+        todayLbl.classList.remove('hidden');
+      } else {
+        todayDiv.classList.add('hidden');
+        todayLbl.classList.add('hidden');
+      }
+
+      const goalLine = document.getElementById('goal-line');
+      const goalLabel = document.getElementById('goal-line-label');
+      if (!isPerf && goalTarget && goalTarget >= minV && goalTarget <= maxV) {
+        const gy = getY(goalTarget);
+        goalLine.setAttribute('y1', gy.toFixed(1));
+        goalLine.setAttribute('y2', gy.toFixed(1));
+        goalLine.classList.remove('hidden');
+
+        goalLabel.setAttribute('y', Math.max(padT + 10, gy - 5).toFixed(1));
+        goalLabel.classList.remove('hidden');
+      } else {
+        goalLine.classList.add('hidden');
+        goalLabel.classList.add('hidden');
+      }
+
+      const stepW = pW / Math.max(1, n);
+      const barW = Math.max(2, Math.min(10, stepW * 0.55));
+      let barsSvg = '';
+
+      for (let i = 1; i < n; i++) {
+        const cx = getX(i);
+        const depH = (depositBars[i] / maxFlow) * maxBarHeight;
+        const wdrH = (withdrawBars[i] / maxFlow) * maxBarHeight;
+        const alpha = forecastFlags[i] ? 0.22 : 0.45;
+
+        if (depH > 0.5) {
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - depH).toFixed(1)}" width="${barW.toFixed(1)}" height="${depH.toFixed(1)}" rx="1.5" fill="#10b981" fill-opacity="${alpha}" />`;
+        }
+        if (wdrH > 0.5) {
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - wdrH).toFixed(1)}" width="${barW.toFixed(1)}" height="${wdrH.toFixed(1)}" rx="1.5" fill="#ffffff" fill-opacity="0.25" />`;
+        }
+      }
+      document.getElementById('chart-bars').innerHTML = barsSvg;
+
+      const histEnd = isPerf && todayIndex >= 0 ? todayIndex : n - 1;
+      const tPts = totalSeries.slice(0, histEnd + 1).map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`);
+      const iPts = investedSeries.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`);
+
+      const dTotal = `M ${tPts.join(' L ')}`;
+      const totalEl = document.getElementById('chart-total');
+      totalEl.setAttribute('d', dTotal);
+      totalEl.classList.remove('line-animated');
+      void totalEl.offsetWidth;
+      totalEl.classList.add('line-animated');
+
+      const tailEl = document.getElementById('chart-forecast-tail');
+      if (isPerf && todayIndex >= 0 && todayIndex < n - 1) {
+        const tailPts = totalSeries.slice(todayIndex).map((v, k) => {
+          const i = todayIndex + k;
+          return `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`;
+        });
+        tailEl.setAttribute('d', `M ${tailPts.join(' L ')}`);
+        tailEl.classList.remove('hidden');
+      } else {
+        tailEl.classList.add('hidden');
+      }
+
+      const invEl = document.getElementById('chart-invested');
+      invEl.setAttribute('d', `M ${iPts.join(' L ')}`);
+      invEl.setAttribute('stroke', isPerf ? '#7dd3fc' : '#5d686c');
+      document.getElementById('chart-area').setAttribute('d', `${dTotal} L ${getX(histEnd).toFixed(1)},${baseY} L ${padL},${baseY} Z`);
+
+      currentSimData = totalSeries.map((v, i) => {
+        const base = investedSeries[i] || 0;
+        const diff = v - base;
+        return {
+          x: getX(i),
+          y: getY(v),
+          label: labels[i],
+          total: v,
+          invested: base,
+          diff,
+          retPct: base > 0 ? (diff / base) * 100 : 0,
+          deposit: depositBars[i] || 0,
+          withdraw: withdrawBars[i] || 0,
+          isForecast: Boolean(forecastFlags[i]),
+          isPerf
+        };
+      });
+    }
+
+    function setChartMode(mode) {
+      chartMode = mode === 'performance' ? 'performance' : 'trend';
+      renderHeaderAndTabs();
+      renderProjection();
+    }
+
+    function downloadJSON(obj, filename) {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(obj, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function exportTemplateJSON() {
+      const tpl = JSON.parse(JSON.stringify(state));
+      tpl.walletName = ('Modelo ' + (state.walletName || 'Carteira')).slice(0, 28);
+      tpl.transactions = [];
+      tpl.assets.forEach(a => { a.balance = 0; });
+      tpl.lastAccrual = PatrimonioCalc.addDaysISO(localISODate(), -1);
+      downloadJSON(tpl, 'patrimonio_modelo.json');
+      showToast('Modelo exportado (sem saldos)');
+    }
+
+    function setActiveTab(tab) {
+      activeTab = tab;
+      renderHeaderAndTabs();
+      if (tab === 'projecao') requestAnimationFrame(renderProjection);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { if (activeTab === 'projecao') renderProjection(); }, 150);
+    });
+
+    function isLightTheme() {
+      return document.documentElement.classList.contains('light');
+    }
+
+    function syncThemeUI() {
+      const light = isLightTheme();
+      const sw = document.getElementById('theme-switch');
+      if (sw) sw.setAttribute('aria-checked', String(light));
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', light ? '#eef2f1' : '#07090b');
+    }
+
+    function toggleTheme() {
+      const light = !isLightTheme();
+      document.documentElement.classList.toggle('light', light);
+      document.documentElement.classList.toggle('dark', !light);
+      try { localStorage.setItem('patrimonio-theme', light ? 'light' : 'dark'); } catch (e) {}
+      syncThemeUI();
+      renderAll();
+    }
+
+    function setHistoryFilter(f) {
+      historyFilter = f;
+      renderExtrato();
+    }
+
+    function toggleValuesMask() {
+      valuesHidden = !valuesHidden;
+      document.body.classList.toggle('values-hidden', valuesHidden);
+    }
+
+    function toggleTaxMode() {
+      state.netMode = !state.netMode;
+      renderAll();
+      saveToCloud(state.netMode ? 'Modo Líquido (IR)' : 'Modo Bruto');
+    }
+
+    function updateCdiRate(val) {
+      const n = parseFloat(val);
+      if (!isNaN(n) && n >= 0) {
+        state.cdiAnnual = n;
+        renderAll();
+        saveToCloud('CDI atualizado');
+      }
+    }
+
+    function advanceOneBusinessDay() {
+      const C = PatrimonioCalc;
+      const from = C.parseISO(state.lastAccrual) ? state.lastAccrual : C.addDaysISO(localISODate(), -1);
+      const next = C.nextBusinessDay(from);
+      const gain = C.accrueBusinessDays(state.assets, 1, state.cdiAnnual, state.netMode);
+      state.lastAccrual = next;
+      renderAll();
+      saveToCloud(`+1 dia útil aplicado (+${formatBRL(gain)})`);
+    }
+
+    function setHorizon(y) {
+      state.horizonYears = y;
+      renderHeaderAndTabs();
+      renderProjection();
+    }
+
+    function recordTx(asset, type, amount, dateStr, note = '') {
+      state.transactions.unshift({
+        id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        assetId: asset.id,
+        institution: asset.institution,
+        color: asset.color,
+        type,
+        amount: Number(amount.toFixed(2)),
+        date: dateStr || localISODate(),
+        note: note.trim()
+      });
+    }
+
+    function handleQuickMovement(e) {
+      e.preventDefault();
+      const id = document.getElementById('tx-asset').value;
+      const type = document.getElementById('tx-type').value;
+      const amount = parseFloat(document.getElementById('tx-amount').value);
+      const dateStr = document.getElementById('tx-date').value;
+      const note = document.getElementById('tx-note').value;
+
+      const asset = state.assets.find(a => a.id === id);
+      if (!asset) {
+        showToast('Cadastre um ativo na aba Carteira');
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) return;
+
+      if (type === 'deposit') {
+        asset.balance = Number((asset.balance + amount).toFixed(2));
+        recordTx(asset, 'deposit', amount, dateStr, note);
+      } else {
+        asset.balance = Math.max(0, Number((asset.balance - amount).toFixed(2)));
+        recordTx(asset, 'withdraw', amount, dateStr, note);
+      }
+
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-note').value = '';
+      renderAll();
+      saveToCloud('Lançamento salvo');
+    }
+
+    function updatePlan(id, val) {
+      const a = state.assets.find(x => x.id === id);
+      if (!a) return;
+      const n = parseFloat(val);
+      a.monthlyPlan = !isNaN(n) && n >= 0 ? Number(n.toFixed(2)) : 0;
+      renderProjection();
+      saveToCloud('Plano mensal salvo');
+    }
+
+    function applyMonthlyPlan() {
+      const today = localISODate();
+      let added = 0;
+      state.assets.forEach(a => {
+        if (a.monthlyPlan > 0) {
+          a.balance = Number((a.balance + a.monthlyPlan).toFixed(2));
+          recordTx(a, 'deposit', a.monthlyPlan, today, 'Plano mensal');
+          added += a.monthlyPlan;
+        }
+      });
+      if (added === 0) {
+        showToast('Defina valores no plano mensal');
+        return;
+      }
+      renderAll();
+      saveToCloud(`+${formatBRL(added)} aplicados`);
+    }
+
+    function undoTx(txId) {
+      const idx = state.transactions.findIndex(t => t.id === txId);
+      if (idx === -1) return;
+      const tx = state.transactions[idx];
+      const asset = state.assets.find(a => a.id === tx.assetId);
+      if (asset) {
+        asset.balance = tx.type === 'deposit'
+          ? Math.max(0, Number((asset.balance - tx.amount).toFixed(2)))
+          : Number((asset.balance + tx.amount).toFixed(2));
+      }
+      state.transactions.splice(idx, 1);
+      renderAll();
+      saveToCloud('Lançamento estornado');
+    }
+
+    function syncAssetRateLabels() {
+      const rateType = document.getElementById('am-edit-rate-type').value;
+      const isFixed = rateType === 'fixed_annual';
+      document.getElementById('am-edit-rate-lbl').textContent = isFixed ? 'Taxa anual (% a.a.)' : '% do CDI';
+      document.getElementById('am-cap-group').classList.toggle('hidden', isFixed);
+    }
+
+    function openCreateAssetModal() {
+      document.getElementById('am-id').value = '';
+      document.getElementById('asset-modal-title').textContent = 'Novo Banco / Investimento';
+      document.getElementById('asset-modal-sub').textContent = 'Configure a instituição, taxa e identidade visual';
+      document.getElementById('am-cur-bal').textContent = formatBRL(0);
+      document.getElementById('am-amount').value = '';
+
+      document.getElementById('am-edit-inst').value = '';
+      document.getElementById('am-edit-name').value = '';
+      document.getElementById('am-edit-bal').value = '0.00';
+      document.getElementById('am-edit-rate-type').value = 'cdi';
+      document.getElementById('am-edit-rate').value = '100';
+      document.getElementById('am-edit-cap').value = '';
+      document.getElementById('am-edit-excess').value = '100';
+      document.getElementById('am-edit-ir').value = '0.175';
+
+      const defaultColor = '#10b981';
+      document.getElementById('am-edit-color').value = defaultColor;
+      renderColorPresets(defaultColor);
+
+      document.getElementById('am-mode-tabs').classList.add('hidden');
+      document.getElementById('am-identity-group').classList.remove('hidden');
+      document.getElementById('am-delete-btn').classList.add('hidden');
+
+      document.getElementById('am-mode').value = 'create';
+      document.getElementById('am-move-group').classList.add('hidden');
+      document.getElementById('am-edit-group').classList.remove('hidden');
+      syncAssetRateLabels();
+      openModal('asset-modal');
+    }
+
+    function openAssetModal(id, mode = 'deposit') {
+      const a = state.assets.find(x => x.id === id);
+      if (!a) return;
+
+      document.getElementById('am-id').value = a.id;
+      document.getElementById('asset-modal-title').textContent = a.institution;
+      document.getElementById('asset-modal-sub').textContent = a.name;
+      document.getElementById('am-cur-bal').textContent = formatBRL(a.balance);
+      document.getElementById('am-amount').value = '';
+
+      document.getElementById('am-edit-inst').value = a.institution;
+      document.getElementById('am-edit-name').value = a.name;
+      document.getElementById('am-edit-bal').value = Number(a.balance || 0).toFixed(2);
+      document.getElementById('am-edit-rate-type').value = PatrimonioCalc.normalizeRateType(a.rateType);
+      document.getElementById('am-edit-rate').value = a.rateValue;
+      document.getElementById('am-edit-cap').value = a.capAmount || '';
+      document.getElementById('am-edit-excess').value = a.excessRateValue || 100;
+      document.getElementById('am-edit-ir').value = String(a.irRate ?? 0);
+
+      const tone = toneOf(a);
+      document.getElementById('am-edit-color').value = tone;
+      renderColorPresets(tone);
+
+      document.getElementById('am-mode-tabs').classList.remove('hidden');
+      document.getElementById('am-identity-group').classList.remove('hidden');
+      document.getElementById('am-delete-btn').classList.remove('hidden');
+
+      syncAssetRateLabels();
+      setAssetModalMode(mode);
+      openModal('asset-modal');
+    }
+
+    function setAssetModalMode(mode) {
+      document.getElementById('am-mode').value = mode;
+      ['deposit', 'withdraw', 'edit'].forEach(m => {
+        const btn = document.getElementById(`am-tab-${m}`);
+        btn.className = m === mode
+          ? 'py-1.5 rounded-full bg-white/[0.12] text-white font-semibold transition-all'
+          : 'py-1.5 rounded-full text-ink-muted hover:text-white transition-all';
+      });
+      document.getElementById('am-move-group').classList.toggle('hidden', mode === 'edit');
+      document.getElementById('am-edit-group').classList.toggle('hidden', mode !== 'edit');
+      document.getElementById('am-move-label').textContent = mode === 'deposit' ? 'Valor do Aporte (R$)' : 'Valor do Resgate (R$)';
+    }
+
+    function handleAssetModalSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('am-id').value;
+      const mode = document.getElementById('am-mode').value;
+      const today = localISODate();
+
+      if (mode === 'create') {
+        const inst = document.getElementById('am-edit-inst').value.trim() || 'Banco';
+        const name = document.getElementById('am-edit-name').value.trim() || 'Conta / Investimento';
+        const bal = parseFloat(document.getElementById('am-edit-bal').value);
+        const rateType = document.getElementById('am-edit-rate-type').value;
+        const rate = parseFloat(document.getElementById('am-edit-rate').value);
+        const cap = parseFloat(document.getElementById('am-edit-cap').value);
+        const exc = parseFloat(document.getElementById('am-edit-excess').value);
+        const ir = parseFloat(document.getElementById('am-edit-ir').value);
+        const color = document.getElementById('am-edit-color').value || inferColorByInstitution(inst);
+
+        const cleanBal = !isNaN(bal) && bal >= 0 ? Number(bal.toFixed(2)) : 0;
+        const slug = inst.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ativo';
+        const newAsset = {
+          id: `${slug}-${Date.now().toString(36)}`,
+          institution: inst,
+          name,
+          balance: cleanBal,
+          rateType: rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
+          rateValue: !isNaN(rate) && rate >= 0 ? rate : (rateType === 'cdi' ? 100 : 8),
+          capAmount: rateType !== 'fixed_annual' && !isNaN(cap) && cap > 0 ? cap : 0,
+          excessRateValue: !isNaN(exc) && exc >= 0 ? exc : 100,
+          irRate: !isNaN(ir) && ir >= 0 ? ir : 0,
+          monthlyPlan: 0,
+          color
+        };
+
+        state.assets.push(newAsset);
+        if (cleanBal > 0) {
+          recordTx(newAsset, 'deposit', cleanBal, today, 'Saldo inicial');
+        }
+        closeModal('asset-modal');
+        renderAll();
+        saveToCloud('Ativo adicionado');
+        return;
+      }
+
+      const a = state.assets.find(x => x.id === id);
+      if (!a) return;
+
+      if (mode === 'deposit' || mode === 'withdraw') {
+        const val = parseFloat(document.getElementById('am-amount').value);
+        if (isNaN(val) || val <= 0) return;
+        if (mode === 'deposit') {
+          a.balance = Number((a.balance + val).toFixed(2));
+          recordTx(a, 'deposit', val, today, 'Aporte');
+        } else {
+          a.balance = Math.max(0, Number((a.balance - val).toFixed(2)));
+          recordTx(a, 'withdraw', val, today, 'Resgate');
+        }
+      } else {
+        const inst = document.getElementById('am-edit-inst').value.trim();
+        const name = document.getElementById('am-edit-name').value.trim();
+        const bal = parseFloat(document.getElementById('am-edit-bal').value);
+        const rateType = document.getElementById('am-edit-rate-type').value;
+        const rate = parseFloat(document.getElementById('am-edit-rate').value);
+        const cap = parseFloat(document.getElementById('am-edit-cap').value);
+        const exc = parseFloat(document.getElementById('am-edit-excess').value);
+        const color = document.getElementById('am-edit-color').value;
+
+        if (inst) a.institution = inst;
+        if (name) a.name = name;
+        if (color) a.color = color;
+        if (!isNaN(bal) && bal >= 0) a.balance = Number(bal.toFixed(2));
+        a.rateType = rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi';
+        if (!isNaN(rate) && rate >= 0) a.rateValue = rate;
+        a.capAmount = a.rateType !== 'fixed_annual' && !isNaN(cap) && cap > 0 ? cap : 0;
+        a.excessRateValue = !isNaN(exc) && exc >= 0 ? exc : 100;
+        a.irRate = parseFloat(document.getElementById('am-edit-ir').value);
+      }
+
+      closeModal('asset-modal');
+      renderAll();
+      saveToCloud('Atualizado');
+    }
+
+    function deleteCurrentAsset() {
+      const id = document.getElementById('am-id').value;
+      if (!id) return;
+      state.assets = state.assets.filter(a => a.id !== id);
+      if (historyFilter === id) historyFilter = 'all';
+      closeModal('asset-modal');
+      renderAll();
+      saveToCloud('Ativo removido');
+    }
+
+    function openSettingsModal() { openModal('settings-modal'); }
+    function openGoalModal() {
+      document.getElementById('goal-input').value = state.goalTarget || 50000;
+      openModal('goal-modal');
+    }
+    function handleGoalSubmit(e) {
+      e.preventDefault();
+      const v = parseFloat(document.getElementById('goal-input').value);
+      if (!isNaN(v) && v > 0) {
+        state.goalTarget = v;
+        closeModal('goal-modal');
+        renderAll();
+        saveToCloud('Meta atualizada');
+      }
+    }
+
+    function openWalletNameModal() {
+      document.getElementById('wallet-name-input').value = state.walletName || '';
+      openModal('name-modal');
+    }
+    function handleNameSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('wallet-name-input').value.trim();
+      if (name) {
+        state.walletName = name;
+        closeModal('name-modal');
+        renderHeaderAndTabs();
+        saveToCloud('Nome atualizado');
+      }
+    }
+
+    function resetWalletToZero() {
+      state.assets.forEach(a => { a.balance = 0; });
+      state.transactions = [];
+      closeModal('settings-modal');
+      renderAll();
+      saveToCloud('Saldos zerados');
+    }
+
+    function exportJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = `patrimonio_${(state.walletName || 'carteira').toLowerCase().replace(/\s+/g, '_')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Backup exportado');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.assets)) {
+            state = mergeStateWithDefaults(parsed);
+            closeModal('settings-modal');
+            renderAll();
+            saveToCloud('Backup importado');
+          }
+        } catch {
+          showToast('Arquivo inválido');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str = '') {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0', '-translate-y-3'), 2200);
+    }
+
+    document.getElementById('sim-extra-slider').addEventListener('input', (e) => {
+      state.simMonthlyExtra = Number(e.target.value);
+      renderProjection();
+      renderSummary();
+    });
+    document.getElementById('sim-fgts-input').addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      state.simFgtsMonthly = !isNaN(v) && v >= 0 ? v : 0;
+      renderProjection();
+      renderSummary();
+    });
+
+    function onChartMove(clientX) {
+      if (!currentSimData) return;
+      const svg = document.getElementById('growth-svg');
+      const rect = svg.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * chartViewW;
+      let best = currentSimData[0];
+      let diff = Infinity;
+      for (const p of currentSimData) {
+        const d = Math.abs(p.x - x);
+        if (d < diff) { diff = d; best = p; }
+      }
+      const line = document.getElementById('hover-line');
+      const dot = document.getElementById('hover-dot');
+      line.setAttribute('x1', best.x);
+      line.setAttribute('x2', best.x);
+      line.classList.remove('hidden');
+      dot.setAttribute('cx', best.x);
+      dot.setAttribute('cy', best.y);
+      dot.classList.remove('hidden');
+
+      if (best.isPerf) {
+        const sign = (best.diff || 0) >= 0 ? '+' : '';
+        const pct = (best.retPct || 0).toFixed(1).replace('.', ',');
+        const tag = best.isForecast ? ' <span class="text-emerald-200">(tendência)</span>' : '';
+        const flow = best.withdraw > 0
+          ? ` • Resgate ${formatBRL(best.withdraw)}`
+          : (best.deposit > 0 ? ` • Aporte ${formatBRL(best.deposit)}` : '');
+        document.getElementById('chart-readout').innerHTML =
+          `<strong class="text-white">${best.label}</strong>${tag} • Saldo <span class="sensitive-val text-emerald-300 font-semibold">${formatBRL(best.total)}</span> • Base <span class="sensitive-val text-sky-300">${formatBRL(best.invested)}</span> • Diff <span class="sensitive-val text-white">${sign}${formatBRL(best.diff)} (${sign}${pct}%)</span><span class="sensitive-val">${flow}</span>`;
+        return;
+      }
+
+      const flowNote = best.withdraw > 0
+        ? ` • Retirada ${formatBRL(best.withdraw)}`
+        : (best.deposit > 0 ? ` • Aporte ${formatBRL(best.deposit)}` : '');
+
+      document.getElementById('chart-readout').innerHTML =
+        `<strong class="text-white">${best.label}</strong> • Tendência <span class="sensitive-val text-emerald-300 font-semibold">${formatBRL(best.total)}</span> • Investido <span class="sensitive-val text-ink-soft">${formatBRL(best.invested)}</span><span class="sensitive-val">${flowNote}</span>`;
+    }
+
+    const hit = document.getElementById('chart-hit');
+    hit.addEventListener('mousemove', e => onChartMove(e.clientX));
+    hit.addEventListener('touchstart', e => { if (e.touches[0]) onChartMove(e.touches[0].clientX); }, { passive: true });
+    hit.addEventListener('touchmove', e => { if (e.touches[0]) onChartMove(e.touches[0].clientX); }, { passive: true });
+    hit.addEventListener('mouseleave', () => {
+      document.getElementById('hover-line').classList.add('hidden');
+      document.getElementById('hover-dot').classList.add('hidden');
+      document.getElementById('chart-readout').textContent = 'Passe o cursor ou toque no gráfico';
+    });
+
+    window.addEventListener('DOMContentLoaded', () => { syncThemeUI(); renderAll(); });
+  </script>
+</body>
+</html>
