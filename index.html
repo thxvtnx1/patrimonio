@@ -2629,16 +2629,18 @@
       renderProjection();
     }
 
-    function recordTx(asset, type, amount, dateStr, note = '') {
+    function recordTx(asset, type, amount, dateStr, note = '', ledgerEventId = null) {
       state.transactions.unshift({
-        id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
         assetId: asset.id,
         institution: asset.institution,
         color: asset.color,
         type,
         amount: Number(amount.toFixed(2)),
         date: dateStr || localISODate(),
-        note: note.trim()
+        note: String(note || '').trim(),
+        ledgerEventId,
+        reversed: false
       });
     }
 
@@ -2650,20 +2652,11 @@
       const dateStr = document.getElementById('tx-date').value;
       const note = document.getElementById('tx-note').value;
 
-      const asset = state.assets.find(a => a.id === id);
-      if (!asset) {
-        showToast('Cadastre um ativo na aba Carteira');
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('Informe um valor válido maior que zero.');
         return;
       }
-      if (isNaN(amount) || amount <= 0) return;
-
-      if (type === 'deposit') {
-        asset.balance = Number((asset.balance + amount).toFixed(2));
-        recordTx(asset, 'deposit', amount, dateStr, note);
-      } else {
-        asset.balance = Math.max(0, Number((asset.balance - amount).toFixed(2)));
-        recordTx(asset, 'withdraw', amount, dateStr, note);
-      }
+      if (!createLedgerMovement(id, type, amount, dateStr, note)) return;
 
       document.getElementById('tx-amount').value = '';
       document.getElementById('tx-note').value = '';
@@ -2684,9 +2677,7 @@
       const today = localISODate();
       let added = 0;
       state.assets.forEach(a => {
-        if (a.monthlyPlan > 0) {
-          a.balance = Number((a.balance + a.monthlyPlan).toFixed(2));
-          recordTx(a, 'deposit', a.monthlyPlan, today, 'Plano mensal');
+        if (a.monthlyPlan > 0 && createLedgerMovement(a.id, 'deposit', a.monthlyPlan, today, 'Plano mensal')) {
           added += a.monthlyPlan;
         }
       });
@@ -2699,18 +2690,54 @@
     }
 
     function undoTx(txId) {
-      const idx = state.transactions.findIndex(t => t.id === txId);
-      if (idx === -1) return;
-      const tx = state.transactions[idx];
-      const asset = state.assets.find(a => a.id === tx.assetId);
-      if (asset) {
-        asset.balance = tx.type === 'deposit'
-          ? Math.max(0, Number((asset.balance - tx.amount).toFixed(2)))
-          : Number((asset.balance + tx.amount).toFixed(2));
+      const tx = state.transactions.find(item => item.id === txId);
+      if (!tx) return;
+      if (tx.reversed) {
+        showToast('Este lançamento já foi estornado.');
+        return;
       }
-      state.transactions.splice(idx, 1);
-      renderAll();
-      saveToCloud('Lançamento estornado');
+      if (!tx.ledgerEventId) {
+        showToast('Este lançamento é anterior ao novo histórico. Não é possível estorná-lo automaticamente.');
+        return;
+      }
+      const target = (state.ledgerEvents || []).find(ev => ev.id === tx.ledgerEventId);
+      if (!target) {
+        showToast('Evento original não encontrado no histórico financeiro.');
+        return;
+      }
+
+      const today = localISODate();
+      const reversal = {
+        id: 'rev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
+        assetId: target.assetId,
+        date: today,
+        type: 'reversal',
+        amountCents: 0,
+        reversesEventId: target.id,
+        source: 'manual'
+      };
+      try {
+        const C = PatrimonioCalc;
+        const cfg = getLedgerConfigs();
+        const candidate = C.appendEvent(state.ledgerEvents || [], reversal);
+        const nextEvents = state.autoAccrual === false
+          ? candidate
+          : C.accrueLedger(candidate, cfg, { untilISO: today, cdiAnnualPct: state.cdiAnnual });
+        const replay = C.replay(nextEvents, cfg, { asOf: today });
+        state.ledgerEvents = nextEvents;
+        state.assets = state.assets.map(asset => ({
+          ...asset,
+          balance: C.fromCents(replay.assets[asset.id]?.grossCents || 0)
+        }));
+        state.lastAccrual = C.addDaysISO(today, -1);
+        tx.reversed = true;
+        tx.reversalEventId = reversal.id;
+        renderAll();
+        saveToCloud('Lançamento estornado e histórico recalculado');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Não foi possível estornar este lançamento.');
+      }
     }
 
     function syncAssetRateLabels() {
