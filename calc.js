@@ -178,7 +178,7 @@
       mi: monthIndex(t.date) ?? curMi
     });
 
-    const activeTxs = txs.filter(t => t && t.reversed !== true);
+    const activeTxs = txs.filter(t => t && t.reversed !== true && t.excludeFromContribution !== true);
     const deposits = activeTxs.filter(t => t.type === 'deposit' && Number(t.amount) > 0).map(norm);
     const withdraws = activeTxs.filter(t => t.type === 'withdraw' && Number(t.amount) > 0).map(norm);
 
@@ -571,7 +571,7 @@
     const nets = Object.create(null);
     let firstMi = null;
     for (const ev of activeLedgerEvents(events)) {
-      if (!ev || (ev.type !== 'deposit' && ev.type !== 'withdraw')) continue;
+      if (!ev || ev.kind === 'opening' || ev.source === 'migration' || (ev.type !== 'deposit' && ev.type !== 'withdraw')) continue;
       const mi = monthIndex(ev.date);
       const amount = Number(ev.amountCents);
       if (mi === null || mi > curMi || !Number.isSafeInteger(amount) || amount < 0) continue;
