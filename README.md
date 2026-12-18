@@ -25,9 +25,19 @@ node calc.test.js
 
 O workflow do GitHub Actions executa essas verificações em alterações nesta branch e em Pull Requests para `main`.
 
+## Publicar as regras do Firestore
+
+O arquivo `firestore.rules` precisa ser publicado no projeto Firebase para que as validações tenham efeito. Depois de selecionar o projeto correto no Firebase CLI (por exemplo, com `firebase use --add`), execute:
+
+```bash
+firebase deploy --only firestore:rules
+```
+
+A conexão do app com Auth/Firestore deve usar o mesmo projeto. As regras do repositório não passam a valer apenas por fazer commit; a publicação no Firebase é uma etapa operacional separada.
+
 ## Persistência e segurança
 
-Cada carteira fica em `wallets/{uid}`. As regras do Firestore autorizam o usuário autenticado a ler e alterar apenas o documento cujo identificador corresponde ao próprio UID. As regras também verificam a estrutura básica, tipos e limites dos dados.
+Cada carteira fica em `wallets/{uid}`. As regras do Firestore autorizam o usuário autenticado a ler e alterar apenas o documento cujo identificador corresponde ao próprio UID. As regras validam o formato de nível superior, tipos e limites de quantidade/tamanho; não substituem validação de domínio no cliente nem auditoria de cada evento em um serviço confiável.
 
 A configuração Firebase presente no cliente (incluindo `apiKey`) é identificador público do projeto, não uma senha. A proteção efetiva depende das regras do Firestore, dos domínios autorizados no Firebase Authentication e das restrições de API no Google Cloud.
 
