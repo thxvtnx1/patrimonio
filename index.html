@@ -1548,27 +1548,43 @@
       const hasValidLedger = state.ledgerVersion >= 2
         && Array.isArray(state.ledgerEvents)
         && PatrimonioCalc.parseISO(state.ledgerBaseDate);
-      if (hasValidLedger) return false;
-
-      const baseDate = PatrimonioCalc.parseISO(state.lastAccrual)
-        ? state.lastAccrual
-        : PatrimonioCalc.addDaysISO(localISODate(), -1);
+      const baseDate = hasValidLedger
+        ? state.ledgerBaseDate
+        : (PatrimonioCalc.parseISO(state.lastAccrual)
+          ? state.lastAccrual
+          : PatrimonioCalc.addDaysISO(localISODate(), -1));
 
       state.assets.forEach(asset => { asset.taxMode = getAssetTaxMode(asset); });
-      state.ledgerEvents = state.assets
-        .filter(asset => Number(asset.balance) > 0)
-        .map(asset => PatrimonioCalc.openingEvent(
-          asset.id,
-          PatrimonioCalc.toCents(asset.balance),
-          baseDate,
-          getAssetTaxMode(asset)
-        ));
-      state.ledgerVersion = 2;
-      state.ledgerBaseDate = baseDate;
-      state.ledgerMigratedAt = Date.now();
-      state.ledgerMigrationNote = 'Saldos existentes convertidos em posições de abertura. Ganhos e datas anteriores à migração não foram presumidos.';
-      state.lastAccrual = baseDate;
-      return true;
+      if (!hasValidLedger) {
+        state.ledgerEvents = [];
+        state.ledgerVersion = 2;
+        state.ledgerBaseDate = baseDate;
+        state.ledgerMigratedAt = Date.now();
+        state.ledgerMigrationNote = 'Saldos existentes convertidos em posições de abertura. Ganhos e datas anteriores à migração não foram presumidos.';
+        state.lastAccrual = baseDate;
+      }
+
+      // Recupera ativos com saldo positivo que não tenham nenhum evento associado,
+      // sem substituir o restante do livro já válido.
+      const knownIds = new Set((state.ledgerEvents || []).map(event => event && event.assetId));
+      let recovered = false;
+      state.assets.forEach(asset => {
+        if (Number(asset.balance) > 0 && !knownIds.has(asset.id)) {
+          state.ledgerEvents = PatrimonioCalc.appendEvent(state.ledgerEvents || [], PatrimonioCalc.openingEvent(
+            asset.id,
+            PatrimonioCalc.toCents(asset.balance),
+            baseDate,
+            getAssetTaxMode(asset)
+          ));
+          knownIds.add(asset.id);
+          recovered = true;
+        }
+      });
+      if (recovered) {
+        state.ledgerMigrationNote = [state.ledgerMigrationNote, 'Posições sem eventos correspondentes foram recuperadas como abertura.'].filter(Boolean).join(' ');
+        state.ledgerMigratedAt = Date.now();
+      }
+      return !hasValidLedger || recovered;
     }
 
     function getLedgerReplay(asOfISO = localISODate()) {
