@@ -1492,7 +1492,10 @@
             note: String(t.note || '').slice(0, 200),
             ledgerEventId: typeof t.ledgerEventId === 'string' ? t.ledgerEventId : null,
             reversed: t.reversed === true,
-            reversalEventId: typeof t.reversalEventId === 'string' ? t.reversalEventId : null
+            reversalEventId: typeof t.reversalEventId === 'string' ? t.reversalEventId : null,
+            excludeFromContribution: t.excludeFromContribution === true,
+            netAmount: Number.isFinite(Number(t.netAmount)) ? Math.max(0, Number(t.netAmount)) : null,
+            taxAmount: Number.isFinite(Number(t.taxAmount)) ? Math.max(0, Number(t.taxAmount)) : null
           }))
         : [];
 
@@ -1683,6 +1686,7 @@
         amountCents,
         createdAt: Date.now(),
         taxMode: getAssetTaxMode(asset),
+        excludeFromContribution: ['Ajuste de saldo'].includes(String(note || '').trim()),
         source: 'manual'
       };
       try {
@@ -1697,7 +1701,13 @@
           balance: C.fromCents(nextReplay.assets[item.id]?.grossCents || 0)
         }));
         if (state.autoAccrual !== false) state.lastAccrual = C.addDaysISO(today, -1);
-        recordTx(asset, event.type, C.fromCents(amountCents), dateISO, note || '', event.id);
+        const redemption = event.type === 'withdraw'
+          ? (nextReplay.assets[assetId]?.redemptions || []).find(item => item.eventId === event.id)
+          : null;
+        recordTx(asset, event.type, C.fromCents(amountCents), dateISO, note || '', event.id, redemption ? {
+          netAmount: C.fromCents(redemption.netCents),
+          taxAmount: C.fromCents(redemption.taxCents)
+        } : {});
         return true;
       } catch (err) {
         console.error(err);
@@ -2696,7 +2706,7 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
       renderProjection();
     }
 
-    function recordTx(asset, type, amount, dateStr, note = '', ledgerEventId = null) {
+    function recordTx(asset, type, amount, dateStr, note = '', ledgerEventId = null, extra = {}) {
       state.transactions.unshift({
         id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
         assetId: asset.id,
@@ -2708,7 +2718,9 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
         note: String(note || '').trim(),
         ledgerEventId,
         reversed: false,
-        excludeFromContribution: ['Saldo de abertura', 'Saldo inicial', 'Ajuste de saldo'].includes(String(note || '').trim())
+        excludeFromContribution: ['Saldo de abertura', 'Saldo inicial', 'Ajuste de saldo'].includes(String(note || '').trim()),
+        netAmount: Number.isFinite(Number(extra.netAmount)) ? Math.max(0, Number(extra.netAmount)) : null,
+        taxAmount: Number.isFinite(Number(extra.taxAmount)) ? Math.max(0, Number(extra.taxAmount)) : null
       });
     }
 
@@ -2953,7 +2965,8 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
         const rate = Number(document.getElementById('am-edit-rate').value);
         const cap = Number(document.getElementById('am-edit-cap').value);
         const exc = Number(document.getElementById('am-edit-excess').value);
-        const taxMode = document.getElementById('am-edit-ir').value === 'exempt' ? 'exempt' : 'regressive';
+        const selectedTaxMode = document.getElementById('am-edit-ir').value;
+        const taxMode = ['exempt', 'regressive', 'net_reported'].includes(selectedTaxMode) ? selectedTaxMode : 'regressive';
         const color = document.getElementById('am-edit-color').value;
         if (!Number.isFinite(targetBalance) || targetBalance < 0 || !Number.isFinite(rate) || rate < 0) {
           showToast('Confira o saldo e a taxa informados.');
