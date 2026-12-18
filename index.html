@@ -975,18 +975,24 @@
         </div>
       </section>
 
-      <!-- VIEW 4: PROJEÇÃO & TENDÊNCIA -->
+      <!-- VIEW 4: PROJEÇÃO & PERFORMANCE -->
       <section id="view-projecao" class="tab-view view-animate hidden flex flex-col gap-4 sm:gap-5">
         <div class="flex flex-wrap items-end justify-between gap-3 px-1">
           <div class="flex flex-col gap-1 min-w-0">
             <h2 class="text-2xl font-semibold tracking-tight text-white">Projeção</h2>
             <p id="trend-source-caption" class="text-[13px] text-ink-muted">Média líquida de aportes: R$ 0,00/mês</p>
           </div>
-          <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Horizonte">
-            <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
-            <button onclick="setHorizon(2)" data-horizon="2" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">2a</button>
-            <button onclick="setHorizon(5)" data-horizon="5" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">5a</button>
-            <button onclick="setHorizon(10)" data-horizon="10" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">10a</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Modo do gráfico">
+              <button onclick="setChartMode('trend')" data-chart-mode="trend" class="chart-mode-btn px-3 py-1 rounded-full text-xs font-medium transition-all">Tendência</button>
+              <button onclick="setChartMode('performance')" data-chart-mode="performance" class="chart-mode-btn px-3 py-1 rounded-full text-xs font-medium transition-all">Performance</button>
+            </div>
+            <div id="horizon-group" class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Horizonte">
+              <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
+              <button onclick="setHorizon(2)" data-horizon="2" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">2a</button>
+              <button onclick="setHorizon(5)" data-horizon="5" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">5a</button>
+              <button onclick="setHorizon(10)" data-horizon="10" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">10a</button>
+            </div>
           </div>
         </div>
 
@@ -1003,7 +1009,7 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink-muted">
+          <div id="legend-trend" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink-muted">
             <span class="flex items-center gap-1.5"><i class="w-3.5 h-[2px] bg-emerald-300 inline-block rounded" aria-hidden="true"></i> Tendência</span>
             <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-ink-muted inline-block" aria-hidden="true"></i> Investido</span>
             <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-white/70 inline-block" aria-hidden="true"></i> Meta</span>
@@ -1011,9 +1017,17 @@
             <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-white/25 inline-block rounded-sm" aria-hidden="true"></i> Retiradas</span>
           </div>
 
+          <div id="legend-performance" class="hidden flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-ink-muted">
+            <span class="flex items-center gap-1.5"><i class="w-3.5 h-[2px] bg-emerald-300 inline-block rounded" aria-hidden="true"></i> Saldo / Evolução (até Hoje)</span>
+            <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dashed border-sky-300 inline-block" aria-hidden="true"></i> Base líquida (aportes − resgates)</span>
+            <span class="flex items-center gap-1.5"><i class="w-3.5 border-t border-dotted border-emerald-200 inline-block" aria-hidden="true"></i> Abertura 3m (tendência aportes)</span>
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-emerald-500/60 inline-block rounded-sm" aria-hidden="true"></i> Aportes / mês</span>
+            <span class="flex items-center gap-1.5"><i class="w-2 h-2 bg-white/25 inline-block rounded-sm" aria-hidden="true"></i> Resgates / mês</span>
+          </div>
+
           <div class="flex flex-col gap-2">
             <div id="chart-readout" aria-live="polite" class="min-h-[34px] px-3 py-2 rounded-xl bg-white/[0.03] border border-ink-line text-[11px] sm:text-xs text-ink-muted tabular-nums truncate">Passe o cursor ou toque no gráfico</div>
-            <svg id="growth-svg" viewBox="0 0 800 250" class="w-full h-56 sm:h-72 overflow-visible select-none touch-none" role="img" aria-label="Gráfico de projeção do patrimônio">
+            <svg id="growth-svg" viewBox="0 0 800 250" class="w-full h-56 sm:h-72 overflow-visible select-none touch-none" role="img" aria-label="Gráfico de projeção e performance do patrimônio">
               <defs>
                 <linearGradient id="studioArea" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stop-color="#34d399" stop-opacity="0.22" />
@@ -1024,9 +1038,12 @@
               <g id="chart-bars"></g>
               <path id="chart-area" fill="url(#studioArea)" />
               <path id="chart-invested" fill="none" stroke="#5d686c" stroke-width="1.4" stroke-dasharray="4 4" />
+              <line id="today-divider" x1="0" y1="16" x2="0" y2="220" stroke="rgba(110,231,183,0.45)" stroke-width="1" stroke-dasharray="3 3" class="hidden" />
+              <text id="today-divider-label" x="0" y="28" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600" class="hidden">Hoje</text>
               <line id="goal-line" x1="58" y1="0" x2="784" y2="0" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="4 4" class="hidden" />
               <text id="goal-line-label" x="782" y="0" text-anchor="end" fill="rgba(255,255,255,0.75)" font-size="10" font-weight="600" class="hidden">Meta</text>
               <path id="chart-total" fill="none" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="line-animated" />
+              <path id="chart-forecast-tail" fill="none" stroke="#a7f3d0" stroke-width="2.2" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round" class="hidden" />
               <line id="hover-line" x1="0" y1="16" x2="0" y2="220" stroke="rgba(255,255,255,0.3)" stroke-width="1" class="hidden" />
               <circle id="hover-dot" cx="0" cy="0" r="5" fill="#a7f3d0" stroke="#07090b" stroke-width="2.5" class="hidden" />
               <rect id="chart-hit" x="58" y="16" width="724" height="204" fill="transparent" class="cursor-crosshair" />
@@ -1440,6 +1457,7 @@
     let unlocking = false;
     let state = createEmptyWallet('Minha Carteira', 'clean');
     let activeTab = 'resumo';
+    let chartMode = 'trend'; // 'trend' | 'performance'
     let historyFilter = 'all';
     let valuesHidden = false;
     let currentSimData = null;
@@ -1871,6 +1889,20 @@
         sec.classList.toggle('hidden', sec.id !== `view-${activeTab}`);
       });
 
+      document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+        const isActive = btn.dataset.chartMode === chartMode;
+        btn.className = isActive
+          ? 'chart-mode-btn px-3 py-1 rounded-full text-xs font-semibold bg-white/[0.12] text-white transition-all'
+          : 'chart-mode-btn px-3 py-1 rounded-full text-xs font-medium text-ink-muted hover:text-white transition-all';
+      });
+
+      const isPerf = chartMode === 'performance';
+      document.getElementById('legend-trend').classList.toggle('hidden', isPerf);
+      document.getElementById('legend-trend').classList.toggle('flex', !isPerf);
+      document.getElementById('legend-performance').classList.toggle('hidden', !isPerf);
+      document.getElementById('legend-performance').classList.toggle('flex', isPerf);
+      document.getElementById('horizon-group').classList.toggle('hidden', isPerf);
+
       document.querySelectorAll('.horizon-btn').forEach(btn => {
         const isActive = Number(btn.dataset.horizon) === state.horizonYears;
         btn.className = isActive
@@ -2261,6 +2293,129 @@
       }).join('');
     }
 
+    function monthKeyFromISO(iso) {
+      const s = String(iso || '');
+      return /^\d{4}-\d{2}/.test(s) ? s.slice(0, 7) : localISODate().slice(0, 7);
+    }
+
+    function addMonthsKey(ym, delta) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+      return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatMonthShort(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      return `${names[(m - 1 + 12) % 12]}/${String(y).slice(-2)}`;
+    }
+
+    function buildHistoricalPerformanceSeries(startTotal, trend) {
+      const todayYM = localISODate().slice(0, 7);
+      const byMonth = new Map();
+
+      (state.transactions || []).forEach(tx => {
+        const ym = monthKeyFromISO(tx.date);
+        const cur = byMonth.get(ym) || { dep: 0, wdr: 0 };
+        if (tx.type === 'withdraw') cur.wdr += Number(tx.amount || 0);
+        else cur.dep += Number(tx.amount || 0);
+        byMonth.set(ym, cur);
+      });
+
+      const keys = Array.from(byMonth.keys()).sort();
+      let months = [];
+      if (keys.length === 0) {
+        months = [addMonthsKey(todayYM, -2), addMonthsKey(todayYM, -1), todayYM];
+      } else {
+        const first = keys[0];
+        const last = keys[keys.length - 1] > todayYM ? keys[keys.length - 1] : todayYM;
+        let cur = first;
+        let guard = 0;
+        while (cur <= last && guard < 120) {
+          months.push(cur);
+          cur = addMonthsKey(cur, 1);
+          guard++;
+        }
+        if (months.length < 2) {
+          months = [addMonthsKey(todayYM, -1), todayYM];
+        }
+      }
+
+      const totalNetTx = Array.from(byMonth.values()).reduce((s, v) => s + (v.dep - v.wdr), 0);
+      const initialOffset = startTotal - totalNetTx;
+
+      const avgMonthlyRate = state.assets.length > 0
+        ? state.assets.reduce((s, a) => {
+            const w = startTotal > 0 ? a.balance / startTotal : 1 / state.assets.length;
+            const r = getAssetDailyGainAndRates(a);
+            return s + w * r.monthlyRate;
+          }, 0)
+        : 0;
+
+      const labels = [];
+      const totalSeries = [];
+      const investedSeries = [];
+      const depositBars = [];
+      const withdrawBars = [];
+      const forecastFlags = [];
+
+      let baseAcc = initialOffset;
+      let balAcc = initialOffset;
+
+      months.forEach((ym, idx) => {
+        const flow = byMonth.get(ym) || { dep: 0, wdr: 0 };
+        const net = flow.dep - flow.wdr;
+        balAcc = Math.max(0, balAcc * (1 + avgMonthlyRate) + net);
+        baseAcc = Math.max(0, baseAcc + net);
+        if (idx === months.length - 1 && startTotal > 0) {
+          balAcc = startTotal;
+        }
+        labels.push(formatMonthShort(ym));
+        totalSeries.push(balAcc);
+        investedSeries.push(baseAcc);
+        depositBars.push(flow.dep);
+        withdrawBars.push(flow.wdr);
+        forecastFlags.push(false);
+      });
+
+      const todayIndex = labels.length - 1;
+
+      const monthlyForecastFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra) + (state.simFgtsMonthly || 0);
+      let fBal = startTotal;
+      let fBase = investedSeries[todayIndex] || startTotal;
+
+      for (let k = 1; k <= 3; k++) {
+        const ym = addMonthsKey(todayYM, k);
+        fBal = fBal * (1 + avgMonthlyRate) + monthlyForecastFlow;
+        fBase = fBase + monthlyForecastFlow;
+        labels.push(`+${k}m (${formatMonthShort(ym).split('/')[0]})`);
+        totalSeries.push(fBal);
+        investedSeries.push(fBase);
+        depositBars.push(monthlyForecastFlow);
+        withdrawBars.push(0);
+        forecastFlags.push(true);
+      }
+
+      const endHistBal = totalSeries[todayIndex] || 0;
+      const endHistBase = investedSeries[todayIndex] || 0;
+      const diffHist = endHistBal - endHistBase;
+      const retPctHist = endHistBase > 0 ? (diffHist / endHistBase) * 100 : 0;
+
+      return {
+        labels,
+        totalSeries,
+        investedSeries,
+        depositBars,
+        withdrawBars,
+        forecastFlags,
+        todayIndex,
+        endHistBal,
+        endHistBase,
+        diffHist,
+        retPctHist
+      };
+    }
+
     function renderProjection() {
       document.getElementById('sim-extra-slider').value = state.simMonthlyExtra;
       const extraPrefix = state.simMonthlyExtra > 0 ? '+' : '';
@@ -2292,10 +2447,13 @@
 
       let simAssets = state.assets.map(a => ({ ...a }));
       let investedLine = startTotal;
+      let interestLine = 0;
 
       const labels = ['Hoje'];
       const totalSeries = [investedLine];
       const investedSeries = [investedLine];
+      const interestSeries = [0];
+      const returnPctSeries = [0];
       const depositBars = [0];
       const withdrawBars = [0];
       const snaps = {};
@@ -2309,10 +2467,13 @@
       for (let m = 1; m <= maxM; m++) {
         let monthDeposit = effectiveMonthlyFlow;
         let monthWithdraw = monthlyWithdrawFlow;
+        let monthGain = 0;
 
         simAssets.forEach(a => {
           const r = getAssetDailyGainAndRates(a);
-          a.balance = a.balance * (1 + r.monthlyRate);
+          const gain = a.balance * r.monthlyRate;
+          a.balance = a.balance + gain;
+          monthGain += gain;
 
           if (target && a.id === target.id && effectiveMonthlyFlow > 0) {
             a.balance += effectiveMonthlyFlow;
@@ -2326,10 +2487,13 @@
           }
         });
 
+        interestLine += monthGain;
         const sum = simAssets.reduce((s, a) => s + a.balance, 0);
         labels.push(m % 12 === 0 ? `${m / 12}a` : `M${m}`);
         totalSeries.push(sum);
         investedSeries.push(investedLine);
+        interestSeries.push(interestLine);
+        returnPctSeries.push(investedLine > 0 ? (interestLine / investedLine) * 100 : 0);
         depositBars.push(monthDeposit);
         withdrawBars.push(monthWithdraw);
 
@@ -2346,12 +2510,40 @@
 
       const finalVal = hTotal[hTotal.length - 1];
       const finalInv = hInvested[hInvested.length - 1];
+      const finalGain = Math.max(0, finalVal - finalInv);
 
-      document.getElementById('proj-years-label').textContent = `Em ${state.horizonYears} ${state.horizonYears === 1 ? 'ano' : 'anos'}`;
-      document.getElementById('proj-total-val').textContent = formatBRL(finalVal);
-      document.getElementById('proj-interest-val').textContent = `Juros: +${formatBRL(Math.max(0, finalVal - finalInv))}`;
+      if (chartMode === 'performance') {
+        const hist = buildHistoricalPerformanceSeries(startTotal, trend);
+        const sign = hist.diffHist >= 0 ? '+' : '';
+        document.getElementById('proj-years-label').textContent = 'Performance até Hoje (+3m)';
+        document.getElementById('proj-total-val').textContent = formatBRL(hist.endHistBal);
+        document.getElementById('proj-interest-val').textContent =
+          `Base líquida: ${formatBRL(hist.endHistBase)} • Ganho/diff: ${sign}${formatBRL(hist.diffHist)} (${sign}${hist.retPctHist.toFixed(1).replace('.', ',')}%)`;
 
-      drawCombinedChart(hLabels, hTotal, hInvested, hDeposits, hWithdraws, goal);
+        drawCombinedChart(
+          hist.labels,
+          hist.totalSeries,
+          hist.investedSeries,
+          hist.depositBars,
+          hist.withdrawBars,
+          goal,
+          { isPerformance: true, forecastFlags: hist.forecastFlags, todayIndex: hist.todayIndex }
+        );
+      } else {
+        document.getElementById('proj-years-label').textContent = `Em ${state.horizonYears} ${state.horizonYears === 1 ? 'ano' : 'anos'}`;
+        document.getElementById('proj-total-val').textContent = formatBRL(finalVal);
+        document.getElementById('proj-interest-val').textContent = `Juros: +${formatBRL(finalGain)}`;
+
+        drawCombinedChart(
+          hLabels,
+          hTotal,
+          hInvested,
+          hDeposits,
+          hWithdraws,
+          goal,
+          { isPerformance: false }
+        );
+      }
 
       const rows = [
         { m: 6, label: '6 Meses' },
@@ -2372,7 +2564,11 @@
       }).join('');
     }
 
-    function drawCombinedChart(labels, totalSeries, investedSeries, depositBars, withdrawBars, goalTarget) {
+    function drawCombinedChart(labels, totalSeries, investedSeries, depositBars, withdrawBars, goalTarget, opts = {}) {
+      const isPerf = Boolean(opts.isPerformance);
+      const forecastFlags = opts.forecastFlags || [];
+      const todayIndex = Number.isInteger(opts.todayIndex) ? opts.todayIndex : -1;
+
       const svgEl = document.getElementById('growth-svg');
       const W = Math.max(300, Math.round(svgEl.clientWidth || 800));
       const H = Math.max(200, Math.round(svgEl.clientHeight || 250));
@@ -2393,12 +2589,12 @@
       document.getElementById('goal-line').setAttribute('x2', W - padR);
       document.getElementById('goal-line-label').setAttribute('x', W - padR - 2);
 
-      const minV = Math.min(...investedSeries) * 0.96;
-      const maxV = Math.max(...totalSeries, 100) * 1.04;
+      const allVals = [...totalSeries, ...investedSeries];
+      const minV = Math.min(...allVals, 0) * 0.96;
+      const maxV = Math.max(...allVals, 100) * 1.06;
       const span = Math.max(1, maxV - minV);
-
       const maxFlow = Math.max(...depositBars, ...withdrawBars, 1);
-      const maxBarHeight = pH * 0.24;
+      const maxBarHeight = pH * 0.22;
 
       const n = totalSeries.length;
       const getX = i => padL + (i / Math.max(1, n - 1)) * pW;
@@ -2418,16 +2614,35 @@
       for (let t = 0; t < tickCount; t++) {
         tickIdx.add(Math.round((t / Math.max(1, tickCount - 1)) * (labels.length - 1)));
       }
+      if (isPerf && todayIndex >= 0) tickIdx.add(todayIndex);
+
       tickIdx.forEach(i => {
-        const x = Math.round(padL + (i / Math.max(1, labels.length - 1)) * pW);
+        const x = Math.round(getX(i));
         const anchor = i === 0 ? 'start' : (i === labels.length - 1 ? 'end' : 'middle');
-        grid += `<text x="${x}" y="${H - 8}" text-anchor="${anchor}" fill="#8a9599" font-size="11" style="font-variant-numeric: tabular-nums">${labels[i]}</text>`;
+        grid += `<text x="${x}" y="${H - 8}" text-anchor="${anchor}" fill="${forecastFlags[i] ? '#a7f3d0' : '#8a9599'}" font-size="11" style="font-variant-numeric: tabular-nums">${labels[i]}</text>`;
       });
       document.getElementById('chart-grid').innerHTML = grid;
 
+      const todayDiv = document.getElementById('today-divider');
+      const todayLbl = document.getElementById('today-divider-label');
+      if (isPerf && todayIndex >= 0 && todayIndex < n - 1) {
+        const tx = getX(todayIndex);
+        todayDiv.setAttribute('x1', tx.toFixed(1));
+        todayDiv.setAttribute('x2', tx.toFixed(1));
+        todayDiv.setAttribute('y1', padT);
+        todayDiv.setAttribute('y2', baseY);
+        todayDiv.classList.remove('hidden');
+        todayLbl.setAttribute('x', tx.toFixed(1));
+        todayLbl.setAttribute('y', (padT + 10).toFixed(1));
+        todayLbl.classList.remove('hidden');
+      } else {
+        todayDiv.classList.add('hidden');
+        todayLbl.classList.add('hidden');
+      }
+
       const goalLine = document.getElementById('goal-line');
       const goalLabel = document.getElementById('goal-line-label');
-      if (goalTarget && goalTarget >= minV && goalTarget <= maxV) {
+      if (!isPerf && goalTarget && goalTarget >= minV && goalTarget <= maxV) {
         const gy = getY(goalTarget);
         goalLine.setAttribute('y1', gy.toFixed(1));
         goalLine.setAttribute('y2', gy.toFixed(1));
@@ -2448,17 +2663,19 @@
         const cx = getX(i);
         const depH = (depositBars[i] / maxFlow) * maxBarHeight;
         const wdrH = (withdrawBars[i] / maxFlow) * maxBarHeight;
+        const alpha = forecastFlags[i] ? 0.22 : 0.45;
 
         if (depH > 0.5) {
-          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - depH).toFixed(1)}" width="${barW.toFixed(1)}" height="${depH.toFixed(1)}" rx="1.5" fill="#10b981" fill-opacity="0.4" />`;
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - depH).toFixed(1)}" width="${barW.toFixed(1)}" height="${depH.toFixed(1)}" rx="1.5" fill="#10b981" fill-opacity="${alpha}" />`;
         }
         if (wdrH > 0.5) {
-          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - wdrH).toFixed(1)}" width="${barW.toFixed(1)}" height="${wdrH.toFixed(1)}" rx="1.5" fill="#ffffff" fill-opacity="0.22" />`;
+          barsSvg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - wdrH).toFixed(1)}" width="${barW.toFixed(1)}" height="${wdrH.toFixed(1)}" rx="1.5" fill="#ffffff" fill-opacity="0.25" />`;
         }
       }
       document.getElementById('chart-bars').innerHTML = barsSvg;
 
-      const tPts = totalSeries.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`);
+      const histEnd = isPerf && todayIndex >= 0 ? todayIndex : n - 1;
+      const tPts = totalSeries.slice(0, histEnd + 1).map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`);
       const iPts = investedSeries.map((v, i) => `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`);
 
       const dTotal = `M ${tPts.join(' L ')}`;
@@ -2468,18 +2685,46 @@
       void totalEl.offsetWidth;
       totalEl.classList.add('line-animated');
 
-      document.getElementById('chart-invested').setAttribute('d', `M ${iPts.join(' L ')}`);
-      document.getElementById('chart-area').setAttribute('d', `${dTotal} L ${getX(n - 1).toFixed(1)},${baseY} L ${padL},${baseY} Z`);
+      const tailEl = document.getElementById('chart-forecast-tail');
+      if (isPerf && todayIndex >= 0 && todayIndex < n - 1) {
+        const tailPts = totalSeries.slice(todayIndex).map((v, k) => {
+          const i = todayIndex + k;
+          return `${getX(i).toFixed(1)},${getY(v).toFixed(1)}`;
+        });
+        tailEl.setAttribute('d', `M ${tailPts.join(' L ')}`);
+        tailEl.classList.remove('hidden');
+      } else {
+        tailEl.classList.add('hidden');
+      }
 
-      currentSimData = totalSeries.map((v, i) => ({
-        x: getX(i),
-        y: getY(v),
-        label: labels[i],
-        total: v,
-        invested: investedSeries[i],
-        deposit: depositBars[i] || 0,
-        withdraw: withdrawBars[i] || 0
-      }));
+      const invEl = document.getElementById('chart-invested');
+      invEl.setAttribute('d', `M ${iPts.join(' L ')}`);
+      invEl.setAttribute('stroke', isPerf ? '#7dd3fc' : '#5d686c');
+      document.getElementById('chart-area').setAttribute('d', `${dTotal} L ${getX(histEnd).toFixed(1)},${baseY} L ${padL},${baseY} Z`);
+
+      currentSimData = totalSeries.map((v, i) => {
+        const base = investedSeries[i] || 0;
+        const diff = v - base;
+        return {
+          x: getX(i),
+          y: getY(v),
+          label: labels[i],
+          total: v,
+          invested: base,
+          diff,
+          retPct: base > 0 ? (diff / base) * 100 : 0,
+          deposit: depositBars[i] || 0,
+          withdraw: withdrawBars[i] || 0,
+          isForecast: Boolean(forecastFlags[i]),
+          isPerf
+        };
+      });
+    }
+
+    function setChartMode(mode) {
+      chartMode = mode === 'performance' ? 'performance' : 'trend';
+      renderHeaderAndTabs();
+      renderProjection();
     }
 
     function downloadJSON(obj, filename) {
@@ -2969,6 +3214,18 @@
       dot.setAttribute('cy', best.y);
       dot.classList.remove('hidden');
 
+      if (best.isPerf) {
+        const sign = (best.diff || 0) >= 0 ? '+' : '';
+        const pct = (best.retPct || 0).toFixed(1).replace('.', ',');
+        const tag = best.isForecast ? ' <span class="text-emerald-200">(tendência)</span>' : '';
+        const flow = best.withdraw > 0
+          ? ` • Resgate ${formatBRL(best.withdraw)}`
+          : (best.deposit > 0 ? ` • Aporte ${formatBRL(best.deposit)}` : '');
+        document.getElementById('chart-readout').innerHTML =
+          `<strong class="text-white">${best.label}</strong>${tag} • Saldo <span class="sensitive-val text-emerald-300 font-semibold">${formatBRL(best.total)}</span> • Base <span class="sensitive-val text-sky-300">${formatBRL(best.invested)}</span> • Diff <span class="sensitive-val text-white">${sign}${formatBRL(best.diff)} (${sign}${pct}%)</span><span class="sensitive-val">${flow}</span>`;
+        return;
+      }
+
       const flowNote = best.withdraw > 0
         ? ` • Retirada ${formatBRL(best.withdraw)}`
         : (best.deposit > 0 ? ` • Aporte ${formatBRL(best.deposit)}` : '');
@@ -2996,3 +3253,4 @@
   </script>
 </body>
 </html>
+```[cite: 10, 11]
