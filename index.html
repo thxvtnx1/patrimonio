@@ -2988,7 +2988,7 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
     }
     function handleNameSubmit(e) {
       e.preventDefault();
-      const name = document.getElementById('wallet-name-input').value.trim();
+      const name = document.getElementById('wallet-name-input').value.trim().slice(0, 28);
       if (name) {
         state.walletName = name;
         closeModal('name-modal');
