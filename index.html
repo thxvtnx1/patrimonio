@@ -2093,16 +2093,18 @@
 
     function renderRhythmXRay(totalBal, estMonthlyYield) {
       const trend = computeHistoricalContributionTrend();
-      const netPrincipal = Math.max(0, trend.totalDeposits - trend.totalWithdraws);
-      const hasTxPrincipal = netPrincipal > 0 || totalBal > 0;
-      const principalBase = netPrincipal > 0 ? Math.min(totalBal, netPrincipal) : totalBal;
+      const ledger = getLedgerReplay();
+      const principalCents = Object.values(ledger.assets).reduce((sum, asset) =>
+        sum + asset.lots.reduce((lotSum, lot) => lotSum + lot.principalCents, 0), 0);
+      const netPrincipal = Math.max(0, PatrimonioCalc.fromCents(principalCents));
+      const principalBase = Math.min(totalBal, netPrincipal);
       const estimatedYield = Math.max(0, totalBal - principalBase);
 
       const pPct = totalBal > 0 ? (principalBase / totalBal) * 100 : 0;
       const yPct = totalBal > 0 ? (estimatedYield / totalBal) * 100 : 0;
 
       document.getElementById('comp-principal-val').textContent = formatBRL(principalBase);
-      document.getElementById('comp-principal-pct').textContent = hasTxPrincipal ? `${pPct.toFixed(0)}%` : '0%';
+      document.getElementById('comp-principal-pct').textContent = totalBal > 0 ? `${pPct.toFixed(0)}%` : '0%';
       document.getElementById('comp-yield-val').textContent = `+${formatBRL(estimatedYield)}`;
       document.getElementById('comp-yield-pct').textContent = totalBal > 0 ? `${yPct.toFixed(0)}%` : '0%';
 
@@ -2128,9 +2130,9 @@
         narr.textContent = 'Cadastre seus bancos/investimentos ou aportes para ver a composição entre base e juros.';
       } else if (estMonthlyYield > 0 && trend.medianMonthlyNet > 0) {
         const ratio = ((estMonthlyYield / trend.medianMonthlyNet) * 100).toFixed(0);
-        narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua média líquida mensal.`;
+        narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua mediana líquida mensal de aportes.`;
       } else {
-        narr.textContent = `Composição atual da carteira sob a ótica de ${state.netMode ? 'rendimento líquido' : 'rendimento bruto'}.`;
+        narr.textContent = `Composição calculada a partir do histórico registrado desde ${state.ledgerBaseDate.split('-').reverse().join('/')}.`;
       }
     }
 
