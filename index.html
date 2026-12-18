@@ -2278,6 +2278,7 @@
       let totalIn = 0;
       let totalOut = 0;
       filtered.forEach(t => {
+        if (t.reversed) return;
         if (t.type === 'deposit') totalIn += t.amount;
         else totalOut += t.amount;
       });
@@ -2306,16 +2307,16 @@
                   <span class="text-[13px] font-medium text-white truncate">${escapeHtml(tx.institution)}</span>
                   ${tx.note ? `<span class="text-ink-muted truncate">• ${escapeHtml(tx.note)}</span>` : ''}
                 </div>
-                <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}</div>
+                <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}${tx.reversed ? ' · Estornado' : ''}</div>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="sensitive-val text-[13px] font-semibold tabular-nums ${isDep ? 'text-emerald-300' : 'text-ink-soft'}">
                 ${isDep ? '+' : '−'} ${formatBRL(tx.amount)}
               </span>
-              <button onclick="undoTx('${tx.id}')" aria-label="Estornar lançamento" title="Estornar" class="w-7 h-7 rounded-full text-ink-muted hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors">
+${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-label="Estornar lançamento" title="Estornar" class="w-7 h-7 rounded-full text-ink-muted hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
-              </button>
+              </button>` : ''}
             </div>
           </div>
         `;
@@ -2921,11 +2922,14 @@
     function deleteCurrentAsset() {
       const id = document.getElementById('am-id').value;
       if (!id) return;
-      state.assets = state.assets.filter(a => a.id !== id);
+      const asset = state.assets.find(item => item.id === id);
+      if (!asset) return;
+      if (asset.balance > 0 && !createLedgerMovement(id, 'withdraw', asset.balance, localISODate(), 'Encerramento do ativo')) return;
+      state.assets = state.assets.filter(item => item.id !== id);
       if (historyFilter === id) historyFilter = 'all';
       closeModal('asset-modal');
       renderAll();
-      saveToCloud('Ativo removido');
+      saveToCloud('Ativo encerrado e removido da carteira');
     }
 
     function openSettingsModal() { openModal('settings-modal'); }
