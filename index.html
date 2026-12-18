@@ -1548,11 +1548,19 @@
       const hasValidLedger = state.ledgerVersion >= 2
         && Array.isArray(state.ledgerEvents)
         && PatrimonioCalc.parseISO(state.ledgerBaseDate);
-      const baseDate = hasValidLedger
-        ? state.ledgerBaseDate
-        : (PatrimonioCalc.parseISO(state.lastAccrual)
-          ? state.lastAccrual
-          : PatrimonioCalc.addDaysISO(localISODate(), -1));
+      const updatedAtDate = (() => {
+        const stamp = new Date(finiteOr(state.updatedAt, Date.now()));
+        if (!Number.isFinite(stamp.getTime())) return null;
+        const pad = value => String(value).padStart(2, '0');
+        return stamp.getFullYear() + '-' + pad(stamp.getMonth() + 1) + '-' + pad(stamp.getDate());
+      })();
+      const knownCutoffDates = [state.lastAccrual, updatedAtDate]
+        .filter(date => PatrimonioCalc.parseISO(date))
+        .sort();
+      const conservativeCutoff = knownCutoffDates.length
+        ? knownCutoffDates[knownCutoffDates.length - 1]
+        : PatrimonioCalc.addDaysISO(localISODate(), -1);
+      const baseDate = hasValidLedger ? state.ledgerBaseDate : conservativeCutoff;
 
       state.assets.forEach(asset => { asset.taxMode = getAssetTaxMode(asset); });
       if (!hasValidLedger) {
@@ -1560,7 +1568,7 @@
         state.ledgerVersion = 2;
         state.ledgerBaseDate = baseDate;
         state.ledgerMigratedAt = Date.now();
-        state.ledgerMigrationNote = 'Saldos existentes convertidos em posições de abertura. Ganhos e datas anteriores à migração não foram presumidos.';
+        state.ledgerMigrationNote = 'Saldos existentes convertidos em posições de abertura na data mais recente entre a última atualização da carteira e o último rendimento conhecido. Ganhos anteriores não foram presumidos.';
         state.lastAccrual = baseDate;
       }
 
@@ -1581,7 +1589,7 @@
         }
       });
       if (recovered) {
-        state.ledgerMigrationNote = [state.ledgerMigrationNote, 'Posições sem eventos correspondentes foram recuperadas como abertura.'].filter(Boolean).join(' ');
+        state.ledgerMigrationNote = [state.ledgerMigrationNote, 'Posições sem eventos correspondentes foram recuperadas como abertura na data de corte conservadora.'].filter(Boolean).join(' ');
         state.ledgerMigratedAt = Date.now();
       }
       return !hasValidLedger || recovered;
