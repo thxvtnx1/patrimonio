@@ -178,8 +178,9 @@
       mi: monthIndex(t.date) ?? curMi
     });
 
-    const deposits = txs.filter(t => t.type === 'deposit' && Number(t.amount) > 0).map(norm);
-    const withdraws = txs.filter(t => t.type === 'withdraw' && Number(t.amount) > 0).map(norm);
+    const activeTxs = txs.filter(t => t && t.reversed !== true);
+    const deposits = activeTxs.filter(t => t.type === 'deposit' && Number(t.amount) > 0).map(norm);
+    const withdraws = activeTxs.filter(t => t.type === 'withdraw' && Number(t.amount) > 0).map(norm);
 
     const totalDeposits = deposits.reduce((s, t) => s + t.amount, 0);
     const totalWithdraws = withdraws.reduce((s, t) => s + t.amount, 0);
