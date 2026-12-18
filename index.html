@@ -2840,33 +2840,33 @@
       if (mode === 'create') {
         const inst = document.getElementById('am-edit-inst').value.trim() || 'Banco';
         const name = document.getElementById('am-edit-name').value.trim() || 'Conta / Investimento';
-        const bal = parseFloat(document.getElementById('am-edit-bal').value);
+        const bal = Number(document.getElementById('am-edit-bal').value);
         const rateType = document.getElementById('am-edit-rate-type').value;
-        const rate = parseFloat(document.getElementById('am-edit-rate').value);
-        const cap = parseFloat(document.getElementById('am-edit-cap').value);
-        const exc = parseFloat(document.getElementById('am-edit-excess').value);
-        const ir = parseFloat(document.getElementById('am-edit-ir').value);
+        const rate = Number(document.getElementById('am-edit-rate').value);
+        const cap = Number(document.getElementById('am-edit-cap').value);
+        const exc = Number(document.getElementById('am-edit-excess').value);
+        const taxMode = document.getElementById('am-edit-ir').value === 'exempt' ? 'exempt' : 'regressive';
         const color = document.getElementById('am-edit-color').value || inferColorByInstitution(inst);
-
-        const cleanBal = !isNaN(bal) && bal >= 0 ? Number(bal.toFixed(2)) : 0;
+        if (!Number.isFinite(bal) || bal < 0 || !Number.isFinite(rate) || rate < 0) {
+          showToast('Confira o saldo e a taxa informados.');
+          return;
+        }
+        const cleanBal = Number(bal.toFixed(2));
         const slug = inst.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ativo';
         const newAsset = {
-          id: `${slug}-${Date.now().toString(36)}`,
-          institution: inst,
-          name,
-          balance: cleanBal,
+          id: `${slug}-${Date.now().toString(36)}`, institution: inst, name, balance: 0,
           rateType: rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
-          rateValue: !isNaN(rate) && rate >= 0 ? rate : (rateType === 'cdi' ? 100 : 8),
-          capAmount: rateType !== 'fixed_annual' && !isNaN(cap) && cap > 0 ? cap : 0,
-          excessRateValue: !isNaN(exc) && exc >= 0 ? exc : 100,
-          irRate: !isNaN(ir) && ir >= 0 ? ir : 0,
-          monthlyPlan: 0,
-          color
+          rateValue: rate,
+          capAmount: rateType !== 'fixed_annual' && Number.isFinite(cap) && cap > 0 ? cap : 0,
+          excessRateValue: Number.isFinite(exc) && exc >= 0 ? exc : 100,
+          irRate: taxMode === 'exempt' ? 0 : 0.15, taxMode, monthlyPlan: 0, color
         };
-
         state.assets.push(newAsset);
         if (cleanBal > 0) {
-          recordTx(newAsset, 'deposit', cleanBal, today, 'Saldo inicial');
+          const opening = PatrimonioCalc.openingEvent(newAsset.id, PatrimonioCalc.toCents(cleanBal), today, taxMode);
+          state.ledgerEvents = PatrimonioCalc.appendEvent(state.ledgerEvents || [], opening);
+          newAsset.balance = cleanBal;
+          recordTx(newAsset, 'deposit', cleanBal, today, 'Saldo de abertura', opening.id);
         }
         closeModal('asset-modal');
         renderAll();
@@ -2878,39 +2878,44 @@
       if (!a) return;
 
       if (mode === 'deposit' || mode === 'withdraw') {
-        const val = parseFloat(document.getElementById('am-amount').value);
-        if (isNaN(val) || val <= 0) return;
-        if (mode === 'deposit') {
-          a.balance = Number((a.balance + val).toFixed(2));
-          recordTx(a, 'deposit', val, today, 'Aporte');
-        } else {
-          a.balance = Math.max(0, Number((a.balance - val).toFixed(2)));
-          recordTx(a, 'withdraw', val, today, 'Resgate');
+        const val = Number(document.getElementById('am-amount').value);
+        if (!Number.isFinite(val) || val <= 0) {
+          showToast('Informe um valor válido maior que zero.');
+          return;
         }
+        if (!createLedgerMovement(id, mode, val, today, mode === 'deposit' ? 'Aporte' : 'Resgate')) return;
       } else {
         const inst = document.getElementById('am-edit-inst').value.trim();
         const name = document.getElementById('am-edit-name').value.trim();
-        const bal = parseFloat(document.getElementById('am-edit-bal').value);
+        const targetBalance = Number(document.getElementById('am-edit-bal').value);
         const rateType = document.getElementById('am-edit-rate-type').value;
-        const rate = parseFloat(document.getElementById('am-edit-rate').value);
-        const cap = parseFloat(document.getElementById('am-edit-cap').value);
-        const exc = parseFloat(document.getElementById('am-edit-excess').value);
+        const rate = Number(document.getElementById('am-edit-rate').value);
+        const cap = Number(document.getElementById('am-edit-cap').value);
+        const exc = Number(document.getElementById('am-edit-excess').value);
+        const taxMode = document.getElementById('am-edit-ir').value === 'exempt' ? 'exempt' : 'regressive';
         const color = document.getElementById('am-edit-color').value;
-
+        if (!Number.isFinite(targetBalance) || targetBalance < 0 || !Number.isFinite(rate) || rate < 0) {
+          showToast('Confira o saldo e a taxa informados.');
+          return;
+        }
+        const previousBalance = Number(a.balance || 0);
         if (inst) a.institution = inst;
         if (name) a.name = name;
         if (color) a.color = color;
-        if (!isNaN(bal) && bal >= 0) a.balance = Number(bal.toFixed(2));
         a.rateType = rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi';
-        if (!isNaN(rate) && rate >= 0) a.rateValue = rate;
-        a.capAmount = a.rateType !== 'fixed_annual' && !isNaN(cap) && cap > 0 ? cap : 0;
-        a.excessRateValue = !isNaN(exc) && exc >= 0 ? exc : 100;
-        a.irRate = parseFloat(document.getElementById('am-edit-ir').value);
+        a.rateValue = rate;
+        a.capAmount = a.rateType !== 'fixed_annual' && Number.isFinite(cap) && cap > 0 ? cap : 0;
+        a.excessRateValue = Number.isFinite(exc) && exc >= 0 ? exc : 100;
+        a.taxMode = taxMode;
+        a.irRate = taxMode === 'exempt' ? 0 : 0.15;
+        const delta = Number((targetBalance - previousBalance).toFixed(2));
+        if (delta > 0 && !createLedgerMovement(id, 'deposit', delta, today, 'Ajuste de saldo')) return;
+        if (delta < 0 && !createLedgerMovement(id, 'withdraw', Math.abs(delta), today, 'Ajuste de saldo')) return;
       }
 
       closeModal('asset-modal');
       renderAll();
-      saveToCloud('Atualizado');
+      saveToCloud(mode === 'edit' ? 'Ativo atualizado' : 'Movimentação salva');
     }
 
     function deleteCurrentAsset() {
