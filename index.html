@@ -1554,16 +1554,12 @@
         const pad = value => String(value).padStart(2, '0');
         return stamp.getFullYear() + '-' + pad(stamp.getMonth() + 1) + '-' + pad(stamp.getDate());
       })();
-      const knownCutoffDates = [state.lastAccrual, updatedAtDate]
-        .filter(date => PatrimonioCalc.parseISO(date))
-        .sort();
       const todayISO = localISODate();
-      const latestKnownDate = knownCutoffDates.length
-        ? knownCutoffDates[knownCutoffDates.length - 1]
-        : PatrimonioCalc.addDaysISO(todayISO, -1);
-      // A versão antiga permitia avançar manualmente o relógio de rendimento.
-      // Nunca criar uma abertura futura: isso faria o replay atual ocultar o saldo.
-      const conservativeCutoff = latestKnownDate > todayISO ? todayISO : latestKnownDate;
+      const conservativeCutoff = PatrimonioCalc.legacyMigrationCutoffDate(
+        state.lastAccrual,
+        updatedAtDate,
+        todayISO
+      );
       const baseDate = hasValidLedger ? state.ledgerBaseDate : conservativeCutoff;
 
       state.assets.forEach(asset => { asset.taxMode = getAssetTaxMode(asset); });
