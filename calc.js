@@ -168,8 +168,8 @@
     return p ? p.y * 12 + (p.m - 1) : null;
   }
 
-  // Calcula a média mensal líquida (+aportes - resgates) na janela de até 12 meses (mês atual incluso).
-  // Mantém aportes reais sem corte para baixo e desconta resgates dentro da mesma janela (piso 0).
+  // Calcula média e mediana mensal líquidas na janela móvel de até 6 meses.
+  // Exclui lançamentos marcados como abertura/ajuste contábil, que não representam aporte recorrente.
   function contributionTrend(transactions, planSum, todayISO) {
     const txs = Array.isArray(transactions) ? transactions : [];
     const curMi = monthIndex(todayISO);
@@ -571,7 +571,8 @@
     const nets = Object.create(null);
     let firstMi = null;
     for (const ev of activeLedgerEvents(events)) {
-      if (!ev || ev.kind === 'opening' || ev.source === 'migration' || (ev.type !== 'deposit' && ev.type !== 'withdraw')) continue;
+      if (!ev || ev.kind === 'opening' || ev.source === 'migration' || ev.excludeFromContribution === true
+        || (ev.type !== 'deposit' && ev.type !== 'withdraw')) continue;
       const mi = monthIndex(ev.date);
       const amount = Number(ev.amountCents);
       if (mi === null || mi > curMi || !Number.isSafeInteger(amount) || amount < 0) continue;
