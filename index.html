@@ -1859,7 +1859,7 @@
     }
 
     function getAssetDailyGainAndRates(asset) {
-      return PatrimonioCalc.assetDailyGainAndRates(asset, state.cdiAnnual, state.netMode);
+      return PatrimonioCalc.assetDailyGainAndRates(asset, state.cdiAnnual);
     }
 
     function computeHistoricalContributionTrend() {
@@ -1989,7 +1989,7 @@
           stroke-dasharray="${visibleDash} ${gap}" stroke-dashoffset="${off}" class="donut-slice"
           onmouseenter="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(displayedBalance)}', '${pctStr}', '${tone}')"
           onmouseleave="resetDonut(${totalBal})"
-          ontouchstart="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')" />`;
+          ontouchstart="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(displayedBalance)}', '${pctStr}', '${tone}')" />`;
       }).join('');
 
       resetDonut(totalBal);
@@ -2017,7 +2017,7 @@
                   <span class="text-[11px] text-ink-muted truncate hidden sm:inline">• ${escapeHtml(a.name)}</span>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
-                  <span class="sensitive-val text-xs text-ink-muted tabular-nums">${formatBRL(a.balance)}</span>
+                  <span class="sensitive-val text-xs text-ink-muted tabular-nums">${formatBRL(displayedBalance)}</span>
                   <span class="text-[13px] font-semibold tabular-nums text-white">${pct}%</span>
                 </div>
               </div>
@@ -2159,6 +2159,7 @@
 
     function renderAssets() {
       const grid = document.getElementById('assets-grid');
+      const ledgerValuation = getLedgerValuation();
       if (state.assets.length === 0) {
         grid.innerHTML = `
           <div class="md:col-span-3 rounded-[24px] glass-panel p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -2172,10 +2173,11 @@
       } else {
         grid.innerHTML = state.assets.map(a => {
           const info = getAssetDailyGainAndRates(a);
+          const displayedBalance = getAssetDisplayedBalance(a, ledgerValuation);
           const rateBadge = a.rateType === 'cdi' ? `${a.rateValue}% CDI` : `${a.rateValue}% a.a.`;
           const subInfo = (a.capAmount && a.capAmount > 0)
             ? `Teto ${formatBRL(a.capAmount)}`
-            : (a.irRate > 0 ? `IR ${(a.irRate * 100).toFixed(1).replace('.', ',')}%` : 'Isento de IR');
+            : (getAssetTaxMode(a) === 'exempt' ? 'Isento' : 'IR regressivo + IOF em resgates');
 
           const tone = toneOf(a);
 
@@ -2191,12 +2193,12 @@
                 </div>
 
                 <div class="flex flex-col gap-0.5">
-                  <div class="sensitive-val text-[28px] leading-tight font-semibold text-white tracking-tight tabular-nums">${formatBRL(a.balance)}</div>
+                  <div class="sensitive-val text-[28px] leading-tight font-semibold text-white tracking-tight tabular-nums">${formatBRL(displayedBalance)}</div>
                   <div class="text-[11px] text-ink-muted truncate">${escapeHtml(a.name)} • ${subInfo}</div>
                 </div>
 
                 <div class="flex items-center justify-between text-xs pt-3 border-t border-ink-line">
-                  <span class="text-ink-muted">Rende / dia útil</span>
+                  <span class="text-ink-muted">Rendimento bruto estimado / dia útil</span>
                   <span class="sensitive-val font-semibold tabular-nums" style="color:${tone}">+ ${formatBRL(info.dailyGain)}</span>
                 </div>
               </div>
