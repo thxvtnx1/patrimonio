@@ -25,7 +25,12 @@ service cloud.firestore {
     // Cada conta só lê e grava a própria carteira (wallets/{uid}).
     match /wallets/{uid} {
       allow read: if ownsWallet(uid);
-      allow create, update: if ownsWallet(uid) && validWalletDocument();
+      allow create: if ownsWallet(uid)
+        && validWalletDocument()
+        && request.resource.data.revision == 0;
+      allow update: if ownsWallet(uid)
+        && validWalletDocument()
+        && request.resource.data.revision == resource.data.get('revision', 0) + 1;
       allow delete: if false;
     }
 
