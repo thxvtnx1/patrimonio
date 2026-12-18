@@ -10,7 +10,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Patrimônio" />
   <meta name="theme-color" content="#07090b" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2307090b'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23fb923c' stroke-width='14' stroke-dasharray='150 340'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%2334d399' stroke-width='14' stroke-dasharray='115 340' stroke-dashoffset='-154'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%23818cf8' stroke-width='14' stroke-dasharray='65 340' stroke-dashoffset='-273'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="icon" type="image/png" href="logo.png" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -601,7 +602,10 @@
               <div id="goal-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-600 to-emerald-300 transition-all duration-700" style="width: 0%"></div>
             </div>
             <div class="flex items-center justify-between text-[11px] text-ink-muted">
-              <span id="goal-rem-label" class="sensitive-val tabular-nums">Faltam R$ 50.000,00</span>
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span id="goal-rem-label" class="sensitive-val tabular-nums">Faltam R$ 50.000,00</span>
+                <span id="goal-days-label" class="text-emerald-300/90 tabular-nums"></span>
+              </div>
               <button type="button" onclick="advanceOneBusinessDay()" class="px-2.5 py-1 -mr-2.5 rounded-full text-emerald-300 hover:bg-emerald-400/10 font-medium transition-colors">
                 +1 dia útil
               </button>
@@ -1771,6 +1775,19 @@
       document.getElementById('goal-pct-label').textContent = `${pctGoal.toFixed(1).replace('.', ',')}%`;
       document.getElementById('goal-bar').style.width = `${pctGoal}%`;
       document.getElementById('goal-rem-label').textContent = rem > 0 ? `Faltam ${formatBRL(rem)}` : 'Meta atingida';
+
+      const etaMonthsSummary = estimateMonthsToGoal(totalBal);
+      const goalDaysEl = document.getElementById('goal-days-label');
+      if (goalDaysEl) {
+        if (totalBal >= goal) {
+          goalDaysEl.textContent = '';
+        } else if (etaMonthsSummary !== null) {
+          const approxDays = Math.max(1, Math.round(etaMonthsSummary * 30.4375));
+          goalDaysEl.textContent = `• ~${approxDays} dias`;
+        } else {
+          goalDaysEl.textContent = '';
+        }
+      }
 
       renderRhythmXRay(totalBal, totalMonthly);
     }
