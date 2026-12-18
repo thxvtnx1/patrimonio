@@ -606,30 +606,28 @@
                 <span id="goal-rem-label" class="sensitive-val tabular-nums">Faltam R$ 50.000,00</span>
                 <span id="goal-days-label" class="text-emerald-300/90 tabular-nums"></span>
               </div>
-              <button type="button" onclick="advanceOneBusinessDay()" class="px-2.5 py-1 -mr-2.5 rounded-full text-emerald-300 hover:bg-emerald-400/10 font-medium transition-colors">
-                +1 dia útil
-              </button>
+              <span class="text-[10px] text-ink-muted">Rendimentos atualizados em dias úteis</span>
             </div>
           </div>
         </div>
 
         <div class="rounded-[24px] glass-panel grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
           <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
-            <span class="eyebrow">Por dia útil</span>
+            <span class="eyebrow">Rendimento bruto / dia útil</span>
             <div class="flex flex-col items-end sm:items-start">
               <div id="kpi-day" class="sensitive-val text-base sm:text-xl font-semibold text-emerald-300 tabular-nums tracking-tight">+ R$ 0,00</div>
               <div id="kpi-day-pct" class="text-[11px] text-ink-muted tabular-nums">0,000% d.u.</div>
             </div>
           </div>
           <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
-            <span class="eyebrow">Por mês</span>
+            <span class="eyebrow">Rendimento bruto / mês</span>
             <div class="flex flex-col items-end sm:items-start">
               <div id="kpi-month" class="sensitive-val text-base sm:text-xl font-semibold text-white tabular-nums tracking-tight">+ R$ 0,00</div>
               <div id="kpi-month-pct" class="text-[11px] text-ink-muted tabular-nums">0,00% a.m. (21 d.u.)</div>
             </div>
           </div>
           <div class="p-4 sm:p-5 flex sm:flex-col items-center sm:items-start justify-between gap-1">
-            <span class="eyebrow">Por ano</span>
+            <span class="eyebrow">Rendimento bruto / ano</span>
             <div class="flex flex-col items-end sm:items-start">
               <div id="kpi-year" class="sensitive-val text-base sm:text-xl font-semibold text-white tabular-nums tracking-tight">+ R$ 0,00</div>
               <div id="kpi-year-pct" class="text-[11px] text-ink-muted tabular-nums">0,00% a.a. (252 d.u.)</div>
@@ -641,7 +639,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="flex flex-col gap-1 min-w-0 flex-1">
               <h2 class="text-[15px] font-semibold text-white tracking-tight">Raio-X do Ritmo</h2>
-              <p id="rhythm-narrative" class="text-xs text-ink-muted leading-relaxed text-pretty">Acompanhe a proporção entre o que saiu do bolso e o que os juros construíram.</p>
+              <p id="rhythm-narrative" class="text-xs text-ink-muted leading-relaxed text-pretty">A composição considera o principal ainda registrado nos lotes e o ganho estimado desde a abertura do histórico.</p>
             </div>
             <span id="rhythm-eta-pill" class="text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-400/10 border border-emerald-300/15 text-emerald-200 tabular-nums whitespace-nowrap">
               Horizonte em cálculo
@@ -656,12 +654,12 @@
             <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] tabular-nums">
               <span class="flex items-center gap-1.5 text-ink-muted">
                 <i class="w-2 h-2 rounded-full bg-emerald-800 inline-block" aria-hidden="true"></i>
-                Base líquida <strong id="comp-principal-val" class="sensitive-val text-white font-semibold">R$ 0,00</strong>
+                Principal (base atual) <strong id="comp-principal-val" class="sensitive-val text-white font-semibold">R$ 0,00</strong>
                 <span>(<span id="comp-principal-pct">0%</span>)</span>
               </span>
               <span class="flex items-center gap-1.5 text-ink-muted">
                 <i class="w-2 h-2 rounded-full bg-emerald-300 inline-block" aria-hidden="true"></i>
-                Juros <strong id="comp-yield-val" class="sensitive-val text-emerald-300 font-semibold">+R$ 0,00</strong>
+                Ganho estimado <strong id="comp-yield-val" class="sensitive-val text-emerald-300 font-semibold">+R$ 0,00</strong>
                 <span>(<span id="comp-yield-pct">0%</span>)</span>
               </span>
             </div>
@@ -669,7 +667,7 @@
 
           <div class="grid grid-cols-3 gap-2">
             <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
-              <span class="text-[10px] sm:text-[11px] text-ink-muted">Média líq. / mês</span>
+              <span class="text-[10px] sm:text-[11px] text-ink-muted">Mediana líquida / mês</span>
               <strong id="rhythm-avg-month" class="sensitive-val text-xs sm:text-sm font-semibold text-white tabular-nums truncate">R$ 0,00</strong>
             </div>
             <div class="p-3 sm:p-3.5 rounded-2xl glass-sub flex flex-col gap-0.5 min-w-0">
@@ -728,7 +726,7 @@
             </div>
             <div class="col-span-1 sm:col-span-3">
               <label for="tx-type" class="sr-only">Tipo</label>
-              <select id="tx-type" class="field px-3.5 py-3 rounded-xl text-[13px] font-medium">
+              <select id="tx-type" onchange="syncQuickMovementLabel()" class="field px-3.5 py-3 rounded-xl text-[13px] font-medium">
                 <option value="deposit">+ Aporte</option>
                 <option value="withdraw">- Resgate</option>
               </select>
@@ -781,7 +779,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3 px-1">
           <div class="flex flex-col gap-1 min-w-0">
             <h2 class="text-2xl font-semibold tracking-tight text-white">Projeção</h2>
-            <p id="trend-source-caption" class="text-[13px] text-ink-muted">Média líquida de aportes: R$ 0,00/mês</p>
+            <p id="trend-source-caption" class="text-[13px] text-ink-muted">Mediana líquida de aportes: R$ 0,00/mês</p>
           </div>
           <div class="inline-flex p-1 rounded-full bg-white/[0.04] border border-ink-line" role="group" aria-label="Horizonte">
             <button onclick="setHorizon(1)" data-horizon="1" class="horizon-btn px-3 py-1 rounded-full text-xs font-medium transition-all">1a</button>
@@ -792,6 +790,7 @@
         </div>
 
         <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-5">
+          <p class="text-[11px] text-amber-200/80">Cenário indicativo iniciado pelo saldo bruto/líquido selecionado. Rendimentos futuros não descontam IR/IOF.</p>
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="flex flex-col gap-0.5">
               <span id="proj-years-label" class="eyebrow">Em 5 anos</span>
@@ -945,21 +944,18 @@
 
           <div class="p-3.5 flex items-center justify-between gap-3">
             <div class="flex flex-col gap-0.5">
-              <div class="text-[13px] font-medium text-white">Descontar Imposto de Renda</div>
-              <div class="text-[11px] text-ink-muted">Exibir rendimento líquido de IR</div>
+              <div class="text-[13px] font-medium text-white">Exibir valor líquido estimado</div>
+              <div class="text-[11px] text-ink-muted">Estima IR e IOF sobre os ganhos tributáveis</div>
             </div>
             <button id="settings-tax-btn" type="button" onclick="toggleTaxMode()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors">
               Líquido
             </button>
           </div>
 
-          <button type="button" onclick="advanceOneBusinessDay(); closeModal('settings-modal');" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors">
-            <div class="flex flex-col gap-0.5">
-              <div class="text-[13px] font-medium text-white">Avançar 1 dia útil</div>
-              <div class="text-[11px] text-ink-muted">Aplicar juros compostos diários nos saldos</div>
-            </div>
-            <span class="text-xs font-semibold text-emerald-300 tabular-nums">+1 d.u.</span>
-          </button>
+          <div class="p-3.5 flex flex-col gap-0.5">
+            <div class="text-[13px] font-medium text-white">Atualização automática</div>
+            <div class="text-[11px] text-ink-muted">Rendimentos são apropriados em dias úteis usando a taxa CDI configurada. Não é necessário avançar datas manualmente.</div>
+          </div>
         </div>
       </div>
 
@@ -987,7 +983,7 @@
       </div>
 
       <button type="button" onclick="resetWalletToZero()" class="w-full py-3 rounded-2xl text-[13px] text-rose-300/90 hover:bg-rose-400/[0.06] font-medium transition-colors">
-        Zerar saldos desta carteira
+        Zerar carteira e apagar histórico financeiro
       </button>
     </div>
   </div>
@@ -1018,7 +1014,7 @@
         <div id="am-move-group" class="flex flex-col gap-2">
           <label id="am-move-label" for="am-amount" class="eyebrow">Valor (R$)</label>
           <input id="am-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" class="field px-4 py-3.5 rounded-2xl text-2xl font-semibold tracking-tight tabular-nums" />
-          <p class="text-[11px] text-ink-muted">Saldo atual <strong id="am-cur-bal" class="text-white font-semibold tabular-nums">R$ 0,00</strong></p>
+          <p class="text-[11px] text-ink-muted">Saldo bruto atual <strong id="am-cur-bal" class="text-white font-semibold tabular-nums">R$ 0,00</strong></p>
         </div>
 
         <div id="am-edit-group" class="hidden flex flex-col gap-3.5">
@@ -1046,7 +1042,7 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div class="flex flex-col gap-1.5">
-              <label for="am-edit-bal" class="eyebrow">Saldo atual (R$)</label>
+              <label for="am-edit-bal" class="eyebrow">Ajustar saldo bruto (R$)</label>
               <input id="am-edit-bal" type="number" inputmode="decimal" step="0.01" min="0" class="field px-3 py-2.5 rounded-xl text-sm font-semibold tabular-nums" />
             </div>
             <div class="flex flex-col gap-1.5">
@@ -1064,13 +1060,11 @@
               <input id="am-edit-rate" type="number" inputmode="decimal" step="0.1" min="0" class="field px-3 py-2.5 rounded-xl text-sm font-semibold tabular-nums" />
             </div>
             <div class="flex flex-col gap-1.5">
-              <label for="am-edit-ir" class="eyebrow">Alíquota de IR</label>
+              <label for="am-edit-ir" class="eyebrow">Regime tributário estimado</label>
               <select id="am-edit-ir" class="field px-3 py-2.5 rounded-xl text-[13px]">
-                <option value="0.225">22,5% (Até 180 dias)</option>
-                <option value="0.20">20,0% (181 a 360 dias)</option>
-                <option value="0.175">17,5% (361 a 720 dias)</option>
-                <option value="0.15">15,0% (Acima de 720 dias)</option>
-                <option value="0">0,0% (Isento)</option>
+                <option value="regressive">Tributação regressiva (IOF + IR)</option>
+                <option value="exempt">Isento de IR/IOF</option>
+                <option value="net_reported">Saldo já líquido informado</option>
               </select>
             </div>
           </div>
@@ -1087,7 +1081,7 @@
           </div>
 
           <button id="am-delete-btn" type="button" onclick="deleteCurrentAsset()" class="hidden w-full py-2.5 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-400/10 transition-colors">
-            Remover este ativo da carteira
+            Encerrar e remover este ativo da carteira
           </button>
         </div>
 
@@ -1134,7 +1128,7 @@
 
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
     import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
     const FIREBASE_CONFIG = {
@@ -1151,7 +1145,7 @@
     const db = getFirestore(app);
     const auth = getAuth(app);
 
-    window._fb = { db, auth, doc, getDoc, setDoc, onSnapshot, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, unsub: null };
+    window._fb = { db, auth, doc, getDoc, setDoc, onSnapshot, runTransaction, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, unsub: null };
 
     onAuthStateChanged(auth, (user) => {
       if (window.handleAuthState) window.handleAuthState(user);
@@ -1216,7 +1210,7 @@
 
     function createEmptyWallet(name = 'Minha Carteira', mode = 'clean') {
       return {
-        walletName: name,
+        walletName: String(name || 'Minha Carteira').slice(0, 28),
         cdiAnnual: 14.65,
         netMode: true,
         goalTarget: 50000,
@@ -1226,6 +1220,10 @@
         lastAccrual: PatrimonioCalc.addDaysISO(localISODate(), -1),
         autoAccrual: true,
         updatedAt: Date.now(),
+        revision: 0,
+        ledgerVersion: 2,
+        ledgerEvents: [],
+        ledgerBaseDate: PatrimonioCalc.addDaysISO(localISODate(), -1),
         transactions: [],
         assets: mode === 'preset' ? getDefaultPresetAssets() : []
       };
@@ -1241,6 +1239,12 @@
     let valuesHidden = false;
     let currentSimData = null;
     let isRemoteSyncing = false;
+    let lastPersistedRevision = 0;
+    let lastPersistedUpdatedAt = 0;
+    let saveQueue = Promise.resolve();
+    let saveSequence = 0;
+    let hasUnpersistedChanges = false;
+    let remoteConflict = false;
 
     const brlFmt = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
     const formatBRL = (v) => brlFmt.format(v || 0);
@@ -1415,6 +1419,10 @@
           state = createEmptyWallet(init.name, init.mode);
           await window._fb.setDoc(docRef, state);
         }
+        lastPersistedRevision = Math.max(0, Math.floor(finiteOr(state.revision, 0)));
+        lastPersistedUpdatedAt = Math.max(0, finiteOr(state.updatedAt, 0));
+        hasUnpersistedChanges = false;
+        remoteConflict = false;
         pendingWalletInit = null;
         finishUnlock(user.uid, docRef);
       } catch (err) {
@@ -1452,13 +1460,16 @@
               id: safeId(a.id, `asset-${idx}-${Date.now()}`),
               institution,
               name: String(a.name || 'Investimento').slice(0, 60),
-              balance: finiteOr(a.balance, 0),
+              balance: Math.max(0, finiteOr(a.balance, 0)),
               rateType: rType,
-              rateValue: finiteOr(a.rateValue ?? 100, 100),
-              capAmount: finiteOr(a.capAmount, 0),
-              excessRateValue: finiteOr(a.excessRateValue ?? 100, 100),
+              rateValue: Math.max(0, Math.min(1000, finiteOr(a.rateValue ?? 100, 100))),
+              capAmount: Math.max(0, finiteOr(a.capAmount, 0)),
+              excessRateValue: Math.max(0, Math.min(1000, finiteOr(a.excessRateValue ?? 100, 100))),
               irRate: finiteOr(a.irRate ?? 0.15, 0.15),
-              monthlyPlan: finiteOr(a.monthlyPlan, 0),
+              taxMode: ['exempt', 'regressive', 'net_reported'].includes(a.taxMode)
+                ? a.taxMode
+                : (finiteOr(a.irRate ?? 0.15, 0.15) === 0 ? 'exempt' : 'regressive'),
+              monthlyPlan: Math.max(0, finiteOr(a.monthlyPlan, 0)),
               color: SAFE_COLOR.test(String(a.color || '')) ? a.color : inferColorByInstitution(institution)
             };
           })
@@ -1471,9 +1482,15 @@
             institution: String(t.institution || '').slice(0, 40),
             color: SAFE_COLOR.test(String(t.color || '')) ? t.color : '#34d399',
             type: t.type === 'withdraw' ? 'withdraw' : 'deposit',
-            amount: finiteOr(t.amount, 0),
-            date: /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) ? t.date : localISODate(),
-            note: String(t.note || '').slice(0, 200)
+            amount: Math.max(0, finiteOr(t.amount, 0)),
+            date: PatrimonioCalc.parseISO(t.date) ? t.date : localISODate(),
+            note: String(t.note || '').slice(0, 200),
+            ledgerEventId: typeof t.ledgerEventId === 'string' ? t.ledgerEventId : null,
+            reversed: t.reversed === true,
+            reversalEventId: typeof t.reversalEventId === 'string' ? t.reversalEventId : null,
+            excludeFromContribution: t.excludeFromContribution === true,
+            netAmount: t.netAmount != null && Number.isFinite(Number(t.netAmount)) ? Math.max(0, Number(t.netAmount)) : null,
+            taxAmount: t.taxAmount != null && Number.isFinite(Number(t.taxAmount)) ? Math.max(0, Number(t.taxAmount)) : null
           }))
         : [];
 
@@ -1485,13 +1502,19 @@
         ...base,
         ...remote,
         walletName,
-        cdiAnnual: finiteOr(remote.cdiAnnual, base.cdiAnnual),
+        cdiAnnual: Math.max(0, Math.min(1000, finiteOr(remote.cdiAnnual, base.cdiAnnual))),
         netMode: remote.netMode !== false,
         goalTarget: finiteOr(remote.goalTarget, base.goalTarget),
         horizonYears: [1, 2, 5, 10].includes(Number(remote.horizonYears)) ? Number(remote.horizonYears) : base.horizonYears,
         simMonthlyExtra: finiteOr(remote.simMonthlyExtra, 0),
         simFgtsMonthly: finiteOr(remote.simFgtsMonthly, 0),
         updatedAt: finiteOr(remote.updatedAt, Date.now()),
+        revision: Math.max(0, Math.floor(finiteOr(remote.revision, 0))),
+        ledgerVersion: Math.max(1, Math.floor(finiteOr(remote.ledgerVersion, 1))),
+        ledgerEvents: Array.isArray(remote.ledgerEvents) ? remote.ledgerEvents : [],
+        ledgerBaseDate: PatrimonioCalc.parseISO(remote.ledgerBaseDate) ? remote.ledgerBaseDate : lastAccrual,
+        ledgerMigratedAt: finiteOr(remote.ledgerMigratedAt, 0),
+        ledgerMigrationNote: String(remote.ledgerMigrationNote || ''),
         autoAccrual: remote.autoAccrual !== false,
         lastAccrual,
         assets,
@@ -1499,22 +1522,241 @@
       };
     }
 
+
+    function getAssetTaxMode(asset) {
+      if (['exempt', 'regressive', 'net_reported'].includes(asset?.taxMode)) return asset.taxMode;
+      return Number(asset?.irRate) === 0 ? 'exempt' : 'regressive';
+    }
+
+    function getLedgerConfigs() {
+      const out = Object.create(null);
+      state.assets.forEach(asset => {
+        out[asset.id] = {
+          rateType: PatrimonioCalc.normalizeRateType(asset.rateType),
+          rateValue: Math.max(0, finiteOr(asset.rateValue, 0)),
+          capAmount: Math.max(0, finiteOr(asset.capAmount, 0)),
+          excessRateValue: Math.max(0, finiteOr(asset.excessRateValue, 100)),
+          taxMode: getAssetTaxMode(asset)
+        };
+      });
+      return out;
+    }
+
+    // Carteiras legadas entram como posição de abertura. O histórico antigo é
+    // preservado para consulta, mas não é recontado como eventos para evitar duplicar saldo.
+    function initializeLedgerForLegacyState() {
+      const hasValidLedger = state.ledgerVersion >= 2
+        && Array.isArray(state.ledgerEvents)
+        && PatrimonioCalc.parseISO(state.ledgerBaseDate);
+      const updatedAtDate = (() => {
+        const stamp = new Date(finiteOr(state.updatedAt, Date.now()));
+        if (!Number.isFinite(stamp.getTime())) return null;
+        const pad = value => String(value).padStart(2, '0');
+        return stamp.getFullYear() + '-' + pad(stamp.getMonth() + 1) + '-' + pad(stamp.getDate());
+      })();
+      const todayISO = localISODate();
+      const conservativeCutoff = PatrimonioCalc.legacyMigrationCutoffDate(
+        state.lastAccrual,
+        updatedAtDate,
+        todayISO
+      );
+      const baseDate = hasValidLedger ? state.ledgerBaseDate : conservativeCutoff;
+
+      state.assets.forEach(asset => { asset.taxMode = getAssetTaxMode(asset); });
+      if (!hasValidLedger) {
+        state.ledgerEvents = [];
+        state.ledgerVersion = 2;
+        state.ledgerBaseDate = baseDate;
+        state.ledgerMigratedAt = Date.now();
+        state.ledgerMigrationNote = 'Saldos existentes convertidos em posições de abertura na data mais recente entre a última atualização da carteira e o último rendimento conhecido. Ganhos anteriores não foram presumidos.';
+        state.lastAccrual = baseDate;
+      }
+
+      // Recupera ativos com saldo positivo que não tenham nenhum evento associado,
+      // sem substituir o restante do livro já válido.
+      const knownIds = new Set((state.ledgerEvents || []).map(event => event && event.assetId));
+      let recovered = false;
+      state.assets.forEach(asset => {
+        if (Number(asset.balance) > 0 && !knownIds.has(asset.id)) {
+          state.ledgerEvents = PatrimonioCalc.appendEvent(state.ledgerEvents || [], PatrimonioCalc.openingEvent(
+            asset.id,
+            PatrimonioCalc.toCents(asset.balance),
+            baseDate,
+            getAssetTaxMode(asset)
+          ));
+          knownIds.add(asset.id);
+          recovered = true;
+        }
+      });
+      if (recovered) {
+        state.ledgerMigrationNote = [state.ledgerMigrationNote, 'Posições sem eventos correspondentes foram recuperadas como abertura na data de corte conservadora.'].filter(Boolean).join(' ');
+        state.ledgerMigratedAt = Date.now();
+      }
+      return !hasValidLedger || recovered;
+    }
+
+    function getLedgerReplay(asOfISO = localISODate()) {
+      return PatrimonioCalc.replay(state.ledgerEvents || [], getLedgerConfigs(), { asOf: asOfISO });
+    }
+
+    function getLedgerValuation(asOfISO = localISODate()) {
+      const cfg = getLedgerConfigs();
+      const replay = PatrimonioCalc.replay(state.ledgerEvents || [], cfg, { asOf: asOfISO });
+      return PatrimonioCalc.valuation(replay, cfg, asOfISO);
+    }
+
+    function getAssetDisplayedBalance(asset, valuation = null) {
+      const v = valuation || getLedgerValuation();
+      const item = v.assets[asset.id];
+      if (!item) return 0;
+      const cents = state.netMode ? item.netCents : item.grossCents;
+      return PatrimonioCalc.fromCents(cents);
+    }
+
+    function refreshBalancesFromLedger(asOfISO = localISODate()) {
+      const replay = getLedgerReplay(asOfISO);
+      state.assets = state.assets.map(asset => ({
+        ...asset,
+        taxMode: getAssetTaxMode(asset),
+        balance: PatrimonioCalc.fromCents(replay.assets[asset.id]?.grossCents || 0)
+      }));
+      return replay;
+    }
+
+    function rebuildLedgerThroughToday() {
+      const C = PatrimonioCalc;
+      const today = localISODate();
+      const cfg = getLedgerConfigs();
+      const nextEvents = state.autoAccrual === false
+        ? state.ledgerEvents.slice()
+        : C.accrueLedger(state.ledgerEvents || [], cfg, {
+            untilISO: today,
+            cdiAnnualPct: state.cdiAnnual
+          });
+      const replay = C.replay(nextEvents, cfg, { asOf: today });
+      state.ledgerEvents = nextEvents;
+      state.assets = state.assets.map(asset => ({
+        ...asset,
+        taxMode: getAssetTaxMode(asset),
+        balance: C.fromCents(replay.assets[asset.id]?.grossCents || 0)
+      }));
+      if (state.autoAccrual !== false) state.lastAccrual = C.addDaysISO(today, -1);
+      return replay;
+    }
+
+    function createLedgerMovement(assetId, type, amount, dateISO, note) {
+      const C = PatrimonioCalc;
+      const asset = state.assets.find(item => item.id === assetId);
+      if (!asset) {
+        showToast('Ativo não encontrado.');
+        return false;
+      }
+      const amountCents = C.toCents(amount);
+      const today = localISODate();
+      if (!Number.isSafeInteger(amountCents) || amountCents <= 0) {
+        showToast('Informe um valor válido maior que zero.');
+        return false;
+      }
+      if (!C.parseISO(dateISO) || dateISO > today) {
+        showToast('Informe uma data válida, até hoje.');
+        return false;
+      }
+      if (state.ledgerBaseDate && dateISO < state.ledgerBaseDate) {
+        showToast('A data é anterior à migração do livro. Use um ajuste na data atual.');
+        return false;
+      }
+
+      const cfg = getLedgerConfigs();
+      let current;
+      try {
+        current = C.replay(state.ledgerEvents || [], cfg, { asOf: today });
+      } catch (err) {
+        console.error(err);
+        showToast('O histórico financeiro está inconsistente. Nenhuma alteração foi salva.');
+        return false;
+      }
+      const available = current.assets[assetId]?.grossCents || 0;
+      if (type === 'withdraw' && amountCents > available) {
+        showToast('Resgate maior que o saldo disponível.');
+        return false;
+      }
+
+      const event = {
+        id: 'evt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
+        assetId,
+        date: dateISO,
+        type: type === 'withdraw' ? 'withdraw' : 'deposit',
+        amountCents,
+        createdAt: Date.now(),
+        taxMode: getAssetTaxMode(asset),
+        excludeFromContribution: ['Ajuste de saldo'].includes(String(note || '').trim()),
+        source: 'manual'
+      };
+      try {
+        const candidate = C.appendEvent(state.ledgerEvents || [], event);
+        const nextEvents = state.autoAccrual === false
+          ? candidate
+          : C.accrueLedger(candidate, cfg, { untilISO: today, cdiAnnualPct: state.cdiAnnual });
+        const nextReplay = C.replay(nextEvents, cfg, { asOf: today });
+        state.ledgerEvents = nextEvents;
+        state.assets = state.assets.map(item => ({
+          ...item,
+          balance: C.fromCents(nextReplay.assets[item.id]?.grossCents || 0)
+        }));
+        if (state.autoAccrual !== false) state.lastAccrual = C.addDaysISO(today, -1);
+        const redemption = event.type === 'withdraw'
+          ? (nextReplay.assets[assetId]?.redemptions || []).find(item => item.eventId === event.id)
+          : null;
+        recordTx(asset, event.type, C.fromCents(amountCents), dateISO, note || '', event.id, redemption ? {
+          netAmount: C.fromCents(redemption.netCents),
+          taxAmount: C.fromCents(redemption.taxCents)
+        } : {});
+        return true;
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Não foi possível registrar a movimentação.');
+        return false;
+      }
+    }
+
     function finishUnlock(uid, docRef) {
       currentUid = uid;
       historyFilter = 'all';
 
-      accrueToToday();
+      const previousLastAccrual = state.lastAccrual;
+      const previousEventCount = (state.ledgerEvents || []).length;
+      const migrated = initializeLedgerForLegacyState();
+      rebuildLedgerThroughToday();
+      const accruedOnUnlock = state.autoAccrual !== false && state.lastAccrual !== previousLastAccrual;
+      const ledgerChangedOnUnlock = (state.ledgerEvents || []).length !== previousEventCount;
       renderAll();
 
       if (window._fb.unsub) window._fb.unsub();
       window._fb.unsub = window._fb.onSnapshot(docRef, (snap) => {
         if (!snap.exists() || isRemoteSyncing) return;
-        const remote = snap.data();
-        if (remote.updatedAt && remote.updatedAt !== state.updatedAt) {
-          state = mergeStateWithDefaults(remote);
-          renderAll();
+        const remote = snap.data() || {};
+        const remoteRevision = Math.max(0, Math.floor(finiteOr(remote.revision, 0)));
+        const remoteUpdatedAt = Math.max(0, finiteOr(remote.updatedAt, 0));
+        if (remoteRevision < lastPersistedRevision
+          || (remoteRevision === lastPersistedRevision && remoteUpdatedAt <= lastPersistedUpdatedAt)) return;
+
+        if (hasUnpersistedChanges) {
+          remoteConflict = true;
+          showToast('Outra sessão alterou a carteira. Suas alterações locais foram preservadas; recarregue para sincronizar.');
+          return;
         }
+
+        state = mergeStateWithDefaults(remote);
+        lastPersistedRevision = state.revision;
+        lastPersistedUpdatedAt = state.updatedAt;
+        rebuildLedgerThroughToday();
+        renderAll();
       });
+      if (migrated || accruedOnUnlock || ledgerChangedOnUnlock) {
+        saveToCloud(migrated
+          ? 'Carteira migrada para o novo histórico financeiro'
+          : 'Rendimentos atualizados');
+      }
 
       document.body.classList.remove('app-locked');
       document.getElementById('app-shell').inert = false;
@@ -1540,6 +1782,9 @@
         window._fb.unsub = null;
       }
       currentUid = null;
+      saveSequence++;
+      hasUnpersistedChanges = false;
+      remoteConflict = false;
       state = createEmptyWallet('Minha Carteira', 'clean');
       renderAll();
 
@@ -1566,55 +1811,118 @@
       const C = PatrimonioCalc;
       const today = localISODate();
       const yesterday = C.addDaysISO(today, -1);
-      if (!C.parseISO(state.lastAccrual)) state.lastAccrual = yesterday;
+      if (!C.parseISO(state.lastAccrual)) state.lastAccrual = state.ledgerBaseDate || yesterday;
       if (state.lastAccrual >= yesterday) return;
 
-      const days = C.pendingBusinessDays(state.lastAccrual, today);
-      let gain = 0;
-      if (days.length && state.assets.length) {
-        gain = C.accrueBusinessDays(state.assets, days.length, state.cdiAnnual, state.netMode);
-      }
-      state.lastAccrual = yesterday;
-      renderAll();
-      const msg = days.length && state.assets.length
-        ? `Rendimento de ${days.length} ${days.length === 1 ? 'dia útil' : 'dias úteis'}: +${formatBRL(gain)}`
-        : null;
-      saveToCloud(msg);
-    }
-
-    async function saveToCloud(toastMsg = null) {
-      if (!currentUid || !window._fb?.db) return;
-      state.updatedAt = Date.now();
-      if (toastMsg) showToast(toastMsg);
-
+      const before = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
       try {
-        isRemoteSyncing = true;
-        const dot = document.getElementById('cloud-dot');
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0 sync-pulse';
-        const docRef = window._fb.doc(window._fb.db, 'wallets', currentUid);
-        await window._fb.setDoc(docRef, state);
-        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+        rebuildLedgerThroughToday();
       } catch (err) {
         console.error(err);
-        showToast('Falha ao sincronizar');
-      } finally {
-        isRemoteSyncing = false;
+        showToast('Não foi possível atualizar os rendimentos. Nenhum saldo foi alterado.');
+        return;
       }
+      const after = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
+      const gain = Math.max(0, after - before);
+      renderAll();
+      saveToCloud(gain > 0 ? `Rendimento bruto acumulado: +${formatBRL(gain)}` : null);
+    }
+
+    function saveToCloud(toastMsg = null) {
+      if (!currentUid || !window._fb?.db) return Promise.resolve(false);
+      if (remoteConflict) {
+        showToast('Há conflito de sincronização. Recarregue a carteira antes de salvar novamente.');
+        return Promise.resolve(false);
+      }
+
+      state.updatedAt = Date.now();
+      const saveToken = ++saveSequence;
+      const snapshot = JSON.parse(JSON.stringify(state));
+      const snapshotJson = JSON.stringify(snapshot);
+      const snapshotBytes = new TextEncoder().encode(snapshotJson).length;
+      hasUnpersistedChanges = true;
+      if (snapshotBytes > 900 * 1024 || (snapshot.ledgerEvents || []).length > 5000) {
+        showToast('A carteira se aproximou do limite de armazenamento do Firestore. Faça um backup e migre o livro de eventos para armazenamento separado antes de continuar.');
+        return Promise.resolve(false);
+      }
+      if (toastMsg) showToast(toastMsg);
+
+      const operation = saveQueue.then(async () => {
+        if (saveToken !== saveSequence || remoteConflict) return false;
+        const expectedRevision = lastPersistedRevision;
+        const expectedUpdatedAt = lastPersistedUpdatedAt;
+        const docRef = window._fb.doc(window._fb.db, 'wallets', currentUid);
+        const dot = document.getElementById('cloud-dot');
+
+        try {
+          isRemoteSyncing = true;
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-300 shrink-0 sync-pulse';
+          let nextRevision = expectedRevision + 1;
+
+          await window._fb.runTransaction(window._fb.db, async (transaction) => {
+            const snap = await transaction.get(docRef);
+            if (!snap.exists()) {
+              if (expectedRevision !== 0 || expectedUpdatedAt !== 0) throw new Error('WALLET_REVISION_CONFLICT');
+              transaction.set(docRef, { ...snapshot, revision: nextRevision });
+              return;
+            }
+
+            const remote = snap.data() || {};
+            const remoteRevision = Math.max(0, Math.floor(finiteOr(remote.revision, 0)));
+            const remoteUpdatedAt = Math.max(0, finiteOr(remote.updatedAt, 0));
+            if (remoteRevision !== expectedRevision || remoteUpdatedAt !== expectedUpdatedAt) {
+              throw new Error('WALLET_REVISION_CONFLICT');
+            }
+            nextRevision = remoteRevision + 1;
+            transaction.set(docRef, { ...snapshot, revision: nextRevision });
+          });
+
+          lastPersistedRevision = nextRevision;
+          lastPersistedUpdatedAt = snapshot.updatedAt;
+          state.revision = nextRevision;
+          if (saveToken === saveSequence) hasUnpersistedChanges = false;
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          return true;
+        } catch (err) {
+          console.error(err);
+          if (String(err && err.message).includes('WALLET_REVISION_CONFLICT')) {
+            remoteConflict = true;
+            showToast('Carteira alterada em outra sessão. Seus dados locais foram preservados; recarregue antes de sincronizar.');
+          } else {
+            showToast('Falha ao sincronizar. Suas alterações continuam nesta sessão.');
+          }
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-400 shrink-0';
+          return false;
+        } finally {
+          isRemoteSyncing = false;
+        }
+      });
+
+      saveQueue = operation.catch((err) => {
+        console.error(err);
+        return false;
+      });
+      return operation;
     }
 
     function getAssetDailyGainAndRates(asset) {
-      return PatrimonioCalc.assetDailyGainAndRates(asset, state.cdiAnnual, state.netMode);
+      return PatrimonioCalc.assetDailyGainAndRates(asset, state.cdiAnnual);
     }
 
     function computeHistoricalContributionTrend() {
       const planSum = state.assets.reduce((s, a) => s + (a.monthlyPlan || 0), 0);
-      const t = PatrimonioCalc.contributionTrend(state.transactions, planSum, localISODate());
+      // Movimentações legadas continuam no extrato, mas não entram nas projeções:
+      // seus valores já foram consolidados no saldo inicial durante a migração.
+      const projectionTransactions = state.transactions.filter(t =>
+        t && t.ledgerEventId && t.excludeFromContribution !== true
+      );
+      const t = PatrimonioCalc.contributionTrend(projectionTransactions, planSum, localISODate());
 
       let sourceLabel;
       if (t.source === 'history') {
-        sourceLabel = `Média líquida (${t.monthsCovered}m): ${formatBRL(t.avgMonthlyNet)}/mês • Bruto: ${formatBRL(t.avgMonthlyDeposit)}/mês`;
+        sourceLabel = `Mediana líquida (${t.monthsCovered}m): ${formatBRL(t.medianMonthlyNet)}/mês • Bruto médio: ${formatBRL(t.avgMonthlyDeposit)}/mês`;
       } else if (t.source === 'plan') {
-        sourceLabel = `Histórico curto • usando o plano mensal: ${formatBRL(t.avgMonthlyNet)}/mês`;
+        sourceLabel = `Histórico curto • usando o plano mensal: ${formatBRL(t.medianMonthlyNet)}/mês`;
       } else if (t.source === 'short') {
         sourceLabel = 'Histórico curto (menos de 2 meses) • defina o plano mensal para projetar';
       } else {
@@ -1637,13 +1945,13 @@
 
       const taxBtn = document.getElementById('settings-tax-btn');
       if (state.netMode) {
-        taxBtn.textContent = 'Líquido (c/ IR)';
+        taxBtn.textContent = 'Líquido estimado';
         taxBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-400 text-emerald-950 transition-colors whitespace-nowrap';
-        document.getElementById('tax-badge-text').textContent = 'Patrimônio líquido de IR';
+        document.getElementById('tax-badge-text').textContent = 'Patrimônio líquido estimado (IR + IOF)';
       } else {
         taxBtn.textContent = 'Bruto';
         taxBtn.className = 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 text-white transition-colors whitespace-nowrap';
-        document.getElementById('tax-badge-text').textContent = 'Patrimônio bruto (sem IR)';
+        document.getElementById('tax-badge-text').textContent = 'Patrimônio bruto (antes de tributos)';
       }
 
       document.getElementById('cdi-badge-text').textContent = `CDI ${String(state.cdiAnnual).replace('.', ',')}% a.a.`;
@@ -1678,13 +1986,17 @@
 
     function renderSummary() {
       let totalBal = 0;
+      let totalGrossBal = 0;
       let totalDaily = 0;
       let totalMonthly = 0;
       let totalAnnual = 0;
+      const ledgerValuation = getLedgerValuation();
 
       state.assets.forEach(a => {
         const info = getAssetDailyGainAndRates(a);
-        totalBal += a.balance;
+        const displayedBalance = getAssetDisplayedBalance(a, ledgerValuation);
+        totalBal += displayedBalance;
+        totalGrossBal += a.balance;
         totalDaily += info.dailyGain;
         totalMonthly += a.balance * info.monthlyRate;
         totalAnnual += a.balance * info.annualRate;
@@ -1696,9 +2008,9 @@
         ? 'Esta carteira está limpa. Cadastre os bancos ou investimentos desejados para começar.'
         : 'Adicione um aporte ou movimentação para ativar o ritmo e a projeção.';
 
-      const dPct = totalBal > 0 ? totalDaily / totalBal : 0;
-      const mPct = totalBal > 0 ? totalMonthly / totalBal : 0;
-      const aPct = totalBal > 0 ? totalAnnual / totalBal : 0;
+      const dPct = totalGrossBal > 0 ? totalDaily / totalGrossBal : 0;
+      const mPct = totalGrossBal > 0 ? totalMonthly / totalGrossBal : 0;
+      const aPct = totalGrossBal > 0 ? totalAnnual / totalGrossBal : 0;
 
       document.getElementById('kpi-day').textContent = `+ ${formatBRL(totalDaily)}`;
       document.getElementById('kpi-day-pct').textContent = `${formatPct(dPct, 3)} d.u.`;
@@ -1711,11 +2023,12 @@
       const circ = 2 * Math.PI * radius;
       let offsetAcc = 0;
 
-      const activeSlices = state.assets.filter(a => a.balance > 0).length;
+      const activeSlices = state.assets.filter(a => getAssetDisplayedBalance(a, ledgerValuation) > 0).length;
       const sliceGap = activeSlices > 1 ? 3 : 0;
 
       document.getElementById('donut-slices').innerHTML = state.assets.map(a => {
-        const frac = totalBal > 0 ? a.balance / totalBal : 0;
+        const displayedBalance = getAssetDisplayedBalance(a, ledgerValuation);
+        const frac = totalBal > 0 ? displayedBalance / totalBal : 0;
         const dash = Math.max(0, frac * circ);
         const visibleDash = Math.max(0, dash - sliceGap);
         const gap = circ - visibleDash;
@@ -1726,9 +2039,9 @@
 
         return `<circle cx="110" cy="110" r="${radius}" fill="none" stroke="${tone}" stroke-width="14"
           stroke-dasharray="${visibleDash} ${gap}" stroke-dashoffset="${off}" class="donut-slice"
-          onmouseenter="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')"
+          onmouseenter="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(displayedBalance)}', '${pctStr}', '${tone}')"
           onmouseleave="resetDonut(${totalBal})"
-          ontouchstart="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(a.balance)}', '${pctStr}', '${tone}')" />`;
+          ontouchstart="focusDonut('${escapeAttr(a.institution)}', '${formatBRL(displayedBalance)}', '${pctStr}', '${tone}')" />`;
       }).join('');
 
       resetDonut(totalBal);
@@ -1743,7 +2056,8 @@
         `;
       } else {
         legendEl.innerHTML = state.assets.map(a => {
-          const frac = totalBal > 0 ? a.balance / totalBal : 0;
+          const displayedBalance = getAssetDisplayedBalance(a, ledgerValuation);
+          const frac = totalBal > 0 ? displayedBalance / totalBal : 0;
           const pct = (frac * 100).toFixed(1).replace('.', ',');
           const tone = toneOf(a);
           return `
@@ -1755,7 +2069,7 @@
                   <span class="text-[11px] text-ink-muted truncate hidden sm:inline">• ${escapeHtml(a.name)}</span>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
-                  <span class="sensitive-val text-xs text-ink-muted tabular-nums">${formatBRL(a.balance)}</span>
+                  <span class="sensitive-val text-xs text-ink-muted tabular-nums">${formatBRL(displayedBalance)}</span>
                   <span class="text-[13px] font-semibold tabular-nums text-white">${pct}%</span>
                 </div>
               </div>
@@ -1794,23 +2108,25 @@
 
     function renderRhythmXRay(totalBal, estMonthlyYield) {
       const trend = computeHistoricalContributionTrend();
-      const netPrincipal = Math.max(0, trend.totalDeposits - trend.totalWithdraws);
-      const hasTxPrincipal = netPrincipal > 0 || totalBal > 0;
-      const principalBase = netPrincipal > 0 ? Math.min(totalBal, netPrincipal) : totalBal;
+      const ledger = getLedgerReplay();
+      const principalCents = Object.values(ledger.assets).reduce((sum, asset) =>
+        sum + asset.lots.reduce((lotSum, lot) => lotSum + lot.principalCents, 0), 0);
+      const netPrincipal = Math.max(0, PatrimonioCalc.fromCents(principalCents));
+      const principalBase = Math.min(totalBal, netPrincipal);
       const estimatedYield = Math.max(0, totalBal - principalBase);
 
       const pPct = totalBal > 0 ? (principalBase / totalBal) * 100 : 0;
       const yPct = totalBal > 0 ? (estimatedYield / totalBal) * 100 : 0;
 
       document.getElementById('comp-principal-val').textContent = formatBRL(principalBase);
-      document.getElementById('comp-principal-pct').textContent = hasTxPrincipal ? `${pPct.toFixed(0)}%` : '0%';
+      document.getElementById('comp-principal-pct').textContent = totalBal > 0 ? `${pPct.toFixed(0)}%` : '0%';
       document.getElementById('comp-yield-val').textContent = `+${formatBRL(estimatedYield)}`;
       document.getElementById('comp-yield-pct').textContent = totalBal > 0 ? `${yPct.toFixed(0)}%` : '0%';
 
       document.getElementById('comp-principal-bar').style.width = `${pPct}%`;
       document.getElementById('comp-yield-bar').style.width = `${yPct}%`;
 
-      document.getElementById('rhythm-avg-month').textContent = formatBRL(trend.avgMonthlyNet);
+      document.getElementById('rhythm-avg-month').textContent = formatBRL(trend.medianMonthlyNet);
       document.getElementById('rhythm-max-deposit').textContent = formatBRL(trend.maxDeposit);
       document.getElementById('rhythm-tx-count').textContent = String(trend.depositCount);
 
@@ -1827,11 +2143,11 @@
       const narr = document.getElementById('rhythm-narrative');
       if (totalBal <= 0) {
         narr.textContent = 'Cadastre seus bancos/investimentos ou aportes para ver a composição entre base e juros.';
-      } else if (estMonthlyYield > 0 && trend.avgMonthlyNet > 0) {
-        const ratio = ((estMonthlyYield / trend.avgMonthlyNet) * 100).toFixed(0);
-        narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua média líquida mensal.`;
+      } else if (estMonthlyYield > 0 && trend.medianMonthlyNet > 0) {
+        const ratio = ((estMonthlyYield / trend.medianMonthlyNet) * 100).toFixed(0);
+        narr.textContent = `Seu rendimento mensal estimado já equivale a ${ratio}% da sua mediana líquida mensal de aportes.`;
       } else {
-        narr.textContent = `Composição atual da carteira sob a ótica de ${state.netMode ? 'rendimento líquido' : 'rendimento bruto'}.`;
+        narr.textContent = `Composição calculada a partir do histórico registrado desde ${state.ledgerBaseDate.split('-').reverse().join('/')}.`;
       }
     }
 
@@ -1847,10 +2163,12 @@
       if (state.assets.length === 0) return null;
 
       const trend = computeHistoricalContributionTrend();
-      const monthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
+      const monthlyFlow = Math.max(0, trend.medianMonthlyNet + state.simMonthlyExtra);
       const extraFixedFlow = state.simFgtsMonthly || 0;
 
-      let simAssets = state.assets.map(a => ({ ...a }));
+      const grossStart = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
+      const scale = grossStart > 0 ? startBalance / grossStart : 1;
+      let simAssets = state.assets.map(a => ({ ...a, balance: a.balance * scale }));
       const target = pickPrimaryTargetAsset(simAssets);
       const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
 
@@ -1897,6 +2215,7 @@
 
     function renderAssets() {
       const grid = document.getElementById('assets-grid');
+      const ledgerValuation = getLedgerValuation();
       if (state.assets.length === 0) {
         grid.innerHTML = `
           <div class="md:col-span-3 rounded-[24px] glass-panel p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -1910,10 +2229,13 @@
       } else {
         grid.innerHTML = state.assets.map(a => {
           const info = getAssetDailyGainAndRates(a);
+          const displayedBalance = getAssetDisplayedBalance(a, ledgerValuation);
           const rateBadge = a.rateType === 'cdi' ? `${a.rateValue}% CDI` : `${a.rateValue}% a.a.`;
           const subInfo = (a.capAmount && a.capAmount > 0)
             ? `Teto ${formatBRL(a.capAmount)}`
-            : (a.irRate > 0 ? `IR ${(a.irRate * 100).toFixed(1).replace('.', ',')}%` : 'Isento de IR');
+            : (getAssetTaxMode(a) === 'exempt' ? 'Isento'
+              : getAssetTaxMode(a) === 'net_reported' ? 'Saldo informado líquido'
+              : 'IR regressivo + IOF em resgates');
 
           const tone = toneOf(a);
 
@@ -1929,12 +2251,12 @@
                 </div>
 
                 <div class="flex flex-col gap-0.5">
-                  <div class="sensitive-val text-[28px] leading-tight font-semibold text-white tracking-tight tabular-nums">${formatBRL(a.balance)}</div>
+                  <div class="sensitive-val text-[28px] leading-tight font-semibold text-white tracking-tight tabular-nums">${formatBRL(displayedBalance)}</div>
                   <div class="text-[11px] text-ink-muted truncate">${escapeHtml(a.name)} • ${subInfo}</div>
                 </div>
 
                 <div class="flex items-center justify-between text-xs pt-3 border-t border-ink-line">
-                  <span class="text-ink-muted">Rende / dia útil</span>
+                  <span class="text-ink-muted">Rendimento bruto estimado / dia útil</span>
                   <span class="sensitive-val font-semibold tabular-nums" style="color:${tone}">+ ${formatBRL(info.dailyGain)}</span>
                 </div>
               </div>
@@ -2014,6 +2336,7 @@
       let totalIn = 0;
       let totalOut = 0;
       filtered.forEach(t => {
+        if (t.reversed) return;
         if (t.type === 'deposit') totalIn += t.amount;
         else totalOut += t.amount;
       });
@@ -2042,16 +2365,17 @@
                   <span class="text-[13px] font-medium text-white truncate">${escapeHtml(tx.institution)}</span>
                   ${tx.note ? `<span class="text-ink-muted truncate">• ${escapeHtml(tx.note)}</span>` : ''}
                 </div>
-                <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}</div>
+                <div class="text-[11px] text-ink-muted tabular-nums">${brDate} · ${isDep ? 'Aporte' : 'Resgate'}${tx.reversed ? ' · Estornado' : ''}</div>
+                ${!isDep && !tx.reversed && tx.netAmount != null && Number.isFinite(Number(tx.netAmount)) ? `<div class="text-[10px] text-ink-muted tabular-nums">Líquido estimado: ${formatBRL(tx.netAmount)} · Tributos: ${formatBRL(tx.taxAmount || 0)}</div>` : ''}
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="sensitive-val text-[13px] font-semibold tabular-nums ${isDep ? 'text-emerald-300' : 'text-ink-soft'}">
                 ${isDep ? '+' : '−'} ${formatBRL(tx.amount)}
               </span>
-              <button onclick="undoTx('${tx.id}')" aria-label="Estornar lançamento" title="Estornar" class="w-7 h-7 rounded-full text-ink-muted hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors">
+${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-label="Estornar lançamento" title="Estornar" class="w-7 h-7 rounded-full text-ink-muted hover:text-white hover:bg-white/[0.08] flex items-center justify-center transition-colors">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
-              </button>
+              </button>` : ''}
             </div>
           </div>
         `;
@@ -2067,7 +2391,12 @@
       const goal = state.goalTarget || 50000;
       document.getElementById('proj-goal-amount').textContent = formatBRL(goal);
 
-      const startTotal = state.assets.reduce((s, a) => s + a.balance, 0);
+      const valuation = getLedgerValuation();
+      const simulationAssets = state.assets.map(asset => ({
+        ...asset,
+        balance: getAssetDisplayedBalance(asset, valuation)
+      }));
+      const startTotal = simulationAssets.reduce((sum, asset) => sum + asset.balance, 0);
       const etaMonths = estimateMonthsToGoal(startTotal);
       const etaEl = document.getElementById('proj-goal-eta');
       if (startTotal >= goal) {
@@ -2087,7 +2416,7 @@
       const horizonMonths = state.horizonYears * 12;
       const maxM = Math.max(horizonMonths, 60);
 
-      let simAssets = state.assets.map(a => ({ ...a }));
+      let simAssets = simulationAssets.map(asset => ({ ...asset }));
       let investedLine = startTotal;
 
       const labels = ['Hoje'];
@@ -2100,7 +2429,7 @@
       const target = pickPrimaryTargetAsset(simAssets);
       const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
 
-      const effectiveMonthlyFlow = Math.max(0, trend.avgMonthlyNet + state.simMonthlyExtra);
+      const effectiveMonthlyFlow = Math.max(0, trend.medianMonthlyNet + state.simMonthlyExtra);
       const monthlyWithdrawFlow = 0;
 
       for (let m = 1; m <= maxM; m++) {
@@ -2345,26 +2674,19 @@
     function toggleTaxMode() {
       state.netMode = !state.netMode;
       renderAll();
-      saveToCloud(state.netMode ? 'Modo Líquido (IR)' : 'Modo Bruto');
+      saveToCloud(state.netMode ? 'Modo líquido estimado (IR + IOF)' : 'Modo bruto (antes de tributos)');
     }
 
     function updateCdiRate(val) {
       const n = parseFloat(val);
-      if (!isNaN(n) && n >= 0) {
+      if (Number.isFinite(n) && n >= 0 && n <= 50) {
         state.cdiAnnual = n;
         renderAll();
         saveToCloud('CDI atualizado');
+      } else {
+        showToast('Informe um CDI válido entre 0% e 50% ao ano.');
+        document.getElementById('settings-cdi-input').value = state.cdiAnnual;
       }
-    }
-
-    function advanceOneBusinessDay() {
-      const C = PatrimonioCalc;
-      const from = C.parseISO(state.lastAccrual) ? state.lastAccrual : C.addDaysISO(localISODate(), -1);
-      const next = C.nextBusinessDay(from);
-      const gain = C.accrueBusinessDays(state.assets, 1, state.cdiAnnual, state.netMode);
-      state.lastAccrual = next;
-      renderAll();
-      saveToCloud(`+1 dia útil aplicado (+${formatBRL(gain)})`);
     }
 
     function setHorizon(y) {
@@ -2373,17 +2695,30 @@
       renderProjection();
     }
 
-    function recordTx(asset, type, amount, dateStr, note = '') {
+    function recordTx(asset, type, amount, dateStr, note = '', ledgerEventId = null, extra = {}) {
       state.transactions.unshift({
-        id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5),
+        id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
         assetId: asset.id,
         institution: asset.institution,
         color: asset.color,
         type,
         amount: Number(amount.toFixed(2)),
         date: dateStr || localISODate(),
-        note: note.trim()
+        note: String(note || '').trim(),
+        ledgerEventId,
+        reversed: false,
+        excludeFromContribution: ['Saldo de abertura', 'Saldo inicial', 'Ajuste de saldo'].includes(String(note || '').trim()),
+        netAmount: Number.isFinite(Number(extra.netAmount)) ? Math.max(0, Number(extra.netAmount)) : null,
+        taxAmount: Number.isFinite(Number(extra.taxAmount)) ? Math.max(0, Number(extra.taxAmount)) : null
       });
+    }
+
+    function syncQuickMovementLabel() {
+      const input = document.getElementById('tx-amount');
+      if (!input) return;
+      input.placeholder = document.getElementById('tx-type').value === 'withdraw'
+        ? 'Valor bruto do resgate (R$)'
+        : 'Valor do aporte (R$)';
     }
 
     function handleQuickMovement(e) {
@@ -2394,23 +2729,15 @@
       const dateStr = document.getElementById('tx-date').value;
       const note = document.getElementById('tx-note').value;
 
-      const asset = state.assets.find(a => a.id === id);
-      if (!asset) {
-        showToast('Cadastre um ativo na aba Carteira');
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showToast('Informe um valor válido maior que zero.');
         return;
       }
-      if (isNaN(amount) || amount <= 0) return;
-
-      if (type === 'deposit') {
-        asset.balance = Number((asset.balance + amount).toFixed(2));
-        recordTx(asset, 'deposit', amount, dateStr, note);
-      } else {
-        asset.balance = Math.max(0, Number((asset.balance - amount).toFixed(2)));
-        recordTx(asset, 'withdraw', amount, dateStr, note);
-      }
+      if (!createLedgerMovement(id, type, amount, dateStr, note)) return;
 
       document.getElementById('tx-amount').value = '';
       document.getElementById('tx-note').value = '';
+      syncQuickMovementLabel();
       renderAll();
       saveToCloud('Lançamento salvo');
     }
@@ -2428,9 +2755,7 @@
       const today = localISODate();
       let added = 0;
       state.assets.forEach(a => {
-        if (a.monthlyPlan > 0) {
-          a.balance = Number((a.balance + a.monthlyPlan).toFixed(2));
-          recordTx(a, 'deposit', a.monthlyPlan, today, 'Plano mensal');
+        if (a.monthlyPlan > 0 && createLedgerMovement(a.id, 'deposit', a.monthlyPlan, today, 'Plano mensal')) {
           added += a.monthlyPlan;
         }
       });
@@ -2443,18 +2768,54 @@
     }
 
     function undoTx(txId) {
-      const idx = state.transactions.findIndex(t => t.id === txId);
-      if (idx === -1) return;
-      const tx = state.transactions[idx];
-      const asset = state.assets.find(a => a.id === tx.assetId);
-      if (asset) {
-        asset.balance = tx.type === 'deposit'
-          ? Math.max(0, Number((asset.balance - tx.amount).toFixed(2)))
-          : Number((asset.balance + tx.amount).toFixed(2));
+      const tx = state.transactions.find(item => item.id === txId);
+      if (!tx) return;
+      if (tx.reversed) {
+        showToast('Este lançamento já foi estornado.');
+        return;
       }
-      state.transactions.splice(idx, 1);
-      renderAll();
-      saveToCloud('Lançamento estornado');
+      if (!tx.ledgerEventId) {
+        showToast('Este lançamento é anterior ao novo histórico. Não é possível estorná-lo automaticamente.');
+        return;
+      }
+      const target = (state.ledgerEvents || []).find(ev => ev.id === tx.ledgerEventId);
+      if (!target) {
+        showToast('Evento original não encontrado no histórico financeiro.');
+        return;
+      }
+
+      const today = localISODate();
+      const reversal = {
+        id: 'rev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9),
+        assetId: target.assetId,
+        date: today,
+        type: 'reversal',
+        amountCents: 0,
+        reversesEventId: target.id,
+        source: 'manual'
+      };
+      try {
+        const C = PatrimonioCalc;
+        const cfg = getLedgerConfigs();
+        const candidate = C.appendEvent(state.ledgerEvents || [], reversal);
+        const nextEvents = state.autoAccrual === false
+          ? candidate
+          : C.accrueLedger(candidate, cfg, { untilISO: today, cdiAnnualPct: state.cdiAnnual });
+        const replay = C.replay(nextEvents, cfg, { asOf: today });
+        state.ledgerEvents = nextEvents;
+        state.assets = state.assets.map(asset => ({
+          ...asset,
+          balance: C.fromCents(replay.assets[asset.id]?.grossCents || 0)
+        }));
+        if (state.autoAccrual !== false) state.lastAccrual = C.addDaysISO(today, -1);
+        tx.reversed = true;
+        tx.reversalEventId = reversal.id;
+        renderAll();
+        saveToCloud('Lançamento estornado e histórico recalculado');
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || 'Não foi possível estornar este lançamento.');
+      }
     }
 
     function syncAssetRateLabels() {
@@ -2478,7 +2839,7 @@
       document.getElementById('am-edit-rate').value = '100';
       document.getElementById('am-edit-cap').value = '';
       document.getElementById('am-edit-excess').value = '100';
-      document.getElementById('am-edit-ir').value = '0.175';
+      document.getElementById('am-edit-ir').value = 'regressive';
 
       const defaultColor = '#10b981';
       document.getElementById('am-edit-color').value = defaultColor;
@@ -2512,7 +2873,7 @@
       document.getElementById('am-edit-rate').value = a.rateValue;
       document.getElementById('am-edit-cap').value = a.capAmount || '';
       document.getElementById('am-edit-excess').value = a.excessRateValue || 100;
-      document.getElementById('am-edit-ir').value = String(a.irRate ?? 0);
+      document.getElementById('am-edit-ir').value = getAssetTaxMode(a);
 
       const tone = toneOf(a);
       document.getElementById('am-edit-color').value = tone;
@@ -2537,7 +2898,7 @@
       });
       document.getElementById('am-move-group').classList.toggle('hidden', mode === 'edit');
       document.getElementById('am-edit-group').classList.toggle('hidden', mode !== 'edit');
-      document.getElementById('am-move-label').textContent = mode === 'deposit' ? 'Valor do Aporte (R$)' : 'Valor do Resgate (R$)';
+      document.getElementById('am-move-label').textContent = mode === 'deposit' ? 'Valor do Aporte (R$)' : 'Valor bruto do resgate (R$)';
     }
 
     function handleAssetModalSubmit(e) {
@@ -2549,33 +2910,34 @@
       if (mode === 'create') {
         const inst = document.getElementById('am-edit-inst').value.trim() || 'Banco';
         const name = document.getElementById('am-edit-name').value.trim() || 'Conta / Investimento';
-        const bal = parseFloat(document.getElementById('am-edit-bal').value);
+        const bal = Number(document.getElementById('am-edit-bal').value);
         const rateType = document.getElementById('am-edit-rate-type').value;
-        const rate = parseFloat(document.getElementById('am-edit-rate').value);
-        const cap = parseFloat(document.getElementById('am-edit-cap').value);
-        const exc = parseFloat(document.getElementById('am-edit-excess').value);
-        const ir = parseFloat(document.getElementById('am-edit-ir').value);
+        const rate = Number(document.getElementById('am-edit-rate').value);
+        const cap = Number(document.getElementById('am-edit-cap').value);
+        const exc = Number(document.getElementById('am-edit-excess').value);
+        const selectedTaxMode = document.getElementById('am-edit-ir').value;
+        const taxMode = ['exempt', 'regressive', 'net_reported'].includes(selectedTaxMode) ? selectedTaxMode : 'regressive';
         const color = document.getElementById('am-edit-color').value || inferColorByInstitution(inst);
-
-        const cleanBal = !isNaN(bal) && bal >= 0 ? Number(bal.toFixed(2)) : 0;
+        if (!Number.isFinite(bal) || bal < 0 || !Number.isFinite(rate) || rate < 0) {
+          showToast('Confira o saldo e a taxa informados.');
+          return;
+        }
+        const cleanBal = Number(bal.toFixed(2));
         const slug = inst.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ativo';
         const newAsset = {
-          id: `${slug}-${Date.now().toString(36)}`,
-          institution: inst,
-          name,
-          balance: cleanBal,
+          id: `${slug}-${Date.now().toString(36)}`, institution: inst, name, balance: 0,
           rateType: rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi',
-          rateValue: !isNaN(rate) && rate >= 0 ? rate : (rateType === 'cdi' ? 100 : 8),
-          capAmount: rateType !== 'fixed_annual' && !isNaN(cap) && cap > 0 ? cap : 0,
-          excessRateValue: !isNaN(exc) && exc >= 0 ? exc : 100,
-          irRate: !isNaN(ir) && ir >= 0 ? ir : 0,
-          monthlyPlan: 0,
-          color
+          rateValue: Math.min(1000, rate),
+          capAmount: rateType !== 'fixed_annual' && Number.isFinite(cap) && cap > 0 ? cap : 0,
+          excessRateValue: Number.isFinite(exc) && exc >= 0 ? exc : 100,
+          irRate: taxMode === 'exempt' ? 0 : 0.15, taxMode, monthlyPlan: 0, color
         };
-
         state.assets.push(newAsset);
         if (cleanBal > 0) {
-          recordTx(newAsset, 'deposit', cleanBal, today, 'Saldo inicial');
+          const opening = PatrimonioCalc.openingEvent(newAsset.id, PatrimonioCalc.toCents(cleanBal), today, taxMode);
+          state.ledgerEvents = PatrimonioCalc.appendEvent(state.ledgerEvents || [], opening);
+          newAsset.balance = cleanBal;
+          recordTx(newAsset, 'deposit', cleanBal, today, 'Saldo de abertura', opening.id);
         }
         closeModal('asset-modal');
         renderAll();
@@ -2587,49 +2949,58 @@
       if (!a) return;
 
       if (mode === 'deposit' || mode === 'withdraw') {
-        const val = parseFloat(document.getElementById('am-amount').value);
-        if (isNaN(val) || val <= 0) return;
-        if (mode === 'deposit') {
-          a.balance = Number((a.balance + val).toFixed(2));
-          recordTx(a, 'deposit', val, today, 'Aporte');
-        } else {
-          a.balance = Math.max(0, Number((a.balance - val).toFixed(2)));
-          recordTx(a, 'withdraw', val, today, 'Resgate');
+        const val = Number(document.getElementById('am-amount').value);
+        if (!Number.isFinite(val) || val <= 0) {
+          showToast('Informe um valor válido maior que zero.');
+          return;
         }
+        if (!createLedgerMovement(id, mode, val, today, mode === 'deposit' ? 'Aporte' : 'Resgate')) return;
       } else {
         const inst = document.getElementById('am-edit-inst').value.trim();
         const name = document.getElementById('am-edit-name').value.trim();
-        const bal = parseFloat(document.getElementById('am-edit-bal').value);
+        const targetBalance = Number(document.getElementById('am-edit-bal').value);
         const rateType = document.getElementById('am-edit-rate-type').value;
-        const rate = parseFloat(document.getElementById('am-edit-rate').value);
-        const cap = parseFloat(document.getElementById('am-edit-cap').value);
-        const exc = parseFloat(document.getElementById('am-edit-excess').value);
+        const rate = Number(document.getElementById('am-edit-rate').value);
+        const cap = Number(document.getElementById('am-edit-cap').value);
+        const exc = Number(document.getElementById('am-edit-excess').value);
+        const selectedTaxMode = document.getElementById('am-edit-ir').value;
+        const taxMode = ['exempt', 'regressive', 'net_reported'].includes(selectedTaxMode) ? selectedTaxMode : 'regressive';
         const color = document.getElementById('am-edit-color').value;
-
+        if (!Number.isFinite(targetBalance) || targetBalance < 0 || !Number.isFinite(rate) || rate < 0) {
+          showToast('Confira o saldo e a taxa informados.');
+          return;
+        }
+        const previousBalance = Number(a.balance || 0);
         if (inst) a.institution = inst;
         if (name) a.name = name;
         if (color) a.color = color;
-        if (!isNaN(bal) && bal >= 0) a.balance = Number(bal.toFixed(2));
         a.rateType = rateType === 'fixed_annual' ? 'fixed_annual' : 'cdi';
-        if (!isNaN(rate) && rate >= 0) a.rateValue = rate;
-        a.capAmount = a.rateType !== 'fixed_annual' && !isNaN(cap) && cap > 0 ? cap : 0;
-        a.excessRateValue = !isNaN(exc) && exc >= 0 ? exc : 100;
-        a.irRate = parseFloat(document.getElementById('am-edit-ir').value);
+        a.rateValue = Math.min(1000, rate);
+        a.capAmount = a.rateType !== 'fixed_annual' && Number.isFinite(cap) && cap > 0 ? cap : 0;
+        a.excessRateValue = Number.isFinite(exc) && exc >= 0 ? exc : 100;
+        a.taxMode = taxMode;
+        a.irRate = taxMode === 'exempt' ? 0 : 0.15;
+        const delta = Number((targetBalance - previousBalance).toFixed(2));
+        if (delta > 0 && !createLedgerMovement(id, 'deposit', delta, today, 'Ajuste de saldo')) return;
+        if (delta < 0 && !createLedgerMovement(id, 'withdraw', Math.abs(delta), today, 'Ajuste de saldo')) return;
       }
 
       closeModal('asset-modal');
       renderAll();
-      saveToCloud('Atualizado');
+      saveToCloud(mode === 'edit' ? 'Ativo atualizado' : 'Movimentação salva');
     }
 
     function deleteCurrentAsset() {
       const id = document.getElementById('am-id').value;
       if (!id) return;
-      state.assets = state.assets.filter(a => a.id !== id);
+      const asset = state.assets.find(item => item.id === id);
+      if (!asset) return;
+      if (asset.balance > 0 && !createLedgerMovement(id, 'withdraw', asset.balance, localISODate(), 'Encerramento do ativo')) return;
+      state.assets = state.assets.filter(item => item.id !== id);
       if (historyFilter === id) historyFilter = 'all';
       closeModal('asset-modal');
       renderAll();
-      saveToCloud('Ativo removido');
+      saveToCloud('Ativo encerrado e removido da carteira');
     }
 
     function openSettingsModal() { openModal('settings-modal'); }
@@ -2654,7 +3025,7 @@
     }
     function handleNameSubmit(e) {
       e.preventDefault();
-      const name = document.getElementById('wallet-name-input').value.trim();
+      const name = document.getElementById('wallet-name-input').value.trim().slice(0, 28);
       if (name) {
         state.walletName = name;
         closeModal('name-modal');
@@ -2664,11 +3035,19 @@
     }
 
     function resetWalletToZero() {
-      state.assets.forEach(a => { a.balance = 0; });
+      const today = localISODate();
+      const baseDate = PatrimonioCalc.addDaysISO(today, -1);
+      state.assets.forEach(asset => { asset.balance = 0; });
       state.transactions = [];
+      state.ledgerEvents = [];
+      state.ledgerVersion = 2;
+      state.ledgerBaseDate = baseDate;
+      state.ledgerMigratedAt = Date.now();
+      state.ledgerMigrationNote = 'Livro reiniciado pelo usuário. Os lançamentos anteriores foram removidos por solicitação.';
+      state.lastAccrual = baseDate;
       closeModal('settings-modal');
       renderAll();
-      saveToCloud('Saldos zerados');
+      saveToCloud('Carteira zerada e histórico reiniciado');
     }
 
     function exportJSON() {
@@ -2687,16 +3066,22 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
+        const previousState = state;
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (parsed && Array.isArray(parsed.assets)) {
-            state = mergeStateWithDefaults(parsed);
-            closeModal('settings-modal');
-            renderAll();
-            saveToCloud('Backup importado');
-          }
-        } catch {
-          showToast('Arquivo inválido');
+          if (!parsed || !Array.isArray(parsed.assets)) throw new Error('Estrutura de backup inválida.');
+          state = mergeStateWithDefaults(parsed);
+          const migrated = initializeLedgerForLegacyState();
+          rebuildLedgerThroughToday();
+          closeModal('settings-modal');
+          renderAll();
+          saveToCloud(migrated ? 'Backup importado e migrado para o novo histórico' : 'Backup importado');
+        } catch (err) {
+          state = previousState;
+          console.error(err);
+          showToast(err.message || 'Arquivo inválido. A carteira atual foi preservada.');
+        } finally {
+          e.target.value = '';
         }
       };
       reader.readAsText(file);

@@ -10,6 +10,13 @@ function test(name, fn) {
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b} (eps ${eps})`);
 
 // ---------- Datas e feriados ----------
+test('Data de migração usa o snapshot mais recente e limita datas futuras', () => {
+  assert.equal(C.legacyMigrationCutoffDate('2026-12-01', '2026-12-15', '2026-12-18'), '2026-12-15');
+  assert.equal(C.legacyMigrationCutoffDate('2026-12-20', '2026-12-15', '2026-12-18'), '2026-12-18');
+  assert.equal(C.legacyMigrationCutoffDate(null, null, '2026-12-18'), '2026-12-17');
+  assert.throws(() => C.legacyMigrationCutoffDate(null, null, '2026-02-30'), /Data atual inválida/);
+});
+
 test('Páscoa 2026 = 5/abr e 2027 = 28/mar', () => {
   assert.equal(C.easterSunday(2026), '2026-04-05');
   assert.equal(C.easterSunday(2027), '2027-03-28');
@@ -54,10 +61,11 @@ test('100% do CDI bruto', () => {
   near(r.dailyGain, 1000 * (Math.pow(1.1465, 1 / 252) - 1));
 });
 
-test('Líquido aplica (1 - IR)', () => {
-  const g = C.assetDailyGainAndRates({ balance: 1000, rateType: 'cdi', rateValue: 100, irRate: 0.2 }, 14.65, false).dailyGain;
-  const n = C.assetDailyGainAndRates({ balance: 1000, rateType: 'cdi', rateValue: 100, irRate: 0.2 }, 14.65, true).dailyGain;
-  near(n, g * 0.8);
+test('Rendimento diário permanece bruto; IR não é descontado diariamente', () => {
+  const asset = { balance: 1000, rateType: 'cdi', rateValue: 100, irRate: 0.2 };
+  const gross = C.assetDailyGainAndRates(asset, 14.65).dailyGain;
+  const legacyNetFlag = C.assetDailyGainAndRates(asset, 14.65, true).dailyGain;
+  near(legacyNetFlag, gross);
 });
 
 test('Teto: até o teto a 121%, excedente a 100%', () => {
@@ -110,6 +118,29 @@ test('3 meses de aportes → média mensal', () => {
   near(t.avgMonthlyDeposit, 1000);
   assert.equal(t.monthsCovered, 3);
   assert.equal(t.source, 'history');
+});
+
+test('Mediana de aportes evita projeção inflada por resgate e reaporte pontual', () => {
+  const txs = [
+    D('2026-06-10', 100000),
+    D('2026-06-11', 450000, 'withdraw'),
+    D('2026-07-10', 500000)
+  ];
+  const t = C.contributionTrend(txs, 0, '2026-12-15');
+  assert.equal(t.monthsCovered, 6);
+  assert.ok(t.avgMonthlyNet > 0);
+  assert.equal(t.medianMonthlyNet, 0);
+});
+
+test('Aportes e ajustes marcados como contábeis ficam fora da projeção V1', () => {
+  const txs = [
+    { type: 'deposit', amount: 90000, date: '2026-07-02', excludeFromContribution: true },
+    { type: 'deposit', amount: 10000, date: '2026-08-05' }
+  ];
+  const result = C.contributionTrend(txs, 0, '2026-08-31');
+  assert.equal(result.totalDeposits, 10000);
+  assert.equal(result.monthsCovered, 1);
+  assert.equal(result.source, 'short');
 });
 
 test('Janela de 6 meses ignora aporte antigo', () => {
@@ -301,6 +332,7 @@ test('v2: aporte líquido — resgate grande seguido de reaporte não infla a m�
   const t = C.monthlyNetContribution(ev, '2026-12-15');
   assert.equal(t.monthlyNetCents, 0);
   assert.ok(t.meanCents > 0 && t.medianCents === 0);
+  assert.equal(t.monthlyNetCents, 0);
 });
 
 test('v2: aporte líquido — rotina estável vira a própria média', () => {
@@ -319,6 +351,7 @@ test('v2: aporte líquido — histórico curto e sem aportes', () => {
   assert.equal(C.monthlyNetContribution([mes(2026, 12, 'deposit', 800000)], '2026-12-15').source, 'short');
   assert.equal(C.monthlyNetContribution([mes(2026, 12, 'deposit', 800000)], '2026-12-15').monthlyNetCents, 0);
   assert.equal(C.monthlyNetContribution([], '2026-12-15').source, 'none');
+  assert.equal(C.monthlyNetContribution([], '2026-12-15').medianCents, 0);
 });
 
 test('v2: prazo da meta — só rendimento', () => {
@@ -344,6 +377,85 @@ test('v2: lote de abertura não inventa ganho', () => {
   const lot = C.replay([ev], {}).assets.x.lots[0];
   assert.equal(lot.principalCents, lot.grossCents);
   assert.equal(C.valuation(C.replay([ev], {}), {}, '2026-12-20').taxCents, 0);
+});
+
+
+test('v2: ordem dos movimentos no mesmo dia respeita createdAt', () => {
+  const cfg = { x: { taxMode: 'exempt' } };
+  const ev = [
+    dep('opening', 'x', '2026-12-01', 1000),
+    { id: 'w-before', assetId: 'x', date: '2026-12-02', type: 'withdraw', amountCents: 1200, createdAt: 1000 },
+    { id: 'd-after', assetId: 'x', date: '2026-12-02', type: 'deposit', amountCents: 500, createdAt: 2000 }
+  ];
+  assert.throws(() => C.replay(ev, cfg), /maior que o saldo/);
+});
+
+test('V2: saldo de abertura e ajustes contábeis não contam como aportes recorrentes', () => {
+  const events = [
+    { ...dep('opening', 'x', '2026-06-01', 500000), kind: 'opening', source: 'migration' },
+    { ...dep('adjust', 'x', '2026-07-02', 25000), excludeFromContribution: true },
+    dep('real-deposit', 'x', '2026-08-05', 10000),
+    wdr('real-withdraw', 'x', '2026-08-20', 2000)
+  ];
+  const trend = C.monthlyNetContribution(events, '2026-08-31', { windowMonths: 3, minMonths: 2 });
+  assert.equal(trend.monthsCovered, 1);
+  assert.equal(trend.source, 'short');
+  assert.equal(trend.monthlyNetCents, 0);
+});
+
+test('v2: estorno imutável remove o evento original e recalcula o livro', () => {
+  const base = [
+    dep('base', 'x', '2026-01-02', 100000),
+    yld('yield-manual', 'x', '2026-01-05', 10000),
+    dep('aporte-extra', 'x', '2026-01-06', 50000),
+    { id: 'reversal-1', assetId: 'x', date: '2026-01-10', type: 'reversal', amountCents: 0, reversesEventId: 'aporte-extra' }
+  ];
+  const state = C.replay(base, {});
+  assert.equal(state.assets.x.grossCents, 110000);
+  assert.equal(base.length, 4);
+  assert.throws(() => C.replay([...base, { ...base[3], id: 'reversal-2' }], {}), /já foi estornado/);
+});
+
+test('v2: aporte retroativo recompõe juros e preserva taxa histórica por dia', () => {
+  const cfg = { x: { rateType: 'cdi', rateValue: 100, taxMode: 'regressive' } };
+  const initial = [dep('open', 'x', '2026-12-01', 10000000)];
+  const first = C.accrueLedger(initial, cfg, { untilISO: '2026-12-08', cdiAnnualPct: 10 });
+  const withBackdatedDeposit = [...first, dep('backdated', 'x', '2026-12-03', 5000000)];
+  const rebuilt = C.accrueLedger(withBackdatedDeposit, cfg, { untilISO: '2026-12-08', cdiAnnualPct: 15 });
+  const generated = rebuilt.filter(e => e.type === 'yield' && e.source === 'accrual');
+  assert.ok(generated.length > 0);
+  assert.ok(generated.filter(e => e.date <= '2026-12-07').every(e => e.rate.cdiAnnualPct === 10));
+  const beforeDeposit = generated.filter(e => e.date < '2026-12-03');
+  assert.equal(beforeDeposit.length, 1);
+  const dayAfterDeposit = generated.find(e => e.date === '2026-12-04');
+  assert.ok(dayAfterDeposit.amountCents > 0);
+});
+
+test('v2: tratamento tributário fica vinculado ao lote de origem', () => {
+  const ev = [
+    { ...dep('exempt-lot', 'x', '2026-01-02', 100000), taxMode: 'exempt' },
+    yld('gain', 'x', '2026-05-02', 10000),
+    wdr('redeem', 'x', '2026-06-02', 110000)
+  ];
+  const result = C.replay(ev, { x: { taxMode: 'regressive' } }).assets.x.redemptions[0];
+  assert.equal(result.taxCents, 0);
+});
+
+test('v2: estorno não pode apontar para rendimento automático nem anteceder o evento', () => {
+  const events = [
+    dep('opening', 'x', '2026-01-02', 100000),
+    { id: 'yield-auto', assetId: 'x', date: '2026-01-05', type: 'yield', amountCents: 100, source: 'accrual' },
+    { id: 'bad-reversal', assetId: 'x', date: '2026-01-04', type: 'reversal', amountCents: 0, reversesEventId: 'yield-auto' }
+  ];
+  assert.throws(() => C.replay(events, {}), /incompatível/);
+});
+
+test('v2: movimento que referencia evento de outro ativo não pode estornar', () => {
+  const ev = [
+    dep('a', 'x', '2026-01-02', 1000),
+    { id: 'bad-reversal', assetId: 'y', date: '2026-01-03', type: 'reversal', amountCents: 0, reversesEventId: 'a' }
+  ];
+  assert.throws(() => C.replay(ev, {}), /inexistente, incompatível ou posterior à sua data/);
 });
 
 console.log(`\n${passed} testes passaram.`);
