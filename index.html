@@ -1066,11 +1066,8 @@
             <div class="flex flex-col gap-1.5">
               <label for="am-edit-ir" class="eyebrow">Alíquota de IR</label>
               <select id="am-edit-ir" class="field px-3 py-2.5 rounded-xl text-[13px]">
-                <option value="0.225">22,5% (Até 180 dias)</option>
-                <option value="0.20">20,0% (181 a 360 dias)</option>
-                <option value="0.175">17,5% (361 a 720 dias)</option>
-                <option value="0.15">15,0% (Acima de 720 dias)</option>
-                <option value="0">0,0% (Isento)</option>
+                <option value="regressive">Tributação regressiva (IOF + IR)</option>
+                <option value="exempt">Isento de IR/IOF</option>
               </select>
             </div>
           </div>
@@ -1488,9 +1485,12 @@
             institution: String(t.institution || '').slice(0, 40),
             color: SAFE_COLOR.test(String(t.color || '')) ? t.color : '#34d399',
             type: t.type === 'withdraw' ? 'withdraw' : 'deposit',
-            amount: finiteOr(t.amount, 0),
+            amount: Math.max(0, finiteOr(t.amount, 0)),
             date: /^\d{4}-\d{2}-\d{2}$/.test(String(t.date || '')) ? t.date : localISODate(),
-            note: String(t.note || '').slice(0, 200)
+            note: String(t.note || '').slice(0, 200),
+            ledgerEventId: typeof t.ledgerEventId === 'string' ? t.ledgerEventId : null,
+            reversed: t.reversed === true,
+            reversalEventId: typeof t.reversalEventId === 'string' ? t.reversalEventId : null
           }))
         : [];
 
@@ -2761,7 +2761,7 @@
       document.getElementById('am-edit-rate').value = '100';
       document.getElementById('am-edit-cap').value = '';
       document.getElementById('am-edit-excess').value = '100';
-      document.getElementById('am-edit-ir').value = '0.175';
+      document.getElementById('am-edit-ir').value = 'regressive';
 
       const defaultColor = '#10b981';
       document.getElementById('am-edit-color').value = defaultColor;
@@ -2795,7 +2795,7 @@
       document.getElementById('am-edit-rate').value = a.rateValue;
       document.getElementById('am-edit-cap').value = a.capAmount || '';
       document.getElementById('am-edit-excess').value = a.excessRateValue || 100;
-      document.getElementById('am-edit-ir').value = String(a.irRate ?? 0);
+      document.getElementById('am-edit-ir').value = getAssetTaxMode(a);
 
       const tone = toneOf(a);
       document.getElementById('am-edit-color').value = tone;
