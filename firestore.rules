@@ -16,7 +16,7 @@ service cloud.firestore {
         && data.transactions.size() <= 10000
         && (data.updatedAt is int || data.updatedAt is float)
         && data.updatedAt >= 0
-        && (!('cdiAnnual' in data) || ((data.cdiAnnual is int || data.cdiAnnual is float) && data.cdiAnnual >= 0))
+        && (!('cdiAnnual' in data) || ((data.cdiAnnual is int || data.cdiAnnual is float) && data.cdiAnnual >= 0 && data.cdiAnnual <= 50))
         && (!('revision' in data) || (data.revision is int && data.revision >= 0))
         && (!('ledgerVersion' in data) || (data.ledgerVersion is int && data.ledgerVersion >= 1))
         && (!('ledgerEvents' in data) || (data.ledgerEvents is list && data.ledgerEvents.size() <= 5000));
