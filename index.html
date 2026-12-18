@@ -606,9 +606,7 @@
                 <span id="goal-rem-label" class="sensitive-val tabular-nums">Faltam R$ 50.000,00</span>
                 <span id="goal-days-label" class="text-emerald-300/90 tabular-nums"></span>
               </div>
-              <button type="button" onclick="advanceOneBusinessDay()" class="px-2.5 py-1 -mr-2.5 rounded-full text-emerald-300 hover:bg-emerald-400/10 font-medium transition-colors">
-                +1 dia útil
-              </button>
+              <span class="text-[10px] text-ink-muted">Rendimentos atualizados em dias úteis</span>
             </div>
           </div>
         </div>
@@ -946,21 +944,18 @@
 
           <div class="p-3.5 flex items-center justify-between gap-3">
             <div class="flex flex-col gap-0.5">
-              <div class="text-[13px] font-medium text-white">Descontar Imposto de Renda</div>
-              <div class="text-[11px] text-ink-muted">Exibir rendimento líquido de IR</div>
+              <div class="text-[13px] font-medium text-white">Exibir valor líquido estimado</div>
+              <div class="text-[11px] text-ink-muted">Estima IR e IOF sobre os ganhos tributáveis</div>
             </div>
             <button id="settings-tax-btn" type="button" onclick="toggleTaxMode()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors">
               Líquido
             </button>
           </div>
 
-          <button type="button" onclick="advanceOneBusinessDay(); closeModal('settings-modal');" class="w-full p-3.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors">
-            <div class="flex flex-col gap-0.5">
-              <div class="text-[13px] font-medium text-white">Avançar 1 dia útil</div>
-              <div class="text-[11px] text-ink-muted">Aplicar juros compostos diários nos saldos</div>
-            </div>
-            <span class="text-xs font-semibold text-emerald-300 tabular-nums">+1 d.u.</span>
-          </button>
+          <div class="p-3.5 flex flex-col gap-0.5">
+            <div class="text-[13px] font-medium text-white">Atualização automática</div>
+            <div class="text-[11px] text-ink-muted">Rendimentos são apropriados em dias úteis usando a taxa CDI configurada. Não é necessário avançar datas manualmente.</div>
+          </div>
         </div>
       </div>
 
@@ -2676,40 +2671,13 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
 
     function updateCdiRate(val) {
       const n = parseFloat(val);
-      if (Number.isFinite(n) && n >= 0 && n <= 1000) {
+      if (Number.isFinite(n) && n >= 0 && n <= 50) {
         state.cdiAnnual = n;
         renderAll();
         saveToCloud('CDI atualizado');
       } else {
-        showToast('Informe um CDI válido entre 0% e 1.000% ao ano.');
+        showToast('Informe um CDI válido entre 0% e 50% ao ano.');
         document.getElementById('settings-cdi-input').value = state.cdiAnnual;
-      }
-    }
-
-    function advanceOneBusinessDay() {
-      const C = PatrimonioCalc;
-      const today = localISODate();
-      const from = C.parseISO(state.lastAccrual) ? state.lastAccrual : C.addDaysISO(today, -1);
-      const next = C.nextBusinessDay(from);
-      if (!next || next >= today) {
-        showToast('O rendimento de um dia útil só pode ser lançado após o encerramento desse dia.');
-        return;
-      }
-      try {
-        const before = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
-        const untilISO = C.addDaysISO(next, 1);
-        const cfg = getLedgerConfigs();
-        const events = C.accrueLedger(state.ledgerEvents || [], cfg, { untilISO, cdiAnnualPct: state.cdiAnnual });
-        const replay = C.replay(events, cfg, { asOf: untilISO });
-        state.ledgerEvents = events;
-        state.assets = state.assets.map(asset => ({ ...asset, balance: C.fromCents(replay.assets[asset.id]?.grossCents || 0) }));
-        state.lastAccrual = next;
-        const after = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
-        renderAll();
-        saveToCloud(`Rendimento bruto lançado: +${formatBRL(Math.max(0, after - before))}`);
-      } catch (err) {
-        console.error(err);
-        showToast(err.message || 'Não foi possível avançar o rendimento.');
       }
     }
 
