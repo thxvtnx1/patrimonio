@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="logo.png" />
   <link rel="icon" type="image/png" href="logo.png" />
 
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Ygtl691JxDM1sjfFEIbUf_aZ2XBrJUaq3sxSsymNbWjMhhBcXhlD3aTPYeTsiNEwZqWVQm3Oj6QVwz5hyg2giA0l0tpIBVCdvOpqWA3pQ0jCQky2HSSYX-3iKTZe8GyOAC5g4pJHoP3FFfoT2eflkwLzpit76pfmfX1ACecwhzbZt-GAc-g_Whj2aQYNMmztbKk4BtMegZPd3pKTRwzgzfvz-SrRA8b46sMK8aUHfRzqpDPXls7CvQZUV109cedSmHIzUhOTaIo_djXCuojfxHj2AvfpJzurrHKt4FAFooKCyQD-7oU5pfEE1Nix50UV" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCalptWXlaV0ZtWXpoaVpUaGpNV1V3TURBd05qWXlaV0ZqWlRSbU1XVTFOVEF4WW1Nd05XSmpPVE15TUdSbVltUVNDeElIRU1LejB1cjJGaGdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1911,15 +1911,11 @@
 
     function computeHistoricalContributionTrend() {
       const planSum = state.assets.reduce((s, a) => s + (a.monthlyPlan || 0), 0);
-      const hasLedgerHistory = state.transactions.some(t => t && t.ledgerEventId);
-      const baseDate = state.ledgerBaseDate || '';
-      const projectionTransactions = state.transactions.filter(t => {
-        if (!t || t.reversed === true || t.excludeFromContribution === true) return false;
-        // Se já existem lançamentos do livro v2, evita recontar abertura/ajuste legado
-        // que já virou saldo inicial; em carteiras migradas sem eventos v2, usa o histórico inteiro.
-        if (hasLedgerHistory && !t.ledgerEventId && baseDate && t.date <= baseDate) return false;
-        return true;
-      });
+      // Movimentações legadas continuam no extrato, mas não entram nas projeções:
+      // seus valores já foram consolidados no saldo inicial durante a migração.
+      const projectionTransactions = state.transactions.filter(t =>
+        t && t.ledgerEventId && t.excludeFromContribution !== true
+      );
       const t = PatrimonioCalc.contributionTrend(projectionTransactions, planSum, localISODate());
 
       let sourceLabel;
@@ -2624,16 +2620,12 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
 
     function exportTemplateJSON() {
       const tpl = JSON.parse(JSON.stringify(state));
-      const yesterday = PatrimonioCalc.addDaysISO(localISODate(), -1);
       tpl.walletName = ('Modelo ' + (state.walletName || 'Carteira')).slice(0, 28);
       tpl.transactions = [];
-      tpl.ledgerEvents = [];
-      tpl.ledgerBaseDate = yesterday;
-      tpl.revision = 0;
       tpl.assets.forEach(a => { a.balance = 0; });
-      tpl.lastAccrual = yesterday;
+      tpl.lastAccrual = PatrimonioCalc.addDaysISO(localISODate(), -1);
       downloadJSON(tpl, 'patrimonio_modelo.json');
-      showToast('Modelo exportado (sem saldos e sem histórico)');
+      showToast('Modelo exportado (sem saldos)');
     }
 
     function setActiveTab(tab) {
