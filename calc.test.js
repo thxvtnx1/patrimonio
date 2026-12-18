@@ -434,6 +434,15 @@ test('v2: tratamento tributário fica vinculado ao lote de origem', () => {
   assert.equal(result.taxCents, 0);
 });
 
+test('v2: estorno não pode apontar para rendimento automático nem anteceder o evento', () => {
+  const events = [
+    dep('opening', 'x', '2026-01-02', 100000),
+    { id: 'yield-auto', assetId: 'x', date: '2026-01-05', type: 'yield', amountCents: 100, source: 'accrual' },
+    { id: 'bad-reversal', assetId: 'x', date: '2026-01-04', type: 'reversal', amountCents: 0, reversesEventId: 'yield-auto' }
+  ];
+  assert.throws(() => C.replay(events, {}), /incompatível/);
+});
+
 test('v2: movimento que referencia evento de outro ativo não pode estornar', () => {
   const ev = [
     dep('a', 'x', '2026-01-02', 1000),
