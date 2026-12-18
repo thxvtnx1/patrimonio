@@ -33,6 +33,16 @@
     return toISO(dt);
   }
 
+  // Usa a data mais recente conhecida para não render juros sobre dinheiro
+  // que pode ter entrado depois do último processamento legado. Datas futuras
+  // são limitadas ao dia atual para nunca ocultar o saldo no replay.
+  function legacyMigrationCutoffDate(lastAccrualISO, updatedAtISO, todayISO) {
+    if (!parseISO(todayISO)) throw new Error('Data atual inválida para migração');
+    const candidates = [lastAccrualISO, updatedAtISO].filter(parseISO).sort();
+    const latest = candidates.length ? candidates[candidates.length - 1] : addDaysISO(todayISO, -1);
+    return latest > todayISO ? todayISO : latest;
+  }
+
   // ---------- Feriados nacionais (calendário ANBIMA) ----------
   function easterSunday(year) {
     const a = year % 19;
@@ -631,7 +641,7 @@
   }
 
   return {
-    parseISO, addDaysISO, easterSunday, holidaysOf, isBusinessDay,
+    parseISO, addDaysISO, legacyMigrationCutoffDate, easterSunday, holidaysOf, isBusinessDay,
     pendingBusinessDays, nextBusinessDay, normalizeRateType,
     assetDailyGainAndRates, accrueBusinessDays,
     contributionTrend, round2,
