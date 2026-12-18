@@ -125,6 +125,17 @@ test('Mediana de aportes evita projeção inflada por resgate e reaporte pontual
   assert.equal(t.medianMonthlyNet, 0);
 });
 
+test('Aportes e ajustes marcados como contábeis ficam fora da projeção V1', () => {
+  const txs = [
+    { type: 'deposit', amount: 90000, date: '2026-07-02', excludeFromContribution: true },
+    { type: 'deposit', amount: 10000, date: '2026-08-05' }
+  ];
+  const result = C.contributionTrend(txs, 0, '2026-08-31');
+  assert.equal(result.totalDeposits, 10000);
+  assert.equal(result.monthsCovered, 1);
+  assert.equal(result.source, 'short');
+});
+
 test('Janela de 6 meses ignora aporte antigo', () => {
   const t = C.contributionTrend([D('2026-01-10', 6000), D('2026-12-05', 500)], 0, '2026-12-15');
   assert.equal(t.monthsCovered, 6);
