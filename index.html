@@ -792,7 +792,7 @@
         </div>
 
         <div class="rounded-[28px] glass-panel p-5 sm:p-6 flex flex-col gap-5">
-          <p class="text-[11px] text-amber-200/80">Cenário indicativo calculado sobre o saldo bruto. Impostos e IOF futuros não são descontados da projeção.</p>
+          <p class="text-[11px] text-amber-200/80">Cenário indicativo iniciado pelo saldo bruto/líquido selecionado. Rendimentos futuros não descontam IR/IOF.</p>
           <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="flex flex-col gap-0.5">
               <span id="proj-years-label" class="eyebrow">Em 5 anos</span>
@@ -2163,7 +2163,9 @@
       const monthlyFlow = Math.max(0, trend.medianMonthlyNet + state.simMonthlyExtra);
       const extraFixedFlow = state.simFgtsMonthly || 0;
 
-      let simAssets = state.assets.map(a => ({ ...a }));
+      const grossStart = state.assets.reduce((sum, asset) => sum + Number(asset.balance || 0), 0);
+      const scale = grossStart > 0 ? startBalance / grossStart : 1;
+      let simAssets = state.assets.map(a => ({ ...a, balance: a.balance * scale }));
       const target = pickPrimaryTargetAsset(simAssets);
       const fixedTarget = simAssets.find(a => a.rateType === 'fixed_annual') || target;
 
@@ -2386,7 +2388,12 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
       const goal = state.goalTarget || 50000;
       document.getElementById('proj-goal-amount').textContent = formatBRL(goal);
 
-      const startTotal = state.assets.reduce((s, a) => s + a.balance, 0);
+      const valuation = getLedgerValuation();
+      const simulationAssets = state.assets.map(asset => ({
+        ...asset,
+        balance: getAssetDisplayedBalance(asset, valuation)
+      }));
+      const startTotal = simulationAssets.reduce((sum, asset) => sum + asset.balance, 0);
       const etaMonths = estimateMonthsToGoal(startTotal);
       const etaEl = document.getElementById('proj-goal-eta');
       if (startTotal >= goal) {
@@ -2406,7 +2413,7 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
       const horizonMonths = state.horizonYears * 12;
       const maxM = Math.max(horizonMonths, 60);
 
-      let simAssets = state.assets.map(a => ({ ...a }));
+      let simAssets = simulationAssets.map(asset => ({ ...asset }));
       let investedLine = startTotal;
 
       const labels = ['Hoje'];
@@ -2664,15 +2671,18 @@ ${tx.ledgerEventId && !tx.reversed ? `<button onclick="undoTx('${tx.id}')" aria-
     function toggleTaxMode() {
       state.netMode = !state.netMode;
       renderAll();
-      saveToCloud(state.netMode ? 'Modo Líquido (IR)' : 'Modo Bruto');
+      saveToCloud(state.netMode ? 'Modo líquido estimado (IR + IOF)' : 'Modo bruto (antes de tributos)');
     }
 
     function updateCdiRate(val) {
       const n = parseFloat(val);
-      if (!isNaN(n) && n >= 0) {
+      if (Number.isFinite(n) && n >= 0 && n <= 1000) {
         state.cdiAnnual = n;
         renderAll();
         saveToCloud('CDI atualizado');
+      } else {
+        showToast('Informe um CDI válido entre 0% e 1.000% ao ano.');
+        document.getElementById('settings-cdi-input').value = state.cdiAnnual;
       }
     }
 
