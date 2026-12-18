@@ -108,30 +108,32 @@
     return (rateType === 'fixed_annual' || rateType === 'fixed') ? 'fixed_annual' : 'cdi';
   }
 
-  function assetDailyGainAndRates(asset, cdiAnnual, netMode) {
-    const bal = asset.balance || 0;
-    const netFactor = netMode ? (1 - (asset.irRate || 0)) : 1;
+  // Retorna sempre rendimento BRUTO. IR/IOF não são descontos diários:
+  // são estimados por lote na valuation e calculados sobre o ganho no resgate.
+  function assetDailyGainAndRates(asset, cdiAnnual) {
+    const bal = Math.max(0, Number(asset.balance) || 0);
+    const rateValue = Math.max(0, Number(asset.rateValue) || 0);
+    const cdi = Math.max(0, Number(cdiAnnual) || 0);
     const rType = normalizeRateType(asset.rateType);
 
     if (rType === 'fixed_annual') {
-      const grossDaily = Math.pow(1 + ((asset.rateValue || 0) / 100), 1 / 252) - 1;
-      const daily = grossDaily * netFactor;
+      const grossDaily = Math.pow(1 + (rateValue / 100), 1 / 252) - 1;
       return {
-        dailyGain: bal * daily,
-        effectiveDailyRate: daily,
-        monthlyRate: Math.pow(1 + daily, 21) - 1,
-        annualRate: Math.pow(1 + daily, 252) - 1
+        dailyGain: bal * grossDaily,
+        effectiveDailyRate: grossDaily,
+        monthlyRate: Math.pow(1 + grossDaily, 21) - 1,
+        annualRate: Math.pow(1 + grossDaily, 252) - 1
       };
     }
 
-    const cdiDaily = Math.pow(1 + (cdiAnnual / 100), 1 / 252) - 1;
-    const primaryDaily = cdiDaily * ((asset.rateValue || 0) / 100) * netFactor;
-    const excessRatePct = asset.excessRateValue > 0 ? asset.excessRateValue : 100;
-    const excessDaily = cdiDaily * (excessRatePct / 100) * netFactor;
+    const cdiDaily = Math.pow(1 + (cdi / 100), 1 / 252) - 1;
+    const primaryDaily = cdiDaily * (rateValue / 100);
+    const excessRatePct = Number(asset.excessRateValue) > 0 ? Number(asset.excessRateValue) : 100;
+    const excessDaily = cdiDaily * (excessRatePct / 100);
 
     let dailyGain;
-    if (asset.capAmount && asset.capAmount > 0 && bal > asset.capAmount) {
-      dailyGain = (asset.capAmount * primaryDaily) + ((bal - asset.capAmount) * excessDaily);
+    if (Number(asset.capAmount) > 0 && bal > Number(asset.capAmount)) {
+      dailyGain = (Number(asset.capAmount) * primaryDaily) + ((bal - Number(asset.capAmount)) * excessDaily);
     } else {
       dailyGain = bal * primaryDaily;
     }
@@ -251,11 +253,13 @@
   }
 
   function taxOnGain(gainCents, days, taxMode) {
-    if (taxMode === 'exempt' || taxMode === 'net_reported' || gainCents <= 0) {
+    if (!Number.isSafeInteger(gainCents) || gainCents <= 0 || taxMode === 'exempt' || taxMode === 'net_reported') {
       return { iofCents: 0, irCents: 0, taxCents: 0 };
     }
-    const iofCents = Math.floor(gainCents * iofPct(days) / 100);
-    const irCents = Math.floor((gainCents - iofCents) * irPerMille(days) / 1000);
+    const holdingDays = Math.max(0, Math.floor(Number(days) || 0));
+    const iofCents = Math.floor(gainCents * iofPct(holdingDays) / 100);
+    const taxableGainCents = Math.max(0, gainCents - iofCents);
+    const irCents = Math.floor(taxableGainCents * irPerMille(holdingDays) / 1000);
     return { iofCents, irCents, taxCents: iofCents + irCents };
   }
 
@@ -280,22 +284,27 @@
   const EVENT_TYPES = ['deposit', 'withdraw', 'yield'];
 
   function validateEvent(ev) {
-    if (!ev || typeof ev !== 'object') throw new Error('Evento inválido');
+    if (!ev || typeof ev !== 'object' || Array.isArray(ev)) throw new Error('Evento inválido');
     if (!EVENT_TYPES.includes(ev.type)) throw new Error(`Tipo de evento inválido: ${ev.type}`);
-    if (!ev.id || !ev.assetId) throw new Error('Evento sem id ou assetId');
+    if (typeof ev.id !== 'string' || !ev.id.trim() || typeof ev.assetId !== 'string' || !ev.assetId.trim()) {
+      throw new Error('Evento sem id ou assetId');
+    }
     if (!parseISO(ev.date)) throw new Error(`Data inválida no evento ${ev.id}`);
-    if (!Number.isInteger(ev.amountCents) || ev.amountCents < 0) throw new Error(`Valor em centavos inválido no evento ${ev.id}`);
+    if (!Number.isSafeInteger(ev.amountCents) || ev.amountCents < 0) throw new Error(`Valor em centavos inválido no evento ${ev.id}`);
     return ev;
   }
 
   function appendEvent(events, ev) {
     validateEvent(ev);
+    if (!Array.isArray(events)) throw new Error('Livro de eventos inválido');
     if (events.some(e => e.id === ev.id)) throw new Error(`Evento duplicado: ${ev.id}`);
     return events.concat([ev]);
   }
 
   function applyEvent(state, ev, cfgOf) {
-    const a = state.assets[ev.assetId] || (state.assets[ev.assetId] = { lots: [], grossCents: 0, redemptions: [] });
+    const a = Object.prototype.hasOwnProperty.call(state.assets, ev.assetId)
+      ? state.assets[ev.assetId]
+      : (state.assets[ev.assetId] = { lots: [], grossCents: 0, redemptions: [] });
     const cfg = cfgOf(ev.assetId);
 
     if (ev.type === 'deposit') {
@@ -325,7 +334,7 @@
         const take = Math.min(need, lot.grossCents);
         const principalPart = take === lot.grossCents
           ? lot.principalCents
-          : Math.round(lot.principalCents * take / lot.grossCents);
+          : Math.min(lot.principalCents, Math.round(lot.principalCents * take / lot.grossCents));
         const gainCents = take - principalPart;
         const days = daysBetween(lot.date, ev.date);
         const tax = taxOnGain(gainCents, days, cfg.taxMode);
@@ -352,16 +361,20 @@
     return events
       .map((e, i) => ({ e, i }))
       .sort((x, y) => (x.e.date < y.e.date ? -1 : x.e.date > y.e.date ? 1 : 0)
-        || (TYPE_RANK[x.e.type] - TYPE_RANK[y.e.type]) || (x.i - y.i))
+        || ((TYPE_RANK[x.e.type] ?? 99) - (TYPE_RANK[y.e.type] ?? 99)) || (x.i - y.i))
       .map(x => x.e);
   }
 
   function replay(events, assetsCfg, opts) {
+    if (!Array.isArray(events)) throw new Error('Livro de eventos inválido');
     const cfgOf = (id) => (assetsCfg && assetsCfg[id]) || {};
     const asOf = opts && opts.asOf;
-    const state = { assets: {} };
+    const state = { assets: Object.create(null) };
+    const seen = new Set();
     for (const ev of sortEvents(events)) {
       validateEvent(ev);
+      if (seen.has(ev.id)) throw new Error(`Evento duplicado: ${ev.id}`);
+      seen.add(ev.id);
       if (asOf && ev.date > asOf) break;
       applyEvent(state, ev, cfgOf);
     }
@@ -398,76 +411,128 @@
     return Math.round(r.dailyGain * 100);
   }
 
+  // Recalcula o livro em ordem cronológica. Rendimentos automáticos antigos são
+  // reconstruídos com a taxa gravada em cada evento, permitindo incluir movimentações
+  // retroativas sem aplicar o CDI atual ao passado.
   function accrueLedger(events, assetsCfg, opts) {
+    if (!Array.isArray(events)) throw new Error('Livro de eventos inválido');
+    const untilISO = opts && opts.untilISO;
+    if (!parseISO(untilISO)) throw new Error('Data final inválida para apropriação');
     const cfgOf = (id) => (assetsCfg && assetsCfg[id]) || {};
-    const state = replay(events, assetsCfg);
-    const out = events.slice();
-    const existing = new Set(events.map(e => e.id));
-    const ids = Object.keys(state.assets).filter(id => state.assets[id].grossCents > 0);
+    const generatedInput = events.filter(e => e && e.type === 'yield' && e.source === 'accrual');
+    const manualEvents = events.filter(e => !(e && e.type === 'yield' && e.source === 'accrual'));
+    manualEvents.forEach(validateEvent);
 
-    const lastDate = {};
-    for (const id of ids) {
-      let last = null;
-      for (const e of events) {
-        if (e.assetId !== id) continue;
-        if (!last || e.date > last) last = e.date;
+    const historicalRates = new Map();
+    generatedInput.forEach(ev => {
+      validateEvent(ev);
+      if (ev.rate && Number.isFinite(Number(ev.rate.cdiAnnualPct))) {
+        historicalRates.set(ev.assetId + '|' + ev.date, Number(ev.rate.cdiAnnualPct));
       }
-      lastDate[id] = last;
+    });
+
+    const earliest = manualEvents.reduce((min, ev) => !min || ev.date < min ? ev.date : min, null);
+    if (!earliest) return generatedInput.filter(ev => ev.date >= untilISO);
+    const latestDay = addDaysISO(untilISO, -1);
+    if (daysBetween(earliest, latestDay) > 36600) {
+      throw new Error('Período de apropriação excede 100 anos');
     }
 
-    const dayList = new Set();
-    for (const id of ids) {
-      for (const d of pendingBusinessDays(lastDate[id], opts.untilISO)) dayList.add(d);
+    const byDay = new Map();
+    for (const ev of manualEvents) {
+      if (!byDay.has(ev.date)) byDay.set(ev.date, []);
+      byDay.get(ev.date).push(ev);
     }
-    for (const day of Array.from(dayList).sort()) {
-      for (const id of ids) {
-        if (day <= lastDate[id]) continue;
-        const evId = `y-${id}-${day}`;
-        if (existing.has(evId)) continue;
-        const cfg = cfgOf(id);
-        const cdi = typeof opts.cdiOf === 'function' ? opts.cdiOf(day) : opts.cdiAnnualPct;
-        const amountCents = dailyYieldCents(cfg, state.assets[id].grossCents, cdi);
-        if (amountCents <= 0) continue;
-        const ev = {
-          id: evId, assetId: id, date: day, type: 'yield', amountCents, source: 'accrual',
-          rate: {
-            cdiAnnualPct: cdi, rateType: normalizeRateType(cfg.rateType), rateValue: cfg.rateValue,
-            capCents: cfg.capAmount ? toCents(cfg.capAmount) : 0, excessRateValue: cfg.excessRateValue
+    const state = { assets: Object.create(null) };
+    const generated = [];
+    let day = earliest;
+
+    while (day && day < untilISO) {
+      const dayEvents = byDay.get(day) || [];
+      const manualYields = dayEvents.filter(ev => ev.type === 'yield');
+      const nonYieldEvents = dayEvents.filter(ev => ev.type !== 'yield');
+
+      if (isBusinessDay(day)) {
+        const liveIds = Object.keys(state.assets).filter(id => state.assets[id].grossCents > 0);
+        for (const id of liveIds) {
+          const explicitYield = manualYields.filter(ev => ev.assetId === id);
+          if (explicitYield.length) {
+            explicitYield.forEach(ev => applyEvent(state, ev, cfgOf));
+            continue;
           }
-        };
-        applyEvent(state, ev, cfgOf);
-        out.push(ev);
-        existing.add(evId);
+
+          const cfg = cfgOf(id);
+          const rateKey = id + '|' + day;
+          const cdi = historicalRates.has(rateKey)
+            ? historicalRates.get(rateKey)
+            : (typeof opts.cdiOf === 'function' ? opts.cdiOf(day) : opts.cdiAnnualPct);
+          const amountCents = dailyYieldCents(cfg, state.assets[id].grossCents, Number(cdi) || 0);
+          if (amountCents <= 0) continue;
+          const ev = {
+            id: 'y-' + id + '-' + day, assetId: id, date: day, type: 'yield', amountCents, source: 'accrual',
+            rate: {
+              cdiAnnualPct: Number(cdi) || 0,
+              rateType: normalizeRateType(cfg.rateType),
+              rateValue: Number(cfg.rateValue) || 0,
+              capCents: cfg.capAmount ? toCents(cfg.capAmount) : 0,
+              excessRateValue: Number(cfg.excessRateValue) || 100
+            }
+          };
+          applyEvent(state, ev, cfgOf);
+          generated.push(ev);
+        }
       }
+
+      if (!isBusinessDay(day)) manualYields.forEach(ev => applyEvent(state, ev, cfgOf));
+      for (const ev of sortEvents(nonYieldEvents)) applyEvent(state, ev, cfgOf);
+      day = addDaysISO(day, 1);
     }
-    return out;
+
+    const futureManual = manualEvents.filter(ev => ev.date >= untilISO);
+    const futureGenerated = generatedInput.filter(ev => ev.date >= untilISO);
+    return sortEvents([
+      ...manualEvents.filter(ev => ev.date < untilISO),
+      ...futureManual,
+      ...generated,
+      ...futureGenerated
+    ]);
   }
 
-  // Média mensal líquida na janela de até 12 meses (piso 0).
+  // Média e mediana mensais líquidas na janela de até 12 meses.
+  // A mediana evita que um resgate grande seguido de reaporte distorça a projeção.
   function monthlyNetContribution(events, todayISO, opts) {
-    const windowMonths = (opts && opts.windowMonths) || 12;
-    const minMonths = (opts && opts.minMonths) || 2;
+    const windowMonths = Math.max(1, Math.min(120, Math.floor(Number(opts && opts.windowMonths) || 12)));
+    const minMonths = Math.max(1, Math.floor(Number(opts && opts.minMonths) || 2));
     const curMi = monthIndex(todayISO);
-    const nets = {};
+    if (curMi === null || !Array.isArray(events)) {
+      return { source: 'none', monthsCovered: 0, monthlyNetCents: 0, meanCents: 0, medianCents: 0, series: [] };
+    }
+    const nets = Object.create(null);
     let firstMi = null;
-    for (const e of events) {
-      if (e.type !== 'deposit' && e.type !== 'withdraw') continue;
-      const mi = monthIndex(e.date);
-      if (mi === null || mi > curMi) continue;
-      nets[mi] = (nets[mi] || 0) + (e.type === 'deposit' ? e.amountCents : -e.amountCents);
-      if (e.type === 'deposit' && (firstMi === null || mi < firstMi)) firstMi = mi;
+    for (const ev of events) {
+      if (!ev || (ev.type !== 'deposit' && ev.type !== 'withdraw')) continue;
+      const mi = monthIndex(ev.date);
+      const amount = Number(ev.amountCents);
+      if (mi === null || mi > curMi || !Number.isSafeInteger(amount) || amount < 0) continue;
+      nets[mi] = (nets[mi] || 0) + (ev.type === 'deposit' ? amount : -amount);
+      if (ev.type === 'deposit' && (firstMi === null || mi < firstMi)) firstMi = mi;
     }
     if (firstMi === null) {
-      return { source: 'none', monthsCovered: 0, monthlyNetCents: 0, meanCents: 0, series: [] };
+      return { source: 'none', monthsCovered: 0, monthlyNetCents: 0, meanCents: 0, medianCents: 0, series: [] };
     }
 
     const monthsCovered = Math.max(1, Math.min(windowMonths, curMi - firstMi + 1));
     const series = [];
     for (let k = 0; k < monthsCovered; k++) series.push(nets[curMi - k] || 0);
     const meanCents = Math.round(series.reduce((s, v) => s + v, 0) / monthsCovered);
-    const base = { monthsCovered, meanCents, series };
+    const sorted = series.slice().sort((a, b) => a - b);
+    const middle = Math.floor(sorted.length / 2);
+    const medianCents = sorted.length % 2
+      ? sorted[middle]
+      : Math.round((sorted[middle - 1] + sorted[middle]) / 2);
+    const base = { monthsCovered, meanCents, medianCents, series };
     if (monthsCovered < minMonths) return { ...base, source: 'short', monthlyNetCents: 0 };
-    return { ...base, source: 'history', monthlyNetCents: Math.max(0, meanCents) };
+    return { ...base, source: 'history', monthlyNetCents: Math.max(0, medianCents) };
   }
 
   function estimateGoalETA(p) {
