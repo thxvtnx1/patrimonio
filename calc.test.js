@@ -10,6 +10,13 @@ function test(name, fn) {
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b} (eps ${eps})`);
 
 // ---------- Datas e feriados ----------
+test('Data de migração usa o snapshot mais recente e limita datas futuras', () => {
+  assert.equal(C.legacyMigrationCutoffDate('2026-12-01', '2026-12-15', '2026-12-18'), '2026-12-15');
+  assert.equal(C.legacyMigrationCutoffDate('2026-12-20', '2026-12-15', '2026-12-18'), '2026-12-18');
+  assert.equal(C.legacyMigrationCutoffDate(null, null, '2026-12-18'), '2026-12-17');
+  assert.throws(() => C.legacyMigrationCutoffDate(null, null, '2026-02-30'), /Data atual inválida/);
+});
+
 test('Páscoa 2026 = 5/abr e 2027 = 28/mar', () => {
   assert.equal(C.easterSunday(2026), '2026-04-05');
   assert.equal(C.easterSunday(2027), '2027-03-28');
