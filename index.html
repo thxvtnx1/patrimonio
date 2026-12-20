@@ -1731,7 +1731,7 @@
       window._fb.unsub = window._fb.onSnapshot(docRef, (snap) => {
         if (!snap.exists() || isRemoteSyncing) return;
         const remote = snap.data();
-        if (remote.updatedAt && remote.updatedAt !== state.updatedAt) {
+        if (remote.updatedAt && Number(remote.updatedAt) > Number(state.updatedAt || 0)) {
           state = mergeStateWithDefaults(remote);
           renderAll();
         }
@@ -2853,6 +2853,10 @@
         asset.balance = Number((asset.balance + amount).toFixed(2));
         recordTx(asset, 'deposit', amount, dateStr, note);
       } else {
+        if (amount > asset.balance) {
+          showToast(`Resgate maior que o saldo (${formatBRL(asset.balance)})`);
+          return;
+        }
         asset.balance = Math.max(0, Number((asset.balance - amount).toFixed(2)));
         recordTx(asset, 'withdraw', amount, dateStr, note);
       }
@@ -2894,6 +2898,8 @@
       const idx = state.transactions.findIndex(t => t.id === txId);
       if (idx === -1) return;
       const tx = state.transactions[idx];
+      const tipo = tx.type === 'deposit' ? 'aporte' : 'resgate';
+      if (!window.confirm(`Estornar este ${tipo} de ${formatBRL(tx.amount)} em ${tx.institution}?`)) return;
       const asset = state.assets.find(a => a.id === tx.assetId);
       if (asset) {
         asset.balance = tx.type === 'deposit'
@@ -3041,6 +3047,10 @@
           a.balance = Number((a.balance + val).toFixed(2));
           recordTx(a, 'deposit', val, today, 'Aporte');
         } else {
+          if (val > a.balance) {
+            showToast(`Resgate maior que o saldo (${formatBRL(a.balance)})`);
+            return;
+          }
           a.balance = Math.max(0, Number((a.balance - val).toFixed(2)));
           recordTx(a, 'withdraw', val, today, 'Resgate');
         }
@@ -3073,6 +3083,9 @@
     function deleteCurrentAsset() {
       const id = document.getElementById('am-id').value;
       if (!id) return;
+      const target = state.assets.find(a => a.id === id);
+      const label = target ? `${target.institution} (${target.name})` : 'este ativo';
+      if (!window.confirm(`Remover ${label} da carteira? O histórico de lançamentos será mantido.`)) return;
       state.assets = state.assets.filter(a => a.id !== id);
       if (historyFilter === id) historyFilter = 'all';
       closeModal('asset-modal');
@@ -3112,6 +3125,7 @@
     }
 
     function resetWalletToZero() {
+      if (!window.confirm('Zerar todos os saldos e apagar o histórico de lançamentos desta carteira?')) return;
       state.assets.forEach(a => { a.balance = 0; });
       state.transactions = [];
       closeModal('settings-modal');
