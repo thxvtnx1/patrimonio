@@ -325,11 +325,24 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html, body {
-      max-width: 100%;
-      overflow-x: hidden;
+    html {
+      background-color: #07090b;
+      overflow-y: auto;
+      overflow-x: clip;
       overscroll-behavior-y: none;
+    }
+
+    html.light {
+      background-color: #eef2f1;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
       background-color: var(--bg);
+    }
+
+    html, body {
       color: #f3f6f6;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
       -webkit-font-smoothing: antialiased;
